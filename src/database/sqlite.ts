@@ -1,5 +1,6 @@
 import * as SQLite from "expo-sqlite";
 import { logError } from "../utils/logger";
+import { LAST_SELECTION_KEYS } from "../utils/lastSelection";
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
 let initPromise: Promise<void> | null = null;
@@ -302,6 +303,10 @@ export async function resetDatabase(): Promise<void> {
     db.runSync("DROP TABLE IF EXISTS accounts");
     db.runSync("DROP TABLE IF EXISTS users");
     db.runSync("DROP TABLE IF EXISTS security");
+    // A última escolha de mês/ano/conta/filtros também volta ao padrão (o resto de app_meta,
+    // como aparência e avisos do app, continua).
+    const keys = Object.values(LAST_SELECTION_KEYS);
+    db.runSync(`DELETE FROM app_meta WHERE key IN (${keys.map(() => "?").join(", ")})`, keys);
   });
   createTables(db);
 }

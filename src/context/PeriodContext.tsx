@@ -1,5 +1,7 @@
-import { createContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useMemo, type ReactNode } from "react";
 
+import { useRememberedState } from "../hooks/useRememberedState";
+import { loadLastMonth, loadLastYear, saveLastMonth, saveLastYear } from "../services/lastSelectionStorage";
 import { MONTH_NAMES } from "../utils/dates";
 import { useRequiredContext } from "./useRequiredContext";
 
@@ -23,17 +25,25 @@ const PeriodContext = createContext<PeriodContextValue | null>(null);
 // (dívidas, metas) não re-renderiza quando o usuário troca de mês.
 const TodayContext = createContext<TodayContextValue | null>(null);
 
-/** Mês/ano que o painel está mostrando (muda quando o usuário troca) e a data de hoje. */
+const loadMonth = async () => (await loadLastMonth()) ?? undefined;
+const loadYear = async () => (await loadLastYear(YEARS_LIST)) ?? undefined;
+
+/**
+ * Mês/ano que o painel está mostrando (muda quando o usuário troca) e a data de hoje.
+ * A última escolha fica salva: o app reabre no mês/ano em que o usuário parou, não no atual.
+ */
 export function PeriodProvider({ children }: { children: ReactNode }) {
   const today = new Date();
   const currentYearStr = String(today.getFullYear());
   const currentDay = String(today.getDate()).padStart(2, "0");
   const currentMonthNum = String(today.getMonth() + 1).padStart(2, "0");
 
-  const [selectedMonth, setSelectedMonth] = useState(
+  const [selectedMonth, setSelectedMonth] = useRememberedState(
     MONTH_NAMES[today.getMonth()],
+    loadMonth,
+    saveLastMonth,
   );
-  const [selectedYear, setSelectedYear] = useState(currentYearStr);
+  const [selectedYear, setSelectedYear] = useRememberedState(currentYearStr, loadYear, saveLastYear);
 
   const period = useMemo(
     () => ({ selectedMonth, setSelectedMonth, selectedYear, setSelectedYear }),

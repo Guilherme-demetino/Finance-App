@@ -15,6 +15,8 @@ import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useAccounts } from "../../hooks/useAccounts";
 import { useCategoryNames } from "../../hooks/useCategoryNames";
 import { useHistoryRange } from "../../hooks/useHistoryRange";
+import { useRememberedState } from "../../hooks/useRememberedState";
+import { loadLastHistoryFilters, saveLastHistoryFilters } from "../../services/lastSelectionStorage";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import {
   applyHistoryFilters,
@@ -24,6 +26,8 @@ import {
   summarizeTransactions,
   type HistoryFilters,
 } from "../../utils/historyFilters";
+
+const loadFilters = async () => (await loadLastHistoryFilters()) ?? undefined;
 
 export default function DashboardHistoryScreen() {
   const styles = useDashboardStyles();
@@ -42,8 +46,13 @@ export default function DashboardHistoryScreen() {
   const { handleOpenEditTransaction } = useTransactionActions();
 
   // A busca e os filtros só afetam esta tela; guardar o estado aqui evita re-renderizar o resto do dashboard a cada tecla.
+  // Os filtros ficam salvos (o app reabre com os últimos usados); a busca por texto não.
   const [searchText, setSearchText] = useState("");
-  const [filters, setFilters] = useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  const [filters, setFilters] = useRememberedState<HistoryFilters>(
+    EMPTY_HISTORY_FILTERS,
+    loadFilters,
+    saveLastHistoryFilters,
+  );
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   // Com período personalizado a lista vem do banco (pode atravessar meses e anos); sem ele, é o mês do painel.

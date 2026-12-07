@@ -87,6 +87,17 @@ jest.mock("../hooks/useSavingsGoals", () => ({
 jest.mock("../hooks/useUserProfile", () => ({
   useUserProfile: () => mockProfileHook,
 }));
+// A última escolha de mês/conta fica no banco; aqui não há nada salvo.
+jest.mock("../services/lastSelectionStorage", () => ({
+  loadLastMonth: async () => null,
+  loadLastYear: async () => null,
+  loadLastAccount: async () => undefined,
+  loadLastHistoryFilters: async () => null,
+  saveLastMonth: async () => {},
+  saveLastYear: async () => {},
+  saveLastAccount: async () => {},
+  saveLastHistoryFilters: async () => {},
+}));
 jest.mock("expo-image-picker", () => ({}));
 jest.mock("expo-screen-orientation", () => ({
   lockAsync: jest.fn(),

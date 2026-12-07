@@ -474,5 +474,15 @@
       "Para adicionar, segure um espaço vazio na tela inicial do aparelho, toque em \"Widgets\" e procure por \"Finance\".",
       "Essa novidade precisa da versão nova do app instalada (não chega por atualização automática) — veja \"Nova versão do aplicativo\" no Início."
     ]
+  },
+  {
+    "id": 52,
+    "date": "07/12/2026",
+    "title": "O app lembra onde você parou",
+    "items": [
+      "O mês, o ano e a conta escolhidos no topo do app ficam salvos: ao abrir de novo, o app volta para a última escolha em vez de pular para o mês atual.",
+      "Os filtros do Histórico (valor, categorias, contas e período) também ficam salvos até você limpar. A busca por texto continua começando vazia.",
+      "Se a conta escolhida tiver sido apagada, o app volta para \"Todas as contas\". \"Zerar dados\" também volta tudo ao padrão."
+    ]
   }
 ]
