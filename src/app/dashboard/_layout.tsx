@@ -21,7 +21,7 @@ import { ReleaseNotesModal } from "../../components/ReleaseNotesModal";
 import { DashboardProviders } from "../../context/DashboardProviders";
 import { useReleaseNotes } from "../../hooks/useReleaseNotes";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
-import { useTheme } from "../../theme";
+import { applyAppFont, useTheme } from "../../theme";
 
 /**
  * Moldura do dashboard. Não lê nenhum contexto de dados: cada parte abaixo
@@ -50,10 +50,10 @@ function DashboardChrome() {
           tabBarShowLabel: true,
           // O rótulo é desenhado pelo react-navigation (não passa pelo Text do app):
           // acompanha o tamanho da letra, e a barra cresce junto para não cortar.
-          tabBarLabelStyle: {
+          tabBarLabelStyle: applyAppFont({
             fontSize: 11 * fontScale,
             fontWeight: "700",
-          },
+          }),
           tabBarStyle: {
             position: "absolute",
             left: 16,

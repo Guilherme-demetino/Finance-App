@@ -7,16 +7,17 @@ import {
 } from "react-native";
 
 import { useTheme } from "./ThemeContext";
+import { applyAppFont } from "./fonts";
 import { scaleTextStyle } from "./textScale";
 
 /**
- * Text e TextInput do app: iguais aos do React Native, mas aplicam o tamanho de
- * fonte escolhido em "Aparência e acessibilidade". O tamanho do sistema
- * (Configurações do Android) continua valendo por cima.
+ * Text e TextInput do app: iguais aos do React Native, mas aplicam a fonte do app
+ * (Inter, quando carregada) e o tamanho de fonte escolhido em "Aparência e
+ * acessibilidade". O tamanho do sistema (Configurações do Android) continua valendo por cima.
  */
 export const Text = forwardRef<RNText, TextProps>(function Text({ style, ...props }, ref) {
   const { fontScale } = useTheme();
-  return <RNText ref={ref} style={scaleTextStyle(style, fontScale)} {...props} />;
+  return <RNText ref={ref} style={applyAppFont(scaleTextStyle(style, fontScale))} {...props} />;
 });
 
 export const TextInput = forwardRef<RNTextInput, TextInputProps>(function TextInput(
@@ -24,5 +25,5 @@ export const TextInput = forwardRef<RNTextInput, TextInputProps>(function TextIn
   ref,
 ) {
   const { fontScale } = useTheme();
-  return <RNTextInput ref={ref} style={scaleTextStyle(style, fontScale)} {...props} />;
+  return <RNTextInput ref={ref} style={applyAppFont(scaleTextStyle(style, fontScale))} {...props} />;
 });

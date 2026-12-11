@@ -1,3 +1,4 @@
+export { applyAppFont, enableAppFont, isAppFontEnabled } from "./fonts";
 export { makeStyles } from "./makeStyles";
 export { modalCard, modalScrim } from "./modalCard";
 export {

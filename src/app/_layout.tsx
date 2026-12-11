@@ -1,3 +1,11 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
@@ -6,6 +14,7 @@ import { ActivityIndicator, AppState, View } from "react-native";
 import { initDatabase } from "../database/sqlite";
 import { hasPinConfigured } from "../utils/security";
 import {
+  enableAppFont,
   loadPreferences,
   savePreferences,
   ThemeProvider,
@@ -55,6 +64,15 @@ export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const backgroundedAtRef = useRef<number | null>(null);
+  // Fonte do app (Inter). Se falhar, o app segue com a fonte do sistema em vez de travar.
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
+  enableAppFont(fontsLoaded);
 
   useEffect(() => {
     async function setup() {
@@ -108,8 +126,8 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, [pathname, router]);
 
-  // Enquanto o banco não estiver pronto, mostra um carregamento no fundo escuro
-  if (!preferences) {
+  // Enquanto o banco (e a fonte) não estiverem prontos, mostra um carregamento no fundo escuro
+  if (!preferences || (!fontsLoaded && !fontError)) {
     return (
       <View
         style={{
