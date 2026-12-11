@@ -25,7 +25,7 @@ export function AccountFilterProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({ selectedAccount, setSelectedAccount }),
-    [selectedAccount],
+    [selectedAccount, setSelectedAccount],
   );
 
   return <AccountFilterContext.Provider value={value}>{children}</AccountFilterContext.Provider>;

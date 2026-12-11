@@ -47,7 +47,7 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
 
   const period = useMemo(
     () => ({ selectedMonth, setSelectedMonth, selectedYear, setSelectedYear }),
-    [selectedMonth, selectedYear],
+    [selectedMonth, setSelectedMonth, selectedYear, setSelectedYear],
   );
   const todayValue = useMemo(
     () => ({ currentMonthNum, currentYearStr, currentDay }),
