@@ -54,6 +54,7 @@ describe("useRememberedState", () => {
   it("se o usuário já trocou antes da leitura terminar, a escolha dele vale", async () => {
     let resolve!: (value: string) => void;
     const { seen } = setup(() => new Promise<string>((r) => (resolve = r)));
+    await flush(); // a leitura começa, mas ainda não terminou
     act(() => seen.current?.[1]("Abril"));
     await act(async () => resolve("Março"));
     expect(seen.current?.[0]).toBe("Abril");
