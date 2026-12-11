@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Roda em qualquer branch: assim cada mudança é testada antes de entrar na master.
   push:
-    branches: [master]
+    branches: ["**"]
   pull_request:
     branches: [master]
 
