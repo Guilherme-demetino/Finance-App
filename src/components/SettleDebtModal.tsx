@@ -104,7 +104,7 @@ export function SettleDebtModal({ debt, onCancel, onConfirm }: SettleDebtModalPr
               style={{
                 flex: 1,
                 backgroundColor: colors.income,
-                borderRadius: 12,
+                borderRadius: 16,
                 paddingVertical: 12,
                 alignItems: "center",
               }}

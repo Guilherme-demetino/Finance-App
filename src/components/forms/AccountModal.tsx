@@ -97,7 +97,7 @@ export function AccountModal({ visible, onClose, onSave }: AccountModalProps) {
                   backgroundColor: colors.surfaceAlt,
                   color: colors.textPrimary,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                 }}
                 value={name}
                 onChangeText={setName}
@@ -135,7 +135,7 @@ export function AccountModal({ visible, onClose, onSave }: AccountModalProps) {
                 borderWidth: 1,
                 borderColor: colors.textPrimary,
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
             >

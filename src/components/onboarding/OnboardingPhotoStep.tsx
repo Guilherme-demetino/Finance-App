@@ -32,7 +32,7 @@ export function OnboardingPhotoStep({ avatarUri, addLabel, onPickImage, onRemove
           borderWidth: 1,
           borderColor: colors.borderSubtle,
           borderStyle: "dashed",
-          borderRadius: 12,
+          borderRadius: 16,
         }}
       >
         <Ionicons name="image-outline" size={20} color={colors.textPrimary} />

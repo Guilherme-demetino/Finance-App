@@ -22,7 +22,7 @@ interface SubscriptionFormModalProps {
 const CATEGORY_OPTIONS = [...DEFAULT_EXPENSE_CATEGORIES.filter((name) => name !== PIX_CATEGORY), "Outros"];
 
 const useFieldStyles = makeStyles(({ colors }) => ({
-  input: { backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 12 },
+  input: { backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 16 },
   label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 6 },
   field: { marginBottom: 16 },
@@ -31,7 +31,7 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   chipRow: { flexDirection: "row", gap: 8 },
   chip: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
@@ -47,7 +47,7 @@ const useFieldStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.textPrimary,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: "center",
   },
   saveText: { color: colors.textPrimary, fontWeight: "bold", fontSize: 16 },

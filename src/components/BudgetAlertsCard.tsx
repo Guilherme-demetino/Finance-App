@@ -77,7 +77,7 @@ export function BudgetAlertsCard() {
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
@@ -92,13 +92,13 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: `${colors.expense}26`,
     borderColor: colors.expense,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 16,
   },
   noticeText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
   button: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: "center",
     borderWidth: 1,

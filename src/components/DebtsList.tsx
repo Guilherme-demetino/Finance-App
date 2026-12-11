@@ -55,7 +55,7 @@ export function DebtsList({
               backgroundColor: colors.surfaceAlt,
               borderWidth: 1,
               borderColor: colors.textPrimary,
-              borderRadius: 12,
+              borderRadius: 16,
               width: 40,
               height: 40,
               justifyContent: "center",
@@ -72,7 +72,7 @@ export function DebtsList({
             style={{
               flex: 1,
               backgroundColor: `${colors.income}1A`,
-              borderRadius: 12,
+              borderRadius: 16,
               padding: 14,
               borderWidth: 1,
               borderColor: colors.income,
@@ -97,7 +97,7 @@ export function DebtsList({
             style={{
               flex: 1,
               backgroundColor: `${colors.expense}1A`,
-              borderRadius: 12,
+              borderRadius: 16,
               padding: 14,
               borderWidth: 1,
               borderColor: colors.expense,
@@ -148,7 +148,7 @@ export function DebtsList({
                     backgroundColor: colors.surface,
                     borderWidth: 1,
                     borderColor: colors.surfaceAlt,
-                    borderRadius: 12,
+                    borderRadius: 16,
                     padding: 14,
                   }}
                 >
@@ -279,7 +279,7 @@ export function DebtsList({
                   backgroundColor: colors.surface,
                   borderWidth: 1,
                   borderColor: colors.surfaceAlt,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   padding: 14,
                   opacity: 0.6,
                 }}

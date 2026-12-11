@@ -27,7 +27,7 @@ export function OnboardingEntryRow({ icon, color, title, subtitle, amountText, o
         backgroundColor: colors.surface,
         borderWidth: 1,
         borderColor: colors.surfaceAlt,
-        borderRadius: 12,
+        borderRadius: 16,
         padding: 14,
         marginBottom: 10,
       }}

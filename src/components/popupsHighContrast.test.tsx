@@ -69,7 +69,7 @@ describe.each(popups)("pop-up de %s", (_popup, render, normalAlpha) => {
     const veil = highContrast ? palette.scrim : `rgba(0,0,0,${normalAlpha})`;
     expect(all.some((style) => style.backgroundColor === veil && style.flex === 1)).toBe(true);
 
-    const card = all.find((style) => style.borderRadius === 16 && style.borderColor !== undefined);
+    const card = all.find((style) => style.borderRadius === 20 && style.borderColor !== undefined);
     expect(card).toBeDefined();
     if (highContrast) {
       // Borda grossa na cor do texto e fundo um tom acima do da tela: o cartão não se perde no fundo.

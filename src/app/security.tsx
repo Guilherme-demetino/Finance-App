@@ -250,7 +250,9 @@ export default function SecurityScreen() {
             key={index}
             style={[
               styles.dot,
-              { backgroundColor: index < pin.length ? colors.income : colors.surfaceAlt },
+              index < pin.length
+                ? { backgroundColor: colors.accent, borderColor: colors.accent }
+                : { backgroundColor: "transparent" },
             ]}
           />
         ))}
@@ -340,14 +342,15 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
   },
   title: {
     color: colors.textPrimary,
-    fontSize: 22,
-    fontWeight: "bold",
+    fontSize: 26,
+    fontWeight: "800",
+    letterSpacing: -0.5,
     marginBottom: 8,
     textAlign: "center",
   },
   subtitle: {
-    color: colors.textMuted,
-    fontSize: 14,
+    color: colors.textSecondary,
+    fontSize: 15,
     marginBottom: 32,
     textAlign: "center",
   },
@@ -361,28 +364,29 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
   },
   pinDotsContainer: {
     flexDirection: "row",
-    gap: 16,
+    gap: 18,
     marginBottom: 48,
   },
   dot: {
     width: 16,
     height: 16,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.borderSubtle,
   },
   keypad: {
     width: "100%",
-    maxWidth: 280,
+    maxWidth: 300,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 16,
+    columnGap: 24,
+    rowGap: 16,
   },
   key: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     backgroundColor: colors.surface,
     borderWidth: highContrast ? 1 : 0,
     borderColor: colors.border,
@@ -390,14 +394,14 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
     alignItems: "center",
   },
   keyEmpty: {
-    width: 70,
-    height: 70,
+    width: 76,
+    height: 76,
     justifyContent: "center",
     alignItems: "center",
   },
   keyText: {
     color: colors.textPrimary,
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 28,
+    fontWeight: "500",
   },
 }));

@@ -31,7 +31,7 @@ export function AnnualPanoramaCard({ onPress }: AnnualPanoramaCardProps) {
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
             borderColor: colors.textPrimary,
-            borderRadius: 12,
+            borderRadius: 16,
             width: 40,
             height: 40,
             justifyContent: "center",

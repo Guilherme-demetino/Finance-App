@@ -52,7 +52,7 @@ export function InstallmentRecurrenceFields({
             backgroundColor: isRecurring ? `${colors.income}26` : colors.surfaceAlt,
             borderWidth: 1,
             borderColor: isRecurring ? colors.income : colors.surfaceAlt,
-            borderRadius: 12,
+            borderRadius: 16,
             paddingVertical: 12,
           }}
         >
@@ -92,7 +92,7 @@ export function InstallmentRecurrenceFields({
             borderWidth: 1,
             borderColor:
               installmentCount > 1 ? colors.income : colors.surfaceAlt,
-            borderRadius: 12,
+            borderRadius: 16,
             paddingVertical: 12,
           }}
         >

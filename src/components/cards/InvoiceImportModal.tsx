@@ -116,7 +116,7 @@ const useStyles = makeStyles(({ colors }) => ({
   chipRow: { flexDirection: "row", gap: 8, marginBottom: 6 },
   chip: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
@@ -127,7 +127,7 @@ const useStyles = makeStyles(({ colors }) => ({
   chipSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   chipText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginBottom: 14 },
-  preview: { backgroundColor: colors.surfaceAlt, borderRadius: 12, padding: 12, marginBottom: 14 },
+  preview: { backgroundColor: colors.surfaceAlt, borderRadius: 16, padding: 12, marginBottom: 14 },
   previewLine: { color: colors.textSecondary, fontSize: 13, lineHeight: 20 },
   error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
   confirmButton: {
@@ -135,7 +135,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.textPrimary,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: "center",
   },
   disabled: { opacity: 0.4 },

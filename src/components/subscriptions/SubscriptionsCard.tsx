@@ -54,7 +54,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     gap: 12,
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,

@@ -148,7 +148,7 @@ export function ApkUpdateCard({ currentVersion }: { currentVersion: string }) {
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginTop: 16,
     borderWidth: 1,
@@ -160,13 +160,13 @@ const useStyles = makeStyles(({ colors }) => ({
   notice: { color: colors.textPrimary, fontWeight: "600" },
   primaryButton: {
     backgroundColor: colors.accent,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 14,
     alignItems: "center",
   },
   primaryText: { color: colors.textOnColor, fontSize: 16, fontWeight: "700" },
   secondaryButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: "center",
     borderWidth: 1,
@@ -178,7 +178,7 @@ const useStyles = makeStyles(({ colors }) => ({
   hint: { color: colors.textMuted, fontSize: 12, textAlign: "center", marginTop: 8 },
   box: {
     backgroundColor: colors.background,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 14,
     marginTop: 14,
     borderWidth: 1,

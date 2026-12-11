@@ -1,6 +1,6 @@
 import { makeStyles } from "../theme";
 
-export const useIndexStyles = makeStyles(({ colors }) => ({
+export const useIndexStyles = makeStyles(({ colors, highContrast }) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -11,8 +11,9 @@ export const useIndexStyles = makeStyles(({ colors }) => ({
     paddingTop: 110,
   },
   title: {
-    fontSize: 28,
-    fontWeight: "bold",
+    fontSize: 32,
+    fontWeight: "800",
+    letterSpacing: -0.5,
     color: colors.textPrimary,
     marginBottom: 8,
     textAlign: "center",
@@ -27,23 +28,40 @@ export const useIndexStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: 20,
     padding: 16,
-    fontSize: 16,
+    fontSize: 17,
     color: colors.textPrimary,
     marginBottom: 24,
   },
+  // Botão principal: pílula na cor do texto (clara no escuro, escura no claro), como no X.
   button: {
-    backgroundColor: colors.surfaceAlt, // Fundo escuro igual ao botão do menu e login
-    borderWidth: 1,
-    borderColor: colors.textPrimary, // Borda branca
-    padding: 16,
-    borderRadius: 12,
+    backgroundColor: colors.textPrimary,
+    minHeight: 56,
+    paddingHorizontal: 20,
+    borderRadius: 999,
     alignItems: "center",
+    justifyContent: "center",
   },
   buttonText: {
-    color: colors.textPrimary, // Texto branco
-    fontSize: 16,
+    color: colors.background,
+    fontSize: 17,
     fontWeight: "bold",
+  },
+  // Botão secundário (ex.: "Voltar"): pílula discreta; ganha contorno no alto contraste.
+  secondaryButton: {
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: highContrast ? 1 : 0,
+    borderColor: colors.border,
+    minHeight: 56,
+    paddingHorizontal: 20,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  secondaryButtonText: {
+    color: colors.textPrimary,
+    fontSize: 17,
+    fontWeight: "600",
   },
 }));

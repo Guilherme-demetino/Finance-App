@@ -126,7 +126,7 @@ export function CategoryModal({
                   style={{
                     flex: 1,
                     padding: 12,
-                    borderRadius: 12,
+                    borderRadius: 16,
                     alignItems: "center",
                     backgroundColor:
                       selectedType === "income"
@@ -152,7 +152,7 @@ export function CategoryModal({
                   style={{
                     flex: 1,
                     padding: 12,
-                    borderRadius: 12,
+                    borderRadius: 16,
                     alignItems: "center",
                     backgroundColor:
                       selectedType === "expense"
@@ -185,7 +185,7 @@ export function CategoryModal({
                   backgroundColor: colors.surfaceAlt,
                   color: colors.textPrimary,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                 }}
                 value={categoryName}
                 onChangeText={setCategoryName}
@@ -226,7 +226,7 @@ export function CategoryModal({
                 borderWidth: 1,
                 borderColor: colors.textPrimary,
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
             >

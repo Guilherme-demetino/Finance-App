@@ -68,7 +68,7 @@ export function DebtModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               type === "lent" ? `${colors.income}26` : colors.surfaceAlt,
@@ -92,7 +92,7 @@ export function DebtModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               type === "borrowed" ? `${colors.expense}26` : colors.surfaceAlt,
@@ -124,7 +124,7 @@ export function DebtModal({
             backgroundColor: colors.surfaceAlt,
             color: colors.textPrimary,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
           }}
           value={person}
           onChangeText={setPerson}
@@ -142,7 +142,7 @@ export function DebtModal({
             backgroundColor: colors.surfaceAlt,
             color: colors.textPrimary,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
           }}
           keyboardType="numeric"
           value={amount}
@@ -163,7 +163,7 @@ export function DebtModal({
           style={{
             backgroundColor: colors.surfaceAlt,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
@@ -202,7 +202,7 @@ export function DebtModal({
             backgroundColor: colors.surfaceAlt,
             color: colors.textPrimary,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
           }}
           value={description}
           onChangeText={setDescription}
@@ -218,7 +218,7 @@ export function DebtModal({
           borderWidth: 1,
           borderColor: colors.textPrimary,
           padding: 16,
-          borderRadius: 12,
+          borderRadius: 16,
           alignItems: "center",
         }}
       >

@@ -240,7 +240,7 @@ const useStyles = makeStyles((theme) => {
       width: "85%",
       maxHeight: "90%",
       ...modalCard(theme),
-      borderRadius: 16,
+      borderRadius: 20,
       padding: 20,
     },
     backButton: {
@@ -308,7 +308,7 @@ const useStyles = makeStyles((theme) => {
     modalContainer: {
       width: "85%",
       ...modalCard(theme),
-      borderRadius: 16,
+      borderRadius: 20,
       padding: 24,
     },
     modalTitle: {

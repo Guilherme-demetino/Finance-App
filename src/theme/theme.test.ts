@@ -115,10 +115,7 @@ describe("pop-up sobre a tela (alto contraste)", () => {
 });
 
 describe("texto sobre fundo colorido (botão azul, marcadores)", () => {
-  // O escuro normal fica de fora de propósito: preserva as cores originais do app
-  // (texto branco sobre verde/azul), que ficam abaixo de 4.5:1. Quem precisa de
-  // mais legibilidade usa o alto contraste, coberto abaixo.
-  it.each(PALETTES.filter(([name]) => name !== "escuro"))(
+  it.each(PALETTES)(
     "paleta %s: textOnColor passa de 4.5:1 sobre azul, verde e vermelho",
     (_name, colors) => {
       for (const fill of [colors.accent, colors.income, colors.expense]) {
@@ -127,8 +124,8 @@ describe("texto sobre fundo colorido (botão azul, marcadores)", () => {
     },
   );
 
-  it("o escuro normal mantém texto branco sobre as cores de destaque, como sempre foi", () => {
-    expect(DARK_COLORS.textOnColor).toBe("#FFFFFF");
+  it("o escuro normal usa texto escuro sobre as cores de destaque (mais vivas desde o visual novo)", () => {
+    expect(DARK_COLORS.textOnColor).toBe(DARK_COLORS.background);
   });
 });
 
@@ -167,14 +164,14 @@ describe("resolvePalette", () => {
     expect(resolvePalette({ isDark: false, highContrast: true })).toBe(HIGH_CONTRAST_LIGHT_COLORS);
   });
 
-  it("o escuro normal continua com as cores de sempre do app", () => {
+  it("o escuro normal usa as cores do visual novo (dez/2026)", () => {
     expect(DARK_COLORS).toMatchObject({
-      background: "#121212",
-      surface: "#1E1E1E",
-      textPrimary: "#FFFFFF",
-      income: "#10B981",
-      expense: "#EF4444",
-      accent: "#3B82F6",
+      background: "#0E0F12",
+      surface: "#17191E",
+      textPrimary: "#F2F3F5",
+      income: "#2FD08A",
+      expense: "#FF6B6B",
+      accent: "#4C8DFF",
     });
   });
 

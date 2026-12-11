@@ -141,7 +141,7 @@ export function FinancialHealthCard({ health }: { health: FinancialHealth }) {
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 24,
     borderWidth: 1,

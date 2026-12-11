@@ -33,7 +33,7 @@ export function TransactionHistoryRow({
       style={{
         backgroundColor: colors.surface,
         padding: 14,
-        borderRadius: 12,
+        borderRadius: 16,
         marginBottom: 10,
         borderWidth: 1,
         borderColor: colors.surfaceAlt,

@@ -6,7 +6,7 @@ export const useMenuStyles = makeStyles((theme) => {
     closeButton: {
       backgroundColor: colors.border,
       padding: 16,
-      borderRadius: 12,
+      borderRadius: 16,
       alignItems: "center",
     },
     closeButtonText: {
@@ -23,7 +23,7 @@ export const useMenuStyles = makeStyles((theme) => {
     },
     modalContent: {
       ...modalCard(theme),
-      borderRadius: 16,
+      borderRadius: 20,
       padding: 24,
     },
     modalTitle: {
@@ -42,14 +42,14 @@ export const useMenuStyles = makeStyles((theme) => {
       flex: 1,
       backgroundColor: colors.border,
       padding: 14,
-      borderRadius: 12,
+      borderRadius: 16,
       alignItems: "center",
     },
     modalButtonSave: {
       flex: 1,
       backgroundColor: colors.accent,
       padding: 14,
-      borderRadius: 12,
+      borderRadius: 16,
       alignItems: "center",
     },
     modalButtonText: {

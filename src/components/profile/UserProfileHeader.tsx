@@ -38,7 +38,7 @@ const useSelectorStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.textPrimary,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 14,
     alignItems: "center",

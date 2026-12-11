@@ -357,12 +357,9 @@ export default function OnboardingScreen() {
           <TouchableOpacity
             onPress={() => setStep(step - 1)}
             disabled={isSaving}
-            style={[
-              indexStyles.button,
-              { flex: 1, borderColor: colors.borderSubtle },
-            ]}
+            style={[indexStyles.secondaryButton, { flex: 1 }]}
           >
-            <Text style={[indexStyles.buttonText, { color: colors.textSecondary }]}>
+            <Text style={indexStyles.secondaryButtonText}>
               Voltar
             </Text>
           </TouchableOpacity>

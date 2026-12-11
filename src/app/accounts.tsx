@@ -155,7 +155,7 @@ const useStyles = makeStyles(({ colors }) => ({
   emptyText: { color: colors.textMuted, fontSize: 14, textAlign: "center" },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
@@ -172,7 +172,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 14,
     borderWidth: 1,
     borderColor: colors.textPrimary,

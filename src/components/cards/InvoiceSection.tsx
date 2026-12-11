@@ -191,7 +191,7 @@ export function InvoiceSection({
 const useStyles = makeStyles(({ colors }) => ({
   box: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 16,
     marginTop: 8,
   },
   summary: { flexDirection: "row", alignItems: "center", padding: 12, gap: 8 },
@@ -221,7 +221,7 @@ const useStyles = makeStyles(({ colors }) => ({
   iconButton: { padding: 8 },
   categoryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 2 },
   secondaryButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     alignItems: "center",
     borderWidth: 1,
@@ -230,14 +230,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   secondaryText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   payButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: "center",
     backgroundColor: colors.accent,
     marginTop: 12,
   },
   deleteButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     alignItems: "center",
     borderWidth: 1,

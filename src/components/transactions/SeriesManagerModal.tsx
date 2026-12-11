@@ -171,7 +171,7 @@ export function SeriesManagerModal({
               style={{
                 backgroundColor: colors.border,
                 padding: 14,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
               onPress={() => {
@@ -188,7 +188,7 @@ export function SeriesManagerModal({
               style={{
                 backgroundColor: colors.categoryAmber,
                 padding: 14,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
               onPress={() => setConfirmAction("fromHere")}
@@ -202,7 +202,7 @@ export function SeriesManagerModal({
               style={{
                 backgroundColor: colors.expense,
                 padding: 14,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
               onPress={() => setConfirmAction("series")}

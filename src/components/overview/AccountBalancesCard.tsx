@@ -44,7 +44,7 @@ export function AccountBalancesCard({ transactions }: AccountBalancesCardProps) 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     width: "100%",
     padding: 20,
     marginBottom: 16,

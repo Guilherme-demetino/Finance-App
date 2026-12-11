@@ -26,7 +26,7 @@ const useFieldStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceAlt,
     color: colors.textPrimary,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
   },
   label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
 }));
@@ -188,7 +188,7 @@ export function SavingsGoalModal({
           borderWidth: 1,
           borderColor: colors.textPrimary,
           padding: 16,
-          borderRadius: 12,
+          borderRadius: 16,
           alignItems: "center",
         }}
       >

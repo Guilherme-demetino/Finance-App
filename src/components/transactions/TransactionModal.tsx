@@ -206,7 +206,7 @@ export function TransactionModal({
                 style={{
                   flex: 1,
                   padding: 12,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   alignItems: "center",
                   backgroundColor:
                     transactionType === "income"
@@ -242,7 +242,7 @@ export function TransactionModal({
                 style={{
                   flex: 1,
                   padding: 12,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   alignItems: "center",
                   backgroundColor:
                     transactionType === "expense"
@@ -289,7 +289,7 @@ export function TransactionModal({
                       backgroundColor: colors.surfaceAlt,
                       borderWidth: 1,
                       borderColor: colors.border,
-                      borderRadius: 12,
+                      borderRadius: 16,
                       paddingVertical: 10,
                       opacity: isScanningReceipt ? 0.6 : 1,
                     }}
@@ -311,7 +311,7 @@ export function TransactionModal({
                       backgroundColor: colors.surfaceAlt,
                       borderWidth: 1,
                       borderColor: colors.border,
-                      borderRadius: 12,
+                      borderRadius: 16,
                       paddingVertical: 10,
                       paddingHorizontal: 14,
                       opacity: isScanningReceipt ? 0.6 : 1,
@@ -346,7 +346,7 @@ export function TransactionModal({
                   backgroundColor: colors.surfaceAlt,
                   color: colors.textPrimary,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                 }}
                 value={transactionTitle}
                 onChangeText={setTransactionTitle}
@@ -364,7 +364,7 @@ export function TransactionModal({
                   backgroundColor: colors.surfaceAlt,
                   color: colors.textPrimary,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   fontSize: 18,
                 }}
                 keyboardType="numeric"
@@ -386,7 +386,7 @@ export function TransactionModal({
                 style={{
                   backgroundColor: colors.surfaceAlt,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -582,7 +582,7 @@ export function TransactionModal({
                 borderWidth: 1,
                 borderColor: colors.textPrimary,
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
               }}
             >

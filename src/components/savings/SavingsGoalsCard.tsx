@@ -72,7 +72,7 @@ export function SavingsGoalsCard({
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
             borderColor: colors.textPrimary,
-            borderRadius: 12,
+            borderRadius: 16,
             width: 40,
             height: 40,
             justifyContent: "center",
@@ -105,7 +105,7 @@ export function SavingsGoalsCard({
               borderWidth: 1,
               borderColor: colors.surfaceAlt,
               borderStyle: "dashed",
-              borderRadius: 12,
+              borderRadius: 16,
             }}
           >
             <Ionicons name="trophy-outline" size={24} color={colors.textMuted} />

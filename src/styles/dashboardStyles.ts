@@ -36,7 +36,7 @@ export const useDashboardStyles = makeStyles(({ colors }) => ({
   summaryCard: {
     flex: 1,
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     borderWidth: 1,
     borderColor: colors.border,
@@ -63,7 +63,7 @@ export const useDashboardStyles = makeStyles(({ colors }) => ({
   },
   chartCard: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 24,
     borderWidth: 1,
@@ -89,18 +89,17 @@ export const useDashboardStyles = makeStyles(({ colors }) => ({
     position: "absolute",
     right: 24,
     bottom: 24,
-    backgroundColor: colors.surfaceAlt, // Fundo escuro igual aos outros botões
-    borderWidth: 1,
-    borderColor: colors.textPrimary, // Borda branca
+    // Botão principal em pílula clara sobre o fundo escuro (e escura no tema claro), como no X.
+    backgroundColor: colors.textPrimary,
     width: 56,
     height: 56,
-    borderRadius: 16, // Cantos arredondados padronizados
+    borderRadius: 28,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 5,
+    elevation: 10,
     shadowColor: colors.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
   },
 }));

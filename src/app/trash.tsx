@@ -125,7 +125,7 @@ const useStyles = makeStyles(({ colors }) => ({
   emptyText: { color: colors.textMuted, fontSize: 14, textAlign: "center" },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
@@ -139,7 +139,7 @@ const useStyles = makeStyles(({ colors }) => ({
   actions: { flexDirection: "row", gap: 8, marginTop: 12 },
   restoreButton: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     alignItems: "center",
     backgroundColor: `${colors.accent}26`,
@@ -149,7 +149,7 @@ const useStyles = makeStyles(({ colors }) => ({
   restoreText: { color: colors.accent, fontSize: 13, fontWeight: "700" },
   deleteButton: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     alignItems: "center",
     borderWidth: 1,

@@ -30,7 +30,7 @@ export function OnboardingEntryStep({ entries, addLabel, onAdd }: OnboardingEntr
           borderWidth: 1,
           borderColor: colors.borderSubtle,
           borderStyle: "dashed",
-          borderRadius: 12,
+          borderRadius: 16,
         }}
       >
         <Ionicons name="add-circle-outline" size={20} color={colors.textPrimary} />

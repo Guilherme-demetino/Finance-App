@@ -104,7 +104,7 @@ const useStyles = makeStyles((theme) => {
     card: {
       width: "100%",
       ...modalCard(theme),
-      borderRadius: 16,
+      borderRadius: 20,
       padding: 20,
     },
     title: {
@@ -121,7 +121,7 @@ const useStyles = makeStyles((theme) => {
     },
     statusBox: {
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 12,
+      borderRadius: 16,
       padding: 14,
       marginBottom: 16,
     },
@@ -142,7 +142,7 @@ const useStyles = makeStyles((theme) => {
     },
     primaryButton: {
       backgroundColor: colors.accent,
-      borderRadius: 12,
+      borderRadius: 16,
       paddingVertical: 14,
       alignItems: "center",
       marginBottom: 10,
@@ -153,7 +153,7 @@ const useStyles = makeStyles((theme) => {
       fontWeight: "700",
     },
     secondaryButton: {
-      borderRadius: 12,
+      borderRadius: 16,
       paddingVertical: 12,
       alignItems: "center",
       borderWidth: 1,

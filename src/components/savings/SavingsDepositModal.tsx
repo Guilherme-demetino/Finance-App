@@ -79,7 +79,7 @@ export function SavingsDepositModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               mode === "deposit" ? `${colors.income}26` : colors.surfaceAlt,
@@ -105,7 +105,7 @@ export function SavingsDepositModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               mode === "withdraw" ? `${colors.expense}26` : colors.surfaceAlt,
@@ -137,7 +137,7 @@ export function SavingsDepositModal({
             backgroundColor: colors.surfaceAlt,
             color: colors.textPrimary,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
           }}
           keyboardType="numeric"
           value={amount}
@@ -160,7 +160,7 @@ export function SavingsDepositModal({
           borderWidth: 1,
           borderColor: accent,
           padding: 16,
-          borderRadius: 12,
+          borderRadius: 16,
           alignItems: "center",
         }}
       >

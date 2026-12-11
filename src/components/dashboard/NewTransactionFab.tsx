@@ -18,8 +18,10 @@ export function NewTransactionFab() {
     <TouchableOpacity
       style={[styles.fab, { bottom }]}
       onPress={openNewTransactionModal}
+      accessibilityRole="button"
+      accessibilityLabel="Nova transação"
     >
-      <Ionicons name="add" size={28} color={colors.textPrimary} />
+      <Ionicons name="add" size={28} color={colors.background} />
     </TouchableOpacity>
   );
 }

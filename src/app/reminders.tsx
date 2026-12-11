@@ -200,7 +200,7 @@ const useStyles = makeStyles(({ colors }) => ({
   content: { padding: 16, paddingBottom: 48 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
@@ -216,7 +216,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: `${colors.expense}26`,
     borderColor: colors.expense,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 16,
   },
@@ -224,7 +224,7 @@ const useStyles = makeStyles(({ colors }) => ({
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
@@ -236,14 +236,14 @@ const useStyles = makeStyles(({ colors }) => ({
   chipText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   upcomingRow: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 12,
     marginTop: 8,
   },
   upcomingWhen: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
   upcomingTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: "600", marginTop: 2 },
   secondaryButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: "center",
     borderWidth: 1,

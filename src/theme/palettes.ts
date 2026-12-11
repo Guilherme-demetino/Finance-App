@@ -65,43 +65,48 @@ export const ACCENT_COLORS = {
 } as const;
 
 export const DARK_COLORS: ThemeColors = {
-  background: "#121212",
-  surface: "#1E1E1E",
-  surfaceAlt: "#2A2A2A",
+  // Visual inspirado em YouTube/Instagram/X (dez/2026): preto puxado para o azul,
+  // contorno fino no lugar de sombra e cores de destaque um pouco mais vivas.
+  background: "#0E0F12",
+  surface: "#17191E",
+  surfaceAlt: "#20232A",
 
-  border: "#333333",
-  borderSubtle: "#444444",
+  border: "#2A2E36",
+  borderSubtle: "#3A3F49",
 
-  textPrimary: "#FFFFFF",
-  textSecondary: "#A1A1AA",
-  textMuted: "#888888",
-  textPlaceholder: "#666666",
-  textFaint: "#555555",
-  textOnColor: "#FFFFFF",
+  textPrimary: "#F2F3F5",
+  textSecondary: "#9BA1AB",
+  textMuted: "#858B96",
+  textPlaceholder: "#727884",
+  textFaint: "#5C626C",
+  // Escuro sobre o azul/verde/vermelho mais vivos: passa de 4.5:1 (branco não passaria).
+  textOnColor: "#0E0F12",
 
-  ...ACCENT_COLORS,
+  income: "#2FD08A",
+  expense: "#FF6B6B",
+  accent: "#4C8DFF",
   ...CATEGORY_COLORS,
   shadow: "#000000",
   scrim: "rgba(0,0,0,0.8)",
 };
 
 export const LIGHT_COLORS: ThemeColors = {
-  background: "#F3F4F6",
-  surface: "#FFFFFF",
-  surfaceAlt: "#E9ECF1",
+  background: "#FFFFFF",
+  surface: "#F4F5F7",
+  surfaceAlt: "#EBEDF0",
 
-  border: "#D1D5DB",
-  borderSubtle: "#BFC5CE",
+  border: "#E2E5E9",
+  borderSubtle: "#C9CDD4",
 
-  textPrimary: "#111827",
-  textSecondary: "#4B5563",
-  textMuted: "#5B6472",
+  textPrimary: "#0E0F12",
+  textSecondary: "#5A606B",
+  textMuted: "#666C77",
   textPlaceholder: "#6B7280",
   textFaint: "#8A93A1",
   textOnColor: "#FFFFFF",
 
-  income: "#047857",
-  expense: "#DC2626",
+  income: "#087A4B",
+  expense: "#D92D2D",
   accent: "#2563EB",
   ...CATEGORY_COLORS,
   shadow: "#000000",

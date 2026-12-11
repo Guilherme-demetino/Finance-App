@@ -42,8 +42,11 @@ function DashboardChrome() {
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: colors.background },
-          tabBarActiveTintColor: colors.accent,
+          tabBarActiveTintColor: colors.textPrimary,
           tabBarInactiveTintColor: colors.textMuted,
+          // Aba ativa destacada numa pílula, como no Instagram.
+          tabBarActiveBackgroundColor: colors.surfaceAlt,
+          tabBarItemStyle: { borderRadius: 999, marginHorizontal: 2 },
           tabBarShowLabel: true,
           // O rótulo é desenhado pelo react-navigation (não passa pelo Text do app):
           // acompanha o tamanho da letra, e a barra cresce junto para não cortar.
@@ -56,18 +59,20 @@ function DashboardChrome() {
             left: 16,
             right: 16,
             bottom: 16,
-            height: 64 + Math.round((fontScale - 1) * 20),
-            borderRadius: 20,
+            height: 68 + Math.round((fontScale - 1) * 20),
+            borderRadius: 999,
             backgroundColor: colors.surface,
             borderWidth: 1,
+            borderTopWidth: 1,
             borderColor: colors.border,
             paddingTop: 8,
             paddingBottom: 8,
-            elevation: 8,
+            paddingHorizontal: 8,
+            elevation: 12,
             shadowColor: colors.shadow,
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 10 },
+            shadowOpacity: 0.45,
+            shadowRadius: 18,
           },
         }}
       >

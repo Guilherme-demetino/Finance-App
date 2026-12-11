@@ -157,7 +157,7 @@ export function TransferModal({ visible, onClose, onDone }: TransferModalProps) 
             <View style={{ marginBottom: 20 }}>
               <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>Valor (R$)</Text>
               <TextInput
-                style={{ backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 12, fontSize: 18 }}
+                style={{ backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 16, fontSize: 18 }}
                 keyboardType="numeric"
                 value={amountText}
                 onChangeText={(text) => setAmountText(formatCurrencyInput(text))}
@@ -173,7 +173,7 @@ export function TransferModal({ visible, onClose, onDone }: TransferModalProps) 
                 style={{
                   backgroundColor: colors.surfaceAlt,
                   padding: 16,
-                  borderRadius: 12,
+                  borderRadius: 16,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -210,7 +210,7 @@ export function TransferModal({ visible, onClose, onDone }: TransferModalProps) 
                 borderWidth: 1,
                 borderColor: colors.textPrimary,
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 16,
                 alignItems: "center",
                 opacity: isSaving ? 0.6 : 1,
               }}

@@ -20,7 +20,7 @@ export function BalanceCard({
     <View
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 16, // Bordas arredondadas restauradas
+        borderRadius: 20, // Bordas arredondadas restauradas
         width: "100%", // Mantém o cartão esticado acompanhando os outros
         paddingVertical: 24,
         paddingHorizontal: 20,

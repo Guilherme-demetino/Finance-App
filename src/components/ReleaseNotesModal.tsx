@@ -84,7 +84,7 @@ export function ReleaseNotesModal({ releases, onClose }: ReleaseNotesModalProps)
               backgroundColor: colors.surfaceAlt,
               borderWidth: 1,
               borderColor: colors.textPrimary,
-              borderRadius: 12,
+              borderRadius: 16,
               paddingVertical: 16,
               alignItems: "center",
               justifyContent: "center",

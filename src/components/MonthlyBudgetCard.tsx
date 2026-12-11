@@ -74,7 +74,7 @@ export function MonthlyBudgetCard({
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
             borderColor: colors.textPrimary,
-            borderRadius: 12,
+            borderRadius: 16,
             width: 40,
             height: 40,
             justifyContent: "center",
@@ -99,7 +99,7 @@ export function MonthlyBudgetCard({
                 backgroundColor: colors.surface,
                 borderWidth: 1,
                 borderColor: colors.textPrimary,
-                borderRadius: 12,
+                borderRadius: 16,
                 padding: 12,
                 color: colors.textPrimary,
                 fontSize: 16,
@@ -118,7 +118,7 @@ export function MonthlyBudgetCard({
                 borderColor: colors.textPrimary,
                 paddingVertical: 12,
                 paddingHorizontal: 16,
-                borderRadius: 12,
+                borderRadius: 16,
               }}
               onPress={handleSave}
             >
@@ -195,7 +195,7 @@ export function MonthlyBudgetCard({
               borderWidth: 1,
               borderColor: colors.surfaceAlt,
               borderStyle: "dashed",
-              borderRadius: 12,
+              borderRadius: 16,
             }}
           >
             <Ionicons name="wallet-outline" size={24} color={colors.textMuted} />

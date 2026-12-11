@@ -27,7 +27,7 @@ export function AlertsCard({ alerts }: AlertsCardProps) {
               backgroundColor: `${color}1A`,
               borderWidth: 1,
               borderColor: color,
-              borderRadius: 12,
+              borderRadius: 16,
               paddingVertical: 12,
               paddingHorizontal: 14,
             }}

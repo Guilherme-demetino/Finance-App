@@ -22,7 +22,7 @@ const useFieldStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceAlt,
     color: colors.textPrimary,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
   },
   label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
 }));
@@ -101,7 +101,7 @@ export function OnboardingRecurringModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               type === "income" ? `${colors.income}26` : colors.surfaceAlt,
@@ -124,7 +124,7 @@ export function OnboardingRecurringModal({
           style={{
             flex: 1,
             padding: 12,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
             backgroundColor:
               type === "expense" ? `${colors.expense}26` : colors.surfaceAlt,
@@ -217,7 +217,7 @@ export function OnboardingRecurringModal({
           borderWidth: 1,
           borderColor: colors.textPrimary,
           padding: 16,
-          borderRadius: 12,
+          borderRadius: 16,
           alignItems: "center",
         }}
       >

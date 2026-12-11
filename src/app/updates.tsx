@@ -209,7 +209,7 @@ const useStyles = makeStyles(({ colors }) => ({
   content: { padding: 16, paddingBottom: 48 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
@@ -221,13 +221,13 @@ const useStyles = makeStyles(({ colors }) => ({
   infoValue: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
   primaryButton: {
     backgroundColor: colors.accent,
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 14,
     alignItems: "center",
   },
   primaryButtonText: { color: colors.textOnColor, fontSize: 16, fontWeight: "700" },
   secondaryButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: "center",
     borderWidth: 1,
@@ -238,7 +238,7 @@ const useStyles = makeStyles(({ colors }) => ({
   hint: { color: colors.textMuted, fontSize: 12, textAlign: "center", marginTop: 8 },
   box: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 16,
     marginTop: 16,
     borderWidth: 1,
@@ -267,7 +267,7 @@ const useStyles = makeStyles(({ colors }) => ({
   progressFill: { height: 8, backgroundColor: colors.accent },
   release: {
     backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
