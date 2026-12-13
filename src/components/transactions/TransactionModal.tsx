@@ -423,7 +423,7 @@ export function TransactionModal({
                     style={{
                       backgroundColor: colors.surfaceAlt,
                       borderWidth: 1,
-                      borderColor: colors.textPrimary,
+                      borderColor: colors.border,
                       paddingHorizontal: 12,
                       paddingVertical: 8,
                       borderRadius: 8,
@@ -458,7 +458,7 @@ export function TransactionModal({
                         style={{
                           backgroundColor: colors.surfaceAlt,
                           borderWidth: 1,
-                          borderColor: colors.textPrimary,
+                          borderColor: colors.border,
                           paddingHorizontal: 12,
                           paddingVertical: 8,
                           borderRadius: 8,
@@ -508,7 +508,7 @@ export function TransactionModal({
                     style={{
                       backgroundColor: colors.surfaceAlt,
                       borderWidth: 1,
-                      borderColor: colors.textPrimary,
+                      borderColor: colors.border,
                       paddingHorizontal: 12,
                       paddingVertical: 8,
                       borderRadius: 8,
@@ -580,7 +580,7 @@ export function TransactionModal({
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 padding: 16,
                 borderRadius: 16,
                 alignItems: "center",

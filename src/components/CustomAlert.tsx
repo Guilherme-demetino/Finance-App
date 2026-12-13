@@ -71,7 +71,7 @@ const useStyles = makeStyles((theme) => {
     button: {
       backgroundColor: colors.surfaceAlt,
       borderWidth: 1,
-      borderColor: colors.textPrimary,
+      borderColor: colors.border,
       paddingVertical: 12,
       paddingHorizontal: 24,
       borderRadius: 16,

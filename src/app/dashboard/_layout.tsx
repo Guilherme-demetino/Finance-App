@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AlertContainer } from "../../components/dashboard/AlertContainer";
@@ -23,6 +24,38 @@ import { useReleaseNotes } from "../../hooks/useReleaseNotes";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { applyAppFont, useTheme } from "../../theme";
 
+type IoniconName = ComponentProps<typeof Ionicons>["name"];
+
+/** Ícone da aba: na aba aberta, fica dentro de uma pílula (estilo Instagram/Material). */
+function TabIcon({
+  name,
+  focusedName,
+  color,
+  focused,
+  pillColor,
+}: {
+  name: IoniconName;
+  focusedName: IoniconName;
+  color: string;
+  focused: boolean;
+  pillColor: string;
+}) {
+  return (
+    <View
+      style={{
+        width: 52,
+        height: 30,
+        borderRadius: 999,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: focused ? pillColor : "transparent",
+      }}
+    >
+      <Ionicons name={focused ? focusedName : name} size={22} color={color} />
+    </View>
+  );
+}
+
 /**
  * Moldura do dashboard. Não lê nenhum contexto de dados: cada parte abaixo
  * (cabeçalho, modais, botão "+") assina só o domínio de que precisa, então
@@ -44,15 +77,16 @@ function DashboardChrome() {
           sceneStyle: { backgroundColor: colors.background },
           tabBarActiveTintColor: colors.textPrimary,
           tabBarInactiveTintColor: colors.textMuted,
-          // Aba ativa destacada numa pílula, como no Instagram.
-          tabBarActiveBackgroundColor: colors.surfaceAlt,
-          tabBarItemStyle: { borderRadius: 999, marginHorizontal: 2 },
+          // Sem espaço lateral extra em cada aba: "Orçamento" cabe inteiro.
+          tabBarItemStyle: { paddingHorizontal: 0 },
           tabBarShowLabel: true,
           // O rótulo é desenhado pelo react-navigation (não passa pelo Text do app):
           // acompanha o tamanho da letra, e a barra cresce junto para não cortar.
           tabBarLabelStyle: applyAppFont({
-            fontSize: 11 * fontScale,
+            fontSize: 10.5 * fontScale,
             fontWeight: "700",
+            letterSpacing: -0.2,
+            marginTop: 2,
           }),
           tabBarStyle: {
             position: "absolute",
@@ -67,7 +101,7 @@ function DashboardChrome() {
             borderColor: colors.border,
             paddingTop: 8,
             paddingBottom: 8,
-            paddingHorizontal: 8,
+            paddingHorizontal: 4,
             elevation: 12,
             shadowColor: colors.shadow,
             shadowOffset: { width: 0, height: 10 },
@@ -81,10 +115,12 @@ function DashboardChrome() {
           options={{
             title: "Início",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "home" : "home-outline"}
-                size={22}
+              <TabIcon
+                name="home-outline"
+                focusedName="home"
                 color={color}
+                focused={focused}
+                pillColor={colors.surfaceAlt}
               />
             ),
           }}
@@ -94,10 +130,12 @@ function DashboardChrome() {
           options={{
             title: "Orçamento",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "wallet" : "wallet-outline"}
-                size={22}
+              <TabIcon
+                name="wallet-outline"
+                focusedName="wallet"
                 color={color}
+                focused={focused}
+                pillColor={colors.surfaceAlt}
               />
             ),
           }}
@@ -107,10 +145,12 @@ function DashboardChrome() {
           options={{
             title: "Dívidas",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "people" : "people-outline"}
-                size={22}
+              <TabIcon
+                name="people-outline"
+                focusedName="people"
                 color={color}
+                focused={focused}
+                pillColor={colors.surfaceAlt}
               />
             ),
           }}
@@ -120,10 +160,12 @@ function DashboardChrome() {
           options={{
             title: "Cartões",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "card" : "card-outline"}
-                size={22}
+              <TabIcon
+                name="card-outline"
+                focusedName="card"
                 color={color}
+                focused={focused}
+                pillColor={colors.surfaceAlt}
               />
             ),
           }}
@@ -135,10 +177,12 @@ function DashboardChrome() {
           options={{
             title: "Histórico",
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "time" : "time-outline"}
-                size={22}
+              <TabIcon
+                name="time-outline"
+                focusedName="time"
                 color={color}
+                focused={focused}
+                pillColor={colors.surfaceAlt}
               />
             ),
           }}

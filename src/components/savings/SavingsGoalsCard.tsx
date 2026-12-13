@@ -29,7 +29,7 @@ const useIconButtonStyles = makeStyles(({ colors }) => ({
   button: {
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.textPrimary,
+    borderColor: colors.border,
     borderRadius: 8,
     width: 30,
     height: 30,
@@ -60,7 +60,7 @@ export function SavingsGoalsCard({
   return (
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Metas de Economia</Text>
           <Text style={styles.chartSubtitle}>
             Quanto você quer juntar — fora do seu saldo
@@ -71,7 +71,7 @@ export function SavingsGoalsCard({
           style={{
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
-            borderColor: colors.textPrimary,
+            borderColor: colors.border,
             borderRadius: 16,
             width: 40,
             height: 40,

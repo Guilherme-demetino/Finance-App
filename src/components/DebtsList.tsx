@@ -43,7 +43,7 @@ export function DebtsList({
     <View>
       <View style={styles.chartCard}>
         <View style={styles.chartHeader}>
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.chartTitle}>Dívidas e Empréstimos</Text>
             <Text style={styles.chartSubtitle}>
               Fora do seu saldo até serem quitadas
@@ -54,8 +54,8 @@ export function DebtsList({
             style={{
               backgroundColor: colors.surfaceAlt,
               borderWidth: 1,
-              borderColor: colors.textPrimary,
-              borderRadius: 16,
+              borderColor: colors.border,
+              borderRadius: 20,
               width: 40,
               height: 40,
               justifyContent: "center",
@@ -88,6 +88,9 @@ export function DebtsList({
                 fontWeight: "bold",
                 marginTop: 4,
               }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
             >
               {formatCurrencyDisplay(totalToReceive)}
             </Text>
@@ -113,6 +116,9 @@ export function DebtsList({
                 fontWeight: "bold",
                 marginTop: 4,
               }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}
             >
               {formatCurrencyDisplay(totalToPay)}
             </Text>
@@ -223,7 +229,7 @@ export function DebtsList({
                       style={{
                         backgroundColor: colors.surfaceAlt,
                         borderWidth: 1,
-                        borderColor: colors.textPrimary,
+                        borderColor: colors.border,
                         borderRadius: 8,
                         width: 34,
                         height: 34,
@@ -304,7 +310,7 @@ export function DebtsList({
                   style={{
                     backgroundColor: colors.surfaceAlt,
                     borderWidth: 1,
-                    borderColor: colors.textPrimary,
+                    borderColor: colors.border,
                     borderRadius: 8,
                     width: 30,
                     height: 30,

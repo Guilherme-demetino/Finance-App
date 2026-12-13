@@ -116,7 +116,7 @@ export function TransactionHistoryRow({
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 borderRadius: 8,
                 width: 34,
                 height: 34,
@@ -137,7 +137,7 @@ export function TransactionHistoryRow({
             style={{
               backgroundColor: colors.surfaceAlt,
               borderWidth: 1,
-              borderColor: colors.textPrimary,
+              borderColor: colors.border,
               borderRadius: 8,
               width: 34,
               height: 34,
@@ -154,7 +154,7 @@ export function TransactionHistoryRow({
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 borderRadius: 8,
                 width: 34,
                 height: 34,

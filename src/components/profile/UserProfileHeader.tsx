@@ -5,7 +5,6 @@ import Animated, {
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
-import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { Text, makeStyles, useTheme } from "../../theme";
 
 interface UserProfileHeaderProps {
@@ -27,27 +26,47 @@ interface UserProfileHeaderProps {
 const BORDER_FADE_DISTANCE = 24;
 // Raio das bordas inferiores do cabeçalho — soft card em vez de corte reto.
 const HEADER_RADIUS = 20;
-// Largura da coluna do perfil (foto + nome). É larga pra o nome caber inteiro:
-// o botão ocupa mais espaço à esquerda, e o espaçador do outro lado encolhe
-// pra os seletores de mês/ano manterem a mesma folga de antes.
-const PROFILE_COLUMN_WIDTH = 96;
-const SPACER_WIDTH = 32;
+const AVATAR_SIZE = 44;
 
-const useSelectorStyles = makeStyles(({ colors }) => ({
+// Seletores em pílula discreta (fundo um tom acima, sem contorno branco); no alto contraste ganham borda.
+const useSelectorStyles = makeStyles(({ colors, highContrast }) => ({
   button: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.textPrimary,
-    borderRadius: 16,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 4,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: highContrast ? 1 : 0,
+    borderColor: colors.border,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
   },
   text: {
     color: colors.textPrimary,
-    fontSize: 15,
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: highContrast ? 1 : 0,
+    borderColor: colors.border,
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  chipText: {
+    color: colors.textPrimary,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  greeting: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: "500",
   },
 }));
 
@@ -64,8 +83,7 @@ export function UserProfileHeader({
   scrollY,
 }: UserProfileHeaderProps) {
   const { colors } = useTheme();
-  const { button: selectorButtonStyle, text: selectorTextStyle } = useSelectorStyles();
-  const styles = useDashboardStyles();
+  const selector = useSelectorStyles();
   const animatedHeaderStyle = useAnimatedStyle(() => {
     const borderBottomColor = scrollY
       ? interpolateColor(
@@ -88,74 +106,82 @@ export function UserProfileHeader({
           borderBottomLeftRadius: HEADER_RADIUS,
           borderBottomRightRadius: HEADER_RADIUS,
           borderBottomWidth: 1,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: 14,
+          gap: 10,
         },
         animatedHeaderStyle,
       ]}
     >
-      <View style={[styles.header, { paddingHorizontal: 16 }]}>
-        <View style={{ width: SPACER_WIDTH }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+          <Text style={selector.greeting} numberOfLines={1}>
+            {userName ? `Olá, ${userName}` : "Olá"}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
+              style={selector.button}
+              onPress={onOpenMonthModal}
+              accessibilityRole="button"
+              accessibilityLabel={`Mês: ${selectedMonth}. Trocar mês`}
+            >
+              <Text style={selector.text} numberOfLines={1}>
+                {selectedMonth}
+              </Text>
+              <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
+            </TouchableOpacity>
 
-        <View style={{ flexDirection: "row", gap: 8, flexShrink: 1 }}>
-          <TouchableOpacity
-            style={selectorButtonStyle}
-            onPress={onOpenMonthModal}
-          >
-            <Text style={selectorTextStyle} numberOfLines={1}>
-              {selectedMonth}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={selectorButtonStyle}
-            onPress={onOpenYearModal}
-          >
-            <Text style={selectorTextStyle} numberOfLines={1}>
-              {selectedYear}
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={selector.button}
+              onPress={onOpenYearModal}
+              accessibilityRole="button"
+              accessibilityLabel={`Ano: ${selectedYear}. Trocar ano`}
+            >
+              <Text style={selector.text} numberOfLines={1}>
+                {selectedYear}
+              </Text>
+              <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <TouchableOpacity
-          style={[styles.profileButton, { width: PROFILE_COLUMN_WIDTH, alignItems: "center" }]}
           onPress={onOpenMenu}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir menu do perfil"
+          hitSlop={8}
         >
           {userImage ? (
             <Image
               source={{ uri: userImage }}
-              style={{ width: 40, height: 40, borderRadius: 20 }}
+              style={{
+                width: AVATAR_SIZE,
+                height: AVATAR_SIZE,
+                borderRadius: AVATAR_SIZE / 2,
+                borderWidth: 2,
+                borderColor: colors.border,
+              }}
             />
           ) : (
-            <Ionicons name="person-circle-outline" size={40} color={colors.accent} />
+            <Ionicons name="person-circle-outline" size={AVATAR_SIZE} color={colors.accent} />
           )}
-          <Text
-            style={{
-              color: colors.textPrimary,
-              fontSize: 12,
-              fontWeight: "bold",
-              marginTop: 2,
-              maxWidth: "100%",
-            }}
-            numberOfLines={1}
-          >
-            {userName}
-          </Text>
         </TouchableOpacity>
       </View>
 
       {onOpenAccountModal && (
-        <View style={{ alignItems: "center", paddingBottom: 12 }}>
-          <TouchableOpacity
-            style={[selectorButtonStyle, { flexDirection: "row", gap: 6, paddingVertical: 6 }]}
-            onPress={onOpenAccountModal}
-            accessibilityRole="button"
-            accessibilityLabel="Alternar conta"
-          >
-            <Ionicons name="wallet-outline" size={14} color={colors.textPrimary} />
-            <Text style={[selectorTextStyle, { fontSize: 13 }]} numberOfLines={1}>
-              {selectedAccount ?? "Todas as contas"}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={selector.chip}
+          onPress={onOpenAccountModal}
+          accessibilityRole="button"
+          accessibilityLabel={`Conta: ${selectedAccount ?? "Todas as contas"}. Alternar conta`}
+        >
+          <Ionicons name="wallet-outline" size={14} color={colors.textSecondary} />
+          <Text style={selector.chipText} numberOfLines={1}>
+            {selectedAccount ?? "Todas as contas"}
+          </Text>
+          <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+        </TouchableOpacity>
       )}
     </Animated.View>
   );

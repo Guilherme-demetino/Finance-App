@@ -6,6 +6,7 @@ import { ScrollView, TouchableOpacity, View } from "react-native";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { SubscriptionFormModal } from "../../components/subscriptions/SubscriptionFormModal";
 import { useSubscriptionsContext, type SubscriptionActionResult } from "../../context/SubscriptionsContext";
+import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { SubscriptionRow } from "../../types";
 import { formatCurrency } from "../../utils/currency";
@@ -252,7 +253,7 @@ export default function SubscriptionsScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 130 },
+  content: { padding: 16, paddingBottom: DASHBOARD_BOTTOM_SPACE },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   iconButton: { padding: 8, marginRight: 4 },
   headerTitle: { flex: 1, color: colors.textPrimary, fontSize: 20, fontWeight: "700" },

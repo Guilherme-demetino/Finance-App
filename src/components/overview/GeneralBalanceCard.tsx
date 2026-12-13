@@ -355,7 +355,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.surfaceAlt,
   },
   toggleButtonActive: {
-    borderColor: colors.textPrimary,
+    borderColor: colors.border,
   },
   toggleButtonText: {
     color: colors.textMuted,

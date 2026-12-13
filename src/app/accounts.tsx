@@ -175,7 +175,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: 16,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: colors.textPrimary,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
     marginTop: 8,
   },

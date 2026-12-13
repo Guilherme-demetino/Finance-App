@@ -12,7 +12,7 @@ export function NewTransactionFab() {
   const { openNewTransactionModal } = useTransactionActions();
 
   // Acompanha o crescimento da barra de abas (fontScale maior por acessibilidade) para não colar nela.
-  const bottom = 132 + Math.round((fontScale - 1) * 20);
+  const bottom = 100 + Math.round((fontScale - 1) * 20);
 
   return (
     <TouchableOpacity

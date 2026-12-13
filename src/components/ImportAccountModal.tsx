@@ -47,7 +47,7 @@ export function ImportAccountModal({ visible, message, onCancel, onConfirm }: Im
                 style={{
                   backgroundColor: colors.surfaceAlt,
                   borderWidth: 1,
-                  borderColor: colors.textPrimary,
+                  borderColor: colors.border,
                   paddingHorizontal: 12,
                   paddingVertical: 8,
                   borderRadius: 8,
@@ -92,7 +92,7 @@ export function ImportAccountModal({ visible, message, onCancel, onConfirm }: Im
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => onConfirm(account)}
-              style={{ flex: 1, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.textPrimary, borderRadius: 16, paddingVertical: 12, alignItems: "center" }}
+              style={{ flex: 1, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, borderRadius: 16, paddingVertical: 12, alignItems: "center" }}
               accessibilityRole="button"
             >
               <Text style={{ color: colors.textPrimary, fontSize: 15, fontWeight: "bold" }}>Importar</Text>

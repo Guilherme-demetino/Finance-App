@@ -45,7 +45,7 @@ export function MonthProjectionCard({ projection }: MonthProjectionCardProps) {
   return (
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Previsão do Mês</Text>
           <Text style={styles.chartSubtitle}>
             Saldo de hoje mais o que ainda vai cair até o fim do mês

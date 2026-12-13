@@ -20,7 +20,7 @@ export function AnnualPanoramaCard({ onPress }: AnnualPanoramaCardProps) {
       activeOpacity={0.8}
     >
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Panorama anual</Text>
           <Text style={styles.chartSubtitle}>
             Toque para girar a tela e visualizar
@@ -30,7 +30,7 @@ export function AnnualPanoramaCard({ onPress }: AnnualPanoramaCardProps) {
           style={{
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
-            borderColor: colors.textPrimary,
+            borderColor: colors.border,
             borderRadius: 16,
             width: 40,
             height: 40,

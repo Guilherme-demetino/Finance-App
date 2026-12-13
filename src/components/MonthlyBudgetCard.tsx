@@ -60,7 +60,7 @@ export function MonthlyBudgetCard({
   return (
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Orçamento Mensal</Text>
           <Text style={styles.chartSubtitle}>
             {hasBudget
@@ -73,8 +73,8 @@ export function MonthlyBudgetCard({
           style={{
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
-            borderColor: colors.textPrimary,
-            borderRadius: 16,
+            borderColor: colors.border,
+            borderRadius: 20,
             width: 40,
             height: 40,
             justifyContent: "center",
@@ -98,7 +98,7 @@ export function MonthlyBudgetCard({
                 flex: 1,
                 backgroundColor: colors.surface,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 borderRadius: 16,
                 padding: 12,
                 color: colors.textPrimary,
@@ -115,7 +115,7 @@ export function MonthlyBudgetCard({
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 paddingVertical: 12,
                 paddingHorizontal: 16,
                 borderRadius: 16,

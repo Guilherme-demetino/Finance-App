@@ -128,7 +128,7 @@ export function TransactionsHistoryList({
             style={{
               backgroundColor: colors.surfaceAlt,
               borderWidth: 1,
-              borderColor: colors.textPrimary,
+              borderColor: colors.border,
               borderRadius: 8,
               width: 36,
               height: 36,

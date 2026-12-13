@@ -9,6 +9,7 @@ import { PurchaseFormModal } from "../../components/cards/PurchaseFormModal";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import type { CreditCardInput } from "../../database/creditCards";
 import { useCreditCards, type ActionResult, type CardView, type PurchaseFormData } from "../../hooks/useCreditCards";
+import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import { planCardImport } from "../../utils/cardImport";
@@ -381,15 +382,16 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: "center",
     gap: 4,
     paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 16,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
   },
   addText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   iconButton: { padding: 8 },
   // Folga embaixo para a barra de abas flutuante e o botão "+" não cobrirem o fim da lista.
-  content: { padding: 16, paddingBottom: 130 },
+  content: { padding: 16, paddingBottom: DASHBOARD_BOTTOM_SPACE },
   intro: { color: colors.textMuted, fontSize: 13, lineHeight: 18, marginBottom: 16 },
   noticeBox: {
     backgroundColor: `${colors.accent}26`,

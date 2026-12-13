@@ -80,7 +80,7 @@ export function CategoryBudgetsCard({
   return (
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Metas por Categoria</Text>
           <Text style={styles.chartSubtitle}>
             Defina quanto pretende gastar em cada categoria
@@ -91,8 +91,8 @@ export function CategoryBudgetsCard({
           style={{
             backgroundColor: colors.surfaceAlt,
             borderWidth: 1,
-            borderColor: colors.textPrimary,
-            borderRadius: 16,
+            borderColor: colors.border,
+            borderRadius: 20,
             width: 40,
             height: 40,
             justifyContent: "center",
@@ -179,7 +179,7 @@ export function CategoryBudgetsCard({
                         style={{
                           backgroundColor: colors.surfaceAlt,
                           borderWidth: 1,
-                          borderColor: colors.textPrimary,
+                          borderColor: colors.border,
                           borderRadius: 8,
                           width: 30,
                           height: 30,
@@ -219,7 +219,7 @@ export function CategoryBudgetsCard({
                           flex: 1,
                           backgroundColor: colors.surface,
                           borderWidth: 1,
-                          borderColor: colors.textPrimary,
+                          borderColor: colors.border,
                           borderRadius: 10,
                           padding: 10,
                           color: colors.textPrimary,
@@ -240,7 +240,7 @@ export function CategoryBudgetsCard({
                         style={{
                           backgroundColor: colors.surfaceAlt,
                           borderWidth: 1,
-                          borderColor: colors.textPrimary,
+                          borderColor: colors.border,
                           paddingVertical: 10,
                           paddingHorizontal: 14,
                           borderRadius: 10,

@@ -52,7 +52,7 @@ export function SettleDebtModal({ debt, onCancel, onConfirm }: SettleDebtModalPr
                 style={{
                   backgroundColor: colors.surfaceAlt,
                   borderWidth: 1,
-                  borderColor: colors.textPrimary,
+                  borderColor: colors.border,
                   paddingHorizontal: 12,
                   paddingVertical: 8,
                   borderRadius: 8,

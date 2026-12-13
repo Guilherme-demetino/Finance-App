@@ -37,7 +37,7 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   saveButton: {
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.textPrimary,
+    borderColor: colors.border,
     padding: 16,
     borderRadius: 16,
     alignItems: "center",
@@ -165,7 +165,7 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 paddingHorizontal: 12,
                 paddingVertical: 8,
                 borderRadius: 8,

@@ -496,5 +496,16 @@
       "Fonte nova em todo o app: Inter.",
       "O alto contraste continua como estava."
     ]
+  },
+  {
+    "id": 54,
+    "date": "13/12/2026",
+    "title": "Ajustes no visual novo",
+    "items": [
+      "Cabeçalho mais compacto: mês e ano em pílulas discretas, conta como etiqueta menor e foto de perfil no canto.",
+      "Botões secundários sem o contorno branco grosso, no mesmo estilo do resto do app.",
+      "Barra de abas com a aba aberta destacada numa pílula e \"Orçamento\" sem cortar.",
+      "Corrigido: botão \"+\" das Metas por Categoria saindo do cartão, valor das dívidas quebrando em duas linhas e fim das telas escondido atrás da barra de abas."
+    ]
   }
 ]

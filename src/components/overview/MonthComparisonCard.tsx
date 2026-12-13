@@ -55,7 +55,7 @@ export function MonthComparisonCard({
   return (
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.chartTitle}>Comparativo Mensal</Text>
           <Text style={styles.chartSubtitle}>
             {selectedMonth} vs {previousMonthLabel}

@@ -1,5 +1,9 @@
 import { makeStyles } from "../theme";
 
+// Espaço livre no fim de cada tela do painel: a barra de abas (flutuante, 84 px até o fim da tela)
+// e o botão "+" ficam por cima do conteúdo, então o último cartão precisa poder rolar até acima deles.
+export const DASHBOARD_BOTTOM_SPACE = 180;
+
 export const useDashboardStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
@@ -7,7 +11,7 @@ export const useDashboardStyles = makeStyles(({ colors }) => ({
   },
   scrollContent: {
     padding: 24,
-    paddingBottom: 100,
+    paddingBottom: DASHBOARD_BOTTOM_SPACE,
   },
   header: {
     flexDirection: "row",
@@ -73,6 +77,7 @@ export const useDashboardStyles = makeStyles(({ colors }) => ({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
     marginBottom: 16,
   },
   chartTitle: {

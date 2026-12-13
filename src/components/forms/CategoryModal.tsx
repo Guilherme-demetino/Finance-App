@@ -224,7 +224,7 @@ export function CategoryModal({
               style={{
                 backgroundColor: colors.surfaceAlt,
                 borderWidth: 1,
-                borderColor: colors.textPrimary,
+                borderColor: colors.border,
                 padding: 16,
                 borderRadius: 16,
                 alignItems: "center",

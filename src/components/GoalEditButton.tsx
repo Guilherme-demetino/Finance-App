@@ -39,7 +39,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.textPrimary,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
   },
   text: { color: colors.textPrimary, fontSize: 12, fontWeight: "600" },
