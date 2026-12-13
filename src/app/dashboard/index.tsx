@@ -72,11 +72,7 @@ export default function DashboardHomeScreen() {
     >
       <AlertsCard alerts={alerts} />
 
-      <BalanceCard
-        totalBalance={totalBalance}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-      />
+      <BalanceCard totalBalance={totalBalance} />
 
       <AccountBalancesCard transactions={transactions} />
 

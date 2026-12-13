@@ -507,5 +507,14 @@
       "Barra de abas com a aba aberta destacada numa pílula e \"Orçamento\" sem cortar.",
       "Corrigido: botão \"+\" das Metas por Categoria saindo do cartão, valor das dívidas quebrando em duas linhas e fim das telas escondido atrás da barra de abas."
     ]
+  },
+  {
+    "id": 55,
+    "date": "13/12/2026",
+    "title": "Saldo do mês",
+    "items": [
+      "O cartão do topo do Início agora se chama \"Saldo do mês\" (o mês e o ano já aparecem no cabeçalho).",
+      "Saldo zerado aparece em cinza; verde só quando sobra dinheiro e vermelho quando falta."
+    ]
   }
 ]
