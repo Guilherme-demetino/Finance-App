@@ -9,7 +9,6 @@ import { BalanceCard } from "../../components/overview/BalanceCard";
 import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard";
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
-import { SummaryCards } from "../../components/overview/SummaryCards";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
 import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
@@ -72,11 +71,14 @@ export default function DashboardHomeScreen() {
     >
       <AlertsCard alerts={alerts} />
 
-      <BalanceCard totalBalance={totalBalance} />
+      <BalanceCard
+        totalBalance={totalBalance}
+        totalIncome={totalIncome}
+        totalExpense={totalExpense}
+        budget={budget}
+      />
 
       <AccountBalancesCard transactions={transactions} />
-
-      <SummaryCards totalIncome={totalIncome} totalExpense={totalExpense} />
 
       <FinancialHealthContainer />
 

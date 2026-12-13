@@ -12,8 +12,9 @@ import {
   type HealthStatus,
 } from "../../utils/financialHealth";
 
-const RING_SIZE = 84;
-const RING_STROKE = 9;
+// Versão compacta no Início: anel pequeno ao lado do estado; os detalhes abrem sob demanda.
+const RING_SIZE = 60;
+const RING_STROKE = 6;
 
 const STATUS_ICON: Record<HealthStatus, "checkmark-circle" | "warning" | "alert-circle" | "help-circle"> = {
   healthy: "checkmark-circle",
@@ -54,9 +55,6 @@ export function FinancialHealthCard({ health }: { health: FinancialHealth }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Saúde Financeira</Text>
-      <Text style={styles.subtitle}>Saldo, orçamento e dívidas do mês numa nota só</Text>
-
       <View style={styles.summaryRow} accessible accessibilityLabel={summary}>
         <View style={styles.ringWrapper}>
           <Svg width={RING_SIZE} height={RING_SIZE}>
@@ -82,8 +80,9 @@ export function FinancialHealthCard({ health }: { health: FinancialHealth }) {
         </View>
 
         <View style={styles.summaryText}>
+          <Text style={styles.title}>Saúde Financeira</Text>
           <View style={styles.statusRow}>
-            <Ionicons name={STATUS_ICON[health.status]} size={20} color={tone} />
+            <Ionicons name={STATUS_ICON[health.status]} size={16} color={tone} />
             <Text style={styles.statusLabel}>{health.statusLabel}</Text>
           </View>
           <Text style={styles.headline}>{health.headline}</Text>
@@ -128,7 +127,7 @@ export function FinancialHealthCard({ health }: { health: FinancialHealth }) {
           ))}
 
           <Text style={styles.method}>
-            A nota vai de 0 a 100: saldo do mês (peso 40), orçamento (30) e dívidas a pagar (30). A partir de{" "}
+            Saldo, orçamento e dívidas do mês numa nota só. A nota vai de 0 a 100: saldo do mês (peso 40), orçamento (30) e dívidas a pagar (30). A partir de{" "}
             {HEALTHY_MIN} o mês é saudável, de {ATTENTION_MIN} a {HEALTHY_MIN - 1} pede atenção e abaixo de{" "}
             {ATTENTION_MIN} está em risco. Uma área abaixo de {WEAK_PILLAR_MAX} impede o selo de saudável.
           </Text>
@@ -142,27 +141,26 @@ const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: 20,
-    padding: 20,
-    marginBottom: 24,
+    padding: 16,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  title: { fontSize: 18, fontWeight: "bold", color: colors.textPrimary },
-  subtitle: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  summaryRow: { flexDirection: "row", alignItems: "center", marginTop: 16, gap: 16 },
+  title: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   ringWrapper: { width: RING_SIZE, height: RING_SIZE, alignItems: "center", justifyContent: "center" },
   ringCenter: { position: "absolute", alignItems: "center", justifyContent: "center" },
-  score: { fontSize: 26, fontWeight: "bold", color: colors.textPrimary },
+  score: { fontSize: 18, fontWeight: "800", color: colors.textPrimary, fontVariant: ["tabular-nums"] },
   summaryText: { flex: 1 },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  statusLabel: { fontSize: 17, fontWeight: "700", color: colors.textPrimary },
-  headline: { fontSize: 13, color: colors.textSecondary, marginTop: 4, lineHeight: 18 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 },
+  statusLabel: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
+  headline: { fontSize: 12, color: colors.textMuted, marginTop: 3, lineHeight: 17 },
   toggle: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    marginTop: 16,
+    marginTop: 12,
     minHeight: 44,
     borderTopWidth: 1,
     borderTopColor: colors.borderSubtle,

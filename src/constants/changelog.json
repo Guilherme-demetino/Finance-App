@@ -527,5 +527,15 @@
       "Busca com lupa e etiquetas dos filtros ativos em azul, com o X para remover.",
       "Ordenando por valor, a lista fica sem os grupos por dia."
     ]
+  },
+  {
+    "id": 57,
+    "date": "13/12/2026",
+    "title": "Início mais organizado",
+    "items": [
+      "Receitas e despesas do mês agora ficam dentro do cartão do saldo, logo abaixo dele.",
+      "Com orçamento definido, o mesmo cartão mostra quanto dele já foi usado, numa barra que fica âmbar a partir de 80% e vermelha quando passa do orçamento.",
+      "Saúde Financeira e Assinaturas mais compactas; a explicação da nota fica em \"Ver detalhes\"."
+    ]
   }
 ]

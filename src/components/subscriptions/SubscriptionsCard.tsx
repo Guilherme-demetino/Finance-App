@@ -27,7 +27,9 @@ export function SubscriptionsCard() {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Ionicons name="repeat" size={22} color={colors.accent} />
+      <View style={styles.iconTile}>
+        <Ionicons name="repeat" size={20} color={colors.accent} />
+      </View>
       <View style={styles.text}>
         <Text style={styles.title}>Assinaturas</Text>
         {hasAny ? (
@@ -55,10 +57,18 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 12,
     backgroundColor: colors.surface,
     borderRadius: 20,
-    padding: 16,
+    padding: 14,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: `${colors.accent}1F`,
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: { flex: 1, gap: 2 },
   title: { color: colors.textPrimary, fontSize: 15, fontWeight: "700" },
