@@ -1,37 +1,24 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState, type ComponentProps, type ReactNode } from "react";
-import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SortModal, type SortOption } from "./FilterModals";
 import { SeriesManagerModal } from "./SeriesManagerModal";
 import { TransactionHistoryRow } from "./TransactionHistoryRow";
 import type { DisplayTransaction } from "../../types";
+import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
-import { Text, TextInput, useTheme } from "../../theme";
+import { groupByDay } from "../../utils/historyGroups";
+import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
 type TypeFilter = "all" | "income" | "expense";
 type SortKey = "recent" | "oldest" | "highest" | "lowest";
 
-const TYPE_FILTERS: {
-  key: TypeFilter;
-  label: string;
-  icon: ComponentProps<typeof Ionicons>["name"];
-  /** Qual cor do tema o filtro usa quando está ativo. */
-  activeColor: "accent" | "income" | "expense";
-}[] = [
-  { key: "all", label: "Todas", icon: "apps-outline", activeColor: "accent" },
-  {
-    key: "income",
-    label: "Receitas",
-    icon: "arrow-down-circle-outline",
-    activeColor: "income",
-  },
-  {
-    key: "expense",
-    label: "Despesas",
-    icon: "arrow-up-circle-outline",
-    activeColor: "expense",
-  },
+/** Filtros rápidos por tipo, em pílula: a ativa fica destacada na cor do texto (como as abas do YouTube). */
+const TYPE_FILTERS: { key: TypeFilter; label: string }[] = [
+  { key: "all", label: "Todas" },
+  { key: "income", label: "Receitas" },
+  { key: "expense", label: "Despesas" },
 ];
 
 const SORT_OPTIONS: SortOption<SortKey>[] = [
@@ -47,7 +34,9 @@ interface TransactionsHistoryListProps {
   isLoading?: boolean;
   searchText: string;
   setSearchText: (text: string) => void;
-  /** Sob a busca: filtros avançados (botão, etiquetas e resumo). */
+  /** Botão "Filtros", no começo da fileira de pílulas (filtros rápidos e ordem). */
+  filtersButton?: ReactNode;
+  /** Sob as pílulas: etiquetas dos filtros avançados ativos e o resumo. */
   filtersBar?: ReactNode;
   /** Esconde o "apagar tudo": com filtros ele apagaria o mês inteiro, não o que aparece na lista. */
   hideDeleteAll?: boolean;
@@ -66,6 +55,7 @@ export function TransactionsHistoryList({
   isLoading = false,
   searchText,
   setSearchText,
+  filtersButton = null,
   filtersBar = null,
   hideDeleteAll = false,
   onEditTransaction,
@@ -76,6 +66,7 @@ export function TransactionsHistoryList({
   onDeleteTransferGroup,
 }: TransactionsHistoryListProps) {
   const { colors } = useTheme();
+  const styles = useStyles();
   const [filter, setFilter] = useState<TypeFilter>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
@@ -107,139 +98,88 @@ export function TransactionsHistoryList({
     return timeB - timeA;
   });
 
+  // Por data, a lista vem agrupada por dia (com o saldo do dia); por valor, fica numa lista só.
+  const groupedByDay = sortBy === "recent" || sortBy === "oldest";
+  const dayGroups = groupedByDay ? groupByDay(sortedTransactions, new Date()) : [];
+
+  const renderRow = (item: DisplayTransaction, index: number) => (
+    <TransactionHistoryRow
+      key={item.id}
+      item={item}
+      hideDate={groupedByDay}
+      animationDelay={Math.min(index, 8) * 40}
+      onEdit={onEditTransaction}
+      onDelete={onDeleteTransaction}
+      onDeleteTransferGroup={onDeleteTransferGroup}
+      onOpenSeries={setSeriesTransaction}
+    />
+  );
+
   return (
-    <View style={{ marginTop: 20, paddingHorizontal: 16 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 12,
-        }}
-      >
-        <Text style={{ color: colors.textPrimary, fontSize: 18, fontWeight: "bold" }}>
-          Histórico de Transações
+    <View style={{ marginTop: 12, paddingHorizontal: 4 }}>
+      <View style={styles.titleRow}>
+        <Text style={styles.title} accessibilityRole="header">
+          Histórico
         </Text>
         {transactions.length > 0 && !hideDeleteAll && (
           <TouchableOpacity
             onPress={onDeleteAll}
             accessibilityRole="button"
             accessibilityLabel="Apagar todas as transações do período"
-            style={{
-              backgroundColor: colors.surfaceAlt,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: 8,
-              width: 36,
-              height: 36,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            style={styles.roundButton}
           >
             <Ionicons name="trash-outline" size={18} color={colors.expense} />
           </TouchableOpacity>
         )}
       </View>
 
-      <TextInput
-        style={{
-          backgroundColor: colors.surface,
-          color: colors.textPrimary,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.surfaceAlt,
-          marginBottom: 12,
-        }}
-        placeholder="Buscar por descrição ou categoria..."
-        placeholderTextColor={colors.textPlaceholder}
-        value={searchText}
-        onChangeText={setSearchText}
-      />
+      <View style={styles.search}>
+        <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Buscar por descrição ou categoria"
+          placeholderTextColor={colors.textPlaceholder}
+          value={searchText}
+          onChangeText={setSearchText}
+          accessibilityLabel="Buscar transação"
+        />
+      </View>
 
-      {filtersBar}
-
-      <View
-        style={{
-          flexDirection: "row",
-          backgroundColor: colors.surface,
-          borderRadius: 14,
-          borderWidth: 1,
-          borderColor: colors.surfaceAlt,
-          padding: 4,
-          gap: 4,
-          marginBottom: 10,
-        }}
+      {/* Fileira de pílulas: Filtros, filtros rápidos por tipo e a ordem. Desliza para o lado se não couber. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.pillsScroll}
+        contentContainerStyle={styles.pills}
       >
+        {filtersButton}
         {TYPE_FILTERS.map((option) => {
           const isActive = filter === option.key;
           return (
             <TouchableOpacity
               key={option.key}
               onPress={() => setFilter(option.key)}
-              style={{
-                flex: 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 6,
-                paddingVertical: 10,
-                borderRadius: 10,
-                backgroundColor: isActive
-                  ? `${colors[option.activeColor]}26`
-                  : "transparent",
-              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
+              style={[styles.pill, isActive && styles.pillActive]}
             >
-              <Ionicons
-                name={option.icon}
-                size={16}
-                color={isActive ? colors[option.activeColor] : colors.textMuted}
-              />
-              <Text
-                style={{
-                  color: isActive ? colors[option.activeColor] : colors.textMuted,
-                  fontSize: 13,
-                  fontWeight: "700",
-                }}
-              >
-                {option.label}
-              </Text>
+              <Text style={[styles.pillText, isActive && styles.pillTextActive]}>{option.label}</Text>
             </TouchableOpacity>
           );
         })}
-      </View>
+        <TouchableOpacity
+          onPress={() => setIsSortModalOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Ordenar por ${currentSortOption.label}`}
+          style={styles.pill}
+        >
+          <Ionicons name="swap-vertical-outline" size={16} color={colors.textSecondary} />
+          <Text style={styles.pillText}>{currentSortOption.label}</Text>
+          <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </ScrollView>
 
-      <TouchableOpacity
-        onPress={() => setIsSortModalOpen(true)}
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.surfaceAlt,
-          borderRadius: 16,
-          paddingVertical: 12,
-          paddingHorizontal: 14,
-          marginBottom: 16,
-        }}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Ionicons
-            name="swap-vertical-outline"
-            size={18}
-            color={colors.textSecondary}
-          />
-          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
-            Ordenar por{" "}
-            <Text style={{ color: colors.textPrimary, fontWeight: "bold" }}>
-              {currentSortOption.label}
-            </Text>
-          </Text>
-        </View>
-        <Ionicons name="chevron-down" size={16} color={colors.textMuted} />
-      </TouchableOpacity>
+      {filtersBar}
 
       <SortModal
         visible={isSortModalOpen}
@@ -315,18 +255,22 @@ export function TransactionsHistoryList({
               : "Toque no botão + para registrar sua primeira receita ou despesa."}
           </Text>
         </Animated.View>
-      ) : (
-        sortedTransactions.map((item, index) => (
-          <TransactionHistoryRow
-            key={item.id}
-            item={item}
-            animationDelay={Math.min(index, 8) * 40}
-            onEdit={onEditTransaction}
-            onDelete={onDeleteTransaction}
-            onDeleteTransferGroup={onDeleteTransferGroup}
-            onOpenSeries={setSeriesTransaction}
-          />
+      ) : groupedByDay ? (
+        dayGroups.map((group) => (
+          <View key={group.date} style={styles.dayGroup}>
+            <View style={styles.dayHeader}>
+              <Text style={styles.dayLabel}>{group.label}</Text>
+              <Text style={styles.dayTotal}>
+                {formatCurrency(group.total, {
+                  forceSign: group.total > 0 ? "+" : group.total < 0 ? "-" : undefined,
+                })}
+              </Text>
+            </View>
+            {group.items.map((item) => renderRow(item, sortedTransactions.indexOf(item)))}
+          </View>
         ))
+      ) : (
+        sortedTransactions.map(renderRow)
       )}
 
       <SeriesManagerModal
@@ -340,3 +284,63 @@ export function TransactionsHistoryList({
     </View>
   );
 }
+
+const useStyles = makeStyles(({ colors, highContrast }) => ({
+  titleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  title: { color: colors.textPrimary, fontSize: 24, fontWeight: "800", letterSpacing: -0.3 },
+  roundButton: {
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 20,
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  search: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 46,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 12,
+  },
+  searchInput: { flex: 1, color: colors.textPrimary, fontSize: 15, paddingVertical: 10 },
+  // A fileira encosta na borda direita da tela, para ficar claro que dá para deslizar.
+  pillsScroll: { marginRight: -24, marginBottom: 12 },
+  pills: { flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 24 },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: highContrast ? 1 : 0,
+    borderColor: colors.border,
+  },
+  pillActive: { backgroundColor: colors.textPrimary },
+  pillText: { color: colors.textPrimary, fontSize: 14, fontWeight: "500" },
+  pillTextActive: { color: colors.background, fontWeight: "700" },
+  dayGroup: { marginBottom: 8 },
+  dayHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  dayLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
+  dayTotal: { color: colors.textMuted, fontSize: 13, fontVariant: ["tabular-nums"] },
+}));

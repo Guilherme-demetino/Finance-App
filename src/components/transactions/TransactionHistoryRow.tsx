@@ -10,6 +10,8 @@ interface TransactionHistoryRowProps {
   item: DisplayTransaction;
   /** Atraso (ms) da animação de entrada da linha, já capado pra não atrasar demais nas linhas mais abaixo. */
   animationDelay: number;
+  /** Esconde a data (a lista já está agrupada por dia, com a data no cabeçalho do grupo). */
+  hideDate?: boolean;
   onEdit: (item: DisplayTransaction) => void;
   onDelete: (id: string) => void;
   /** Apaga as duas pontas de uma transferência entre contas de uma vez. */
@@ -21,6 +23,7 @@ interface TransactionHistoryRowProps {
 export function TransactionHistoryRow({
   item,
   animationDelay,
+  hideDate = false,
   onEdit,
   onDelete,
   onDeleteTransferGroup,
@@ -45,7 +48,7 @@ export function TransactionHistoryRow({
           style={{
             width: 40,
             height: 40,
-            borderRadius: 20,
+            borderRadius: 12,
             // Fundo translúcido na cor da categoria (não só receita/despesa),
             // pra transações de categorias diferentes serem visualmente distintas.
             backgroundColor: `${item.color}26`,
@@ -105,7 +108,7 @@ export function TransactionHistoryRow({
           style={{ color: colors.textMuted, fontSize: 12, flexShrink: 1 }}
           numberOfLines={1}
         >
-          {item.account ? `${item.date} · ${item.account}` : item.date}
+          {[hideDate ? null : item.date, item.account].filter(Boolean).join(" · ")}
         </Text>
 
         <View style={{ flexDirection: "row", gap: 8 }}>

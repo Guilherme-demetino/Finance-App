@@ -4,7 +4,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { AdvancedFiltersModal } from "../../components/transactions/AdvancedFiltersModal";
-import { HistoryFiltersBar } from "../../components/transactions/HistoryFiltersBar";
+import { HistoryFiltersBar, HistoryFiltersButton } from "../../components/transactions/HistoryFiltersBar";
 import { TransactionsHistoryList } from "../../components/transactions/TransactionsHistoryList";
 
 import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from "../../constants/categories";
@@ -19,6 +19,7 @@ import { useRememberedState } from "../../hooks/useRememberedState";
 import { loadLastHistoryFilters, saveLastHistoryFilters } from "../../services/lastSelectionStorage";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import {
+  activeFilterKinds,
   applyHistoryFilters,
   clearFilter,
   EMPTY_HISTORY_FILTERS,
@@ -116,8 +117,15 @@ export default function DashboardHistoryScreen() {
         searchText={searchText}
         setSearchText={setSearchText}
         hideDeleteAll={hasActiveFilters(filters)}
+        filtersButton={
+          <HistoryFiltersButton
+            count={activeFilterKinds(filters).length}
+            onOpen={() => setIsFiltersOpen(true)}
+          />
+        }
         filtersBar={
           <HistoryFiltersBar
+            showButton={false}
             filters={filters}
             summary={summarizeTransactions(visibleTransactions)}
             hasError={range.hasError}

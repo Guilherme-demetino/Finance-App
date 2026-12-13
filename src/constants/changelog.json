@@ -516,5 +516,16 @@
       "O cartão do topo do Início agora se chama \"Saldo do mês\" (o mês e o ano já aparecem no cabeçalho).",
       "Saldo zerado aparece em cinza; verde só quando sobra dinheiro e vermelho quando falta."
     ]
+  },
+  {
+    "id": 56,
+    "date": "13/12/2026",
+    "title": "Histórico com cara nova",
+    "items": [
+      "Transações agrupadas por dia (Hoje, Ontem, Sex, 11 de dezembro...), com o saldo de cada dia ao lado.",
+      "Filtros, Todas/Receitas/Despesas e a ordem numa fileira só de pílulas, que desliza para o lado.",
+      "Busca com lupa e etiquetas dos filtros ativos em azul, com o X para remover.",
+      "Ordenando por valor, a lista fica sem os grupos por dia."
+    ]
   }
 ]
