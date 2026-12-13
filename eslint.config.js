@@ -8,6 +8,23 @@ module.exports = defineConfig([
     ignores: ["dist/*"],
   },
   {
+    // Scripts de apoio (ex.: gerar tipos das rotas) rodam no Node, não no app:
+    // __dirname, require e process existem lá.
+    files: ["scripts/**/*.js"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: {
+        __dirname: "readonly",
+        __filename: "readonly",
+        require: "readonly",
+        module: "writable",
+        exports: "writable",
+        process: "readonly",
+        console: "readonly",
+      },
+    },
+  },
+  {
     rules: {
       // O padrão "buscar dados ao montar" é usado deliberadamente em
       // várias telas/hooks do app (fetch de transações, usuário, PIN).

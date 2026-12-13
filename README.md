@@ -68,11 +68,13 @@ npx expo start
 | `npm run test:watch`    | Testes em modo observador                    |
 | `npm run lint`          | ESLint (`expo lint`)                         |
 | `npm run typegen`       | Gera os tipos das rotas do expo-router       |
+| `npm run check`         | Tipos das rotas + `tsc` + lint + testes, nessa ordem (para no primeiro que falhar) |
+| `npm run ota -- "msg"`  | Publica OTA no canal `preview`, só Android, com a mensagem dada |
 
-Antes de qualquer commit: `npx tsc --noEmit`, `npx expo lint` e `npx jest` precisam passar limpos.
+Antes de qualquer commit: `npm run check` precisa passar limpo (é o mesmo que o CI roda). Funciona também no PowerShell, que não aceita `&&` direto na linha de comando.
 
 ## Publicação
 
-- **Mudança só de JS/React** (a maioria): `eas update` publica por cima do app já instalado (OTA), sem precisar de um APK novo.
+- **Mudança só de JS/React** (a maioria): `npm run ota -- "o que mudou"` publica por cima do app já instalado (OTA), sem precisar de um APK novo. O script já passa `--channel preview --environment preview --platform android`; sem `--platform android`, o `eas update` tenta gerar também a versão web, que quebra no SQLite.
 - **Mudança nativa** (módulo novo, permissão, config plugin): precisa de `eas build` e um APK novo, porque o `runtimeVersion` do app segue a versão (`app.json`). Publicado como [Release no GitHub](https://github.com/Guilherme-demetino/Finance-App/releases) com o `.apk` anexado — o cartão "Nova versão do aplicativo" no Início busca a última release automaticamente.
 - Toda atualização visível ganha uma entrada em [`src/constants/changelog.json`](src/constants/changelog.json), mostrada num pop-up e na tela "Atualizações".

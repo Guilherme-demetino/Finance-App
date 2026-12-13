@@ -65,7 +65,9 @@
     "typegen": "node scripts/generate-route-types.js",
     "lint": "expo lint",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "check": "npm run typegen && tsc --noEmit && expo lint && jest",
+    "ota": "npx eas-cli update --channel preview --environment preview --platform android --message"
   },
   "private": true,
   "jest": {
