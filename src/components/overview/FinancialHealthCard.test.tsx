@@ -71,7 +71,7 @@ describe("cartão Saúde Financeira", () => {
     const tree = mount(health({ income: 1000, expense: 1250, budget: null }));
     const [track, progress] = ring(tree);
 
-    const circumference = 2 * Math.PI * ((84 - 9) / 2);
+    const circumference = 2 * Math.PI * ((60 - 6) / 2); // anel compacto: 60 px, traço de 6
     expect(progress.props.strokeDasharray).toBe(`${(circumference * 60) / 100} ${circumference}`);
     expect(track.props.stroke).toBe(DARK_COLORS.surfaceAlt);
     expect(progress.props.stroke).toBe(DARK_COLORS.categoryAmber);
