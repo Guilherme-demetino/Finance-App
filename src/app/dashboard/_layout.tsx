@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useState, type ComponentProps } from "react";
-import { View } from "react-native";
+import { View, type ColorValue } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AlertContainer } from "../../components/dashboard/AlertContainer";
@@ -36,7 +36,7 @@ function TabIcon({
 }: {
   name: IoniconName;
   focusedName: IoniconName;
-  color: string;
+  color: ColorValue;
   focused: boolean;
   pillColor: string;
 }) {
