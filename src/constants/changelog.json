@@ -597,5 +597,14 @@
       "Botão de voltar redondo e título maior no topo dessas telas e da Lixeira.",
       "Interruptores com as mesmas cores em todo o app, e a situação do backup automático em linhas."
     ]
+  },
+  {
+    "id": 64,
+    "date": "14/12/2026",
+    "title": "Formulários em cartão inteiros",
+    "items": [
+      "Assinatura, cartão, compra no cartão, importar fatura, dívida e poupança: o cartão do formulário agora vai até perto do fim da tela e tem a borda de baixo, em vez de parecer cortado no meio.",
+      "O título e o X de fechar ficam parados no topo; só os campos rolam por dentro do cartão."
+    ]
   }
 ]

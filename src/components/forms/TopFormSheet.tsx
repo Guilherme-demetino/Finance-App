@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, type ReactNode } from "react";
-import { BackHandler, KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
+import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useRegisterFormSheet } from "../../context/FormSheetHostContext";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
@@ -14,7 +14,8 @@ interface TopFormSheetProps {
 
 /**
  * Formulário em cartão ancorado no topo da tela — mesmo padrão do modal de
- * nova transação do dashboard. Como fica em cima (e não colado embaixo), o
+ * nova transação do dashboard. Ocupa a altura que precisa (até o fim da tela, com margem) e,
+ * se o formulário for maior, rola por dentro do cartão. Como fica em cima (e não colado embaixo), o
  * teclado não cobre os campos. Não é um Modal nativo: é uma camada absoluta
  * dentro da própria tela, então o Android redimensiona junto com o teclado.
  */
@@ -54,24 +55,29 @@ export function TopFormSheet({
         bottom: 0,
         backgroundColor: modalScrim(theme, 0.6),
         justifyContent: "flex-start",
-        paddingTop: 60,
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: 24,
         zIndex: 999,
         elevation: 999,
       }}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ maxHeight: "85%" }}
+        style={{ flexShrink: 1 }}
       >
-        <Animated.ScrollView
+        {/*
+          O cartão é a moldura (fundo, contorno e cantos arredondados embaixo também) e só o miolo rola.
+          Antes o fundo ficava no conteúdo rolável: num formulário comprido o cartão parecia cortado no
+          meio, sem a borda de baixo. O título e o X ficam fixos no topo enquanto o resto rola.
+        */}
+        <Animated.View
           entering={FadeInDown.duration(250).springify().damping(18)}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
+          style={{
             ...modalCard(theme),
             borderRadius: 24,
-            marginHorizontal: 16,
-            padding: 24,
+            overflow: "hidden",
+            flexShrink: 1,
           }}
         >
           <View
@@ -79,11 +85,14 @@ export function TopFormSheet({
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              marginBottom: 24,
+              paddingHorizontal: 24,
+              paddingTop: 24,
+              paddingBottom: 16,
             }}
           >
             <Text
-              style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold" }}
+              style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold", flex: 1, marginRight: 12 }}
+              accessibilityRole="header"
             >
               {title}
             </Text>
@@ -92,8 +101,15 @@ export function TopFormSheet({
             </TouchableOpacity>
           </View>
 
-          {children}
-        </Animated.ScrollView>
+          <ScrollView
+            style={{ flexGrow: 0, flexShrink: 1 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator
+            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+          >
+            {children}
+          </ScrollView>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Animated.View>
   );
