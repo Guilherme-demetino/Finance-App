@@ -305,9 +305,9 @@ describe("cartões da tela Atualizações se destacam do fundo", () => {
       .findAll((n) => typeof n.type === "string")
       .map((n) => StyleSheet.flatten(n.props.style) as Record<string, unknown> | undefined)
       .filter((style): style is Record<string, unknown> => !!style);
-    // Cartão de cada novidade do histórico (raio 16, margem interna 14) e o cartão "Versão instalada" (raio 20, margem 16).
+    // Cartão de cada novidade do histórico (raio 16, margem interna 14) e o grupo "Versão instalada" (raio 20, recorta as linhas).
     const releaseCards = hostStyles.filter((style) => style.borderRadius === 16 && style.padding === 14);
-    const installedCard = hostStyles.find((style) => style.borderRadius === 20 && style.padding === 16 && style.marginBottom === 16);
+    const installedCard = hostStyles.find((style) => style.borderRadius === 20 && style.overflow === "hidden");
 
     expect(releaseCards).toHaveLength(CHANGELOG.length);
     for (const card of [...releaseCards, installedCard]) {

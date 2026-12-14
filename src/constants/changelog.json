@@ -587,5 +587,15 @@
       "Salvar um lançamento não faz mais a lista piscar: os blocos só aparecem quando a leitura demora, como na troca de mês.",
       "Com \"Remover animações\" ligado no Android, os blocos ficam parados."
     ]
+  },
+  {
+    "id": 63,
+    "date": "14/12/2026",
+    "title": "Telas de configuração organizadas em grupos",
+    "items": [
+      "Aparência, Lembretes e alertas, Atualizações e Contas agora têm as opções agrupadas em cartões, com divisória fina entre elas e um título curto em cima de cada grupo.",
+      "Botão de voltar redondo e título maior no topo dessas telas e da Lixeira.",
+      "Interruptores com as mesmas cores em todo o app, e a situação do backup automático em linhas."
+    ]
   }
 ]

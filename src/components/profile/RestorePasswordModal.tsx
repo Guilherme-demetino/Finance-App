@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, TouchableOpacity, View } from "react-native";
+import { SettingsSwitch } from "../settings/Settings";
 
 import { Text, useTheme } from "../../theme";
 import { PasswordField } from "./PasswordField";
@@ -54,21 +55,17 @@ export function RestorePasswordModal({ visible, isBusy, error, onSubmit, onCance
             />
             <View style={styles.switchRow}>
               <Text style={styles.text}>Mostrar a senha</Text>
-              <Switch
+              <SettingsSwitch
                 value={showPassword}
                 onValueChange={setShowPassword}
-                trackColor={{ false: colors.surfaceAlt, true: colors.accent }}
-                thumbColor={colors.textPrimary}
                 accessibilityLabel="Mostrar a senha"
               />
             </View>
             <View style={styles.switchRow}>
               <Text style={[styles.text, styles.switchLabel]}>Continuar protegendo meus backups com esta senha</Text>
-              <Switch
+              <SettingsSwitch
                 value={keepProtection}
                 onValueChange={setKeepProtection}
-                trackColor={{ false: colors.surfaceAlt, true: colors.accent }}
-                thumbColor={colors.textPrimary}
                 accessibilityLabel="Continuar protegendo meus backups com esta senha"
               />
             </View>

@@ -1,5 +1,6 @@
 import { ActivityIndicator, Modal, TouchableOpacity, View } from "react-native";
 
+import { SettingsRow, SettingsSection } from "../settings/Settings";
 import type { AutoBackupSettings } from "../../services/autoBackup";
 import type { ProtectionStatus } from "../../services/backupProtection";
 import { describeLastBackup, KEEP_BACKUPS } from "../../utils/backup/autoBackup";
@@ -43,27 +44,28 @@ export function AutoBackupModal({
             no máximo uma vez por dia, quando você abre o app. Ficam os {KEEP_BACKUPS} mais recentes.
           </Text>
 
-          <View style={styles.statusBox}>
-            <Text style={styles.statusLabel}>Situação</Text>
-            <Text style={[styles.statusValue, { color: hasFolder ? colors.income : colors.textMuted }]}>
-              {hasFolder ? "Ligado" : "Desligado"}
-            </Text>
-            {hasFolder && (
-              <>
-                <Text style={styles.statusLabel}>Pasta</Text>
-                <Text style={styles.statusValue}>{settings?.folderName ?? "Pasta escolhida"}</Text>
-                <Text style={styles.statusLabel}>Último backup</Text>
-                <Text style={styles.statusValue}>{lastBackup}</Text>
-                <Text style={styles.statusLabel}>Proteção por senha</Text>
-                <Text style={styles.statusValue}>
-                  {protection === "on" ? "Ligada" : protection === "broken" ? "Com problema" : "Desligada"}
+          <SettingsSection
+            variant="inset"
+            style={styles.status}
+            footer={settings?.lastError ? <Text style={styles.errorText}>{settings.lastError}</Text> : undefined}
+          >
+            <SettingsRow
+              title="Situação"
+              right={
+                <Text style={[styles.statusValue, { color: hasFolder ? colors.income : colors.textMuted }]}>
+                  {hasFolder ? "Ligado" : "Desligado"}
                 </Text>
-              </>
+              }
+            />
+            {hasFolder && <SettingsRow title="Pasta" value={settings?.folderName ?? "Pasta escolhida"} />}
+            {hasFolder && <SettingsRow title="Último backup" value={lastBackup} />}
+            {hasFolder && (
+              <SettingsRow
+                title="Senha dos backups"
+                value={protection === "on" ? "Ligada" : protection === "broken" ? "Com problema" : "Desligada"}
+              />
             )}
-            {settings?.lastError ? (
-              <Text style={styles.errorText}>{settings.lastError}</Text>
-            ) : null}
-          </View>
+          </SettingsSection>
 
           {isBusy && <ActivityIndicator color={colors.income} style={{ marginBottom: 12 }} />}
 
@@ -119,17 +121,7 @@ const useStyles = makeStyles((theme) => {
       lineHeight: 20,
       marginBottom: 16,
     },
-    statusBox: {
-      backgroundColor: colors.surfaceAlt,
-      borderRadius: 16,
-      padding: 14,
-      marginBottom: 16,
-    },
-    statusLabel: {
-      color: colors.textMuted,
-      fontSize: 12,
-      marginTop: 6,
-    },
+    status: { marginBottom: 16 },
     statusValue: {
       color: colors.textPrimary,
       fontSize: 15,
@@ -138,11 +130,12 @@ const useStyles = makeStyles((theme) => {
     errorText: {
       color: colors.expense,
       fontSize: 13,
-      marginTop: 10,
+      marginTop: 8,
+      marginHorizontal: 4,
     },
     primaryButton: {
       backgroundColor: colors.accent,
-      borderRadius: 16,
+      borderRadius: 999,
       paddingVertical: 14,
       alignItems: "center",
       marginBottom: 10,
@@ -153,7 +146,7 @@ const useStyles = makeStyles((theme) => {
       fontWeight: "700",
     },
     secondaryButton: {
-      borderRadius: 16,
+      borderRadius: 999,
       paddingVertical: 12,
       alignItems: "center",
       borderWidth: 1,

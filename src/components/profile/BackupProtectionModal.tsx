@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, TouchableOpacity, View } from "react-native";
+import { SettingsSwitch } from "../settings/Settings";
 
 import type { ProtectionStatus } from "../../services/backupProtection";
 import { MIN_PASSWORD_LENGTH } from "../../utils/backup/encryption";
@@ -125,11 +126,9 @@ export function BackupProtectionModal({
                 />
                 <View style={styles.switchRow}>
                   <Text style={styles.text}>Mostrar a senha</Text>
-                  <Switch
+                  <SettingsSwitch
                     value={showPassword}
                     onValueChange={setShowPassword}
-                    trackColor={{ false: colors.surfaceAlt, true: colors.accent }}
-                    thumbColor={colors.textPrimary}
                     accessibilityLabel="Mostrar a senha"
                   />
                 </View>

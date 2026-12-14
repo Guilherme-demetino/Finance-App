@@ -1,11 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ConfirmModal } from "../components/ConfirmModal";
 import { EmptyState } from "../components/EmptyState";
+import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { useTrash } from "../hooks/useTrash";
 import { makeStyles, Text, useTheme } from "../theme";
 import { formatCurrency } from "../utils/currency";
@@ -14,16 +12,10 @@ import type { TransactionRow } from "../types";
 
 /** Lixeira: transações excluídas dentro do prazo, com a chance de restaurar ou apagar de vez. */
 export default function TrashScreen() {
-  const router = useRouter();
   const styles = useStyles();
   const { colors } = useTheme();
   const { items, isLoading, restore, removeForever } = useTrash();
   const [pendingForever, setPendingForever] = useState<TransactionRow | null>(null);
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace("/dashboard");
-  };
 
   const confirmForever = async () => {
     if (!pendingForever) return;
@@ -33,21 +25,21 @@ export default function TrashScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={goBack}
-          style={styles.backButton}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-        >
-          <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} accessibilityRole="header">
-          Lixeira
-        </Text>
-      </View>
-
+    <SettingsScreen
+      title="Lixeira"
+      scroll={false}
+      after={
+        <ConfirmModal
+          visible={pendingForever !== null}
+          title="Excluir definitivamente?"
+          message={`"${pendingForever?.description || "Esta transação"}" vai sumir de vez, sem chance de desfazer.`}
+          confirmLabel="Excluir de vez"
+          destructive
+          onConfirm={confirmForever}
+          onCancel={() => setPendingForever(null)}
+        />
+      }
+    >
       {!isLoading && items.length === 0 ? (
         <View style={styles.emptyState}>
           <EmptyState
@@ -101,29 +93,11 @@ export default function TrashScreen() {
         </ScrollView>
       )}
 
-      <ConfirmModal
-        visible={pendingForever !== null}
-        title="Excluir definitivamente?"
-        message={`"${pendingForever?.description || "Esta transação"}" vai sumir de vez, sem chance de desfazer.`}
-        confirmLabel="Excluir de vez"
-        destructive
-        onConfirm={confirmForever}
-        onCancel={() => setPendingForever(null)}
-      />
-    </SafeAreaView>
+    </SettingsScreen>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  backButton: { padding: 8, marginRight: 8 },
-  headerTitle: { flex: 1, color: colors.textPrimary, fontSize: 20, fontWeight: "700" },
   content: { padding: 16, paddingBottom: 48 },
   emptyState: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   emptyText: { color: colors.textMuted, fontSize: 14, textAlign: "center" },
@@ -143,7 +117,7 @@ const useStyles = makeStyles(({ colors }) => ({
   actions: { flexDirection: "row", gap: 8, marginTop: 12 },
   restoreButton: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 10,
     alignItems: "center",
     backgroundColor: `${colors.accent}26`,
@@ -153,7 +127,7 @@ const useStyles = makeStyles(({ colors }) => ({
   restoreText: { color: colors.accent, fontSize: 13, fontWeight: "700" },
   deleteButton: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 10,
     alignItems: "center",
     borderWidth: 1,

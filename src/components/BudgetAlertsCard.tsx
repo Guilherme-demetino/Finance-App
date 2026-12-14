@@ -1,7 +1,8 @@
-import { Switch, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings/Settings";
 
 import { useBudgetAlerts } from "../hooks/useBudgetAlerts";
-import { makeStyles, Text, useTheme } from "../theme";
+import { makeStyles, Text } from "../theme";
 import { WARNING_THRESHOLD } from "../utils/alerts";
 
 /**
@@ -9,7 +10,6 @@ import { WARNING_THRESHOLD } from "../utils/alerts";
  * orçamento do mês) chega perto do limite ou passa dele. Vive na tela de lembretes.
  */
 export function BudgetAlertsCard() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { snapshot, isBusy, notice, setEnabled, sendTest, openSystemSettings } = useBudgetAlerts();
 
@@ -19,29 +19,24 @@ export function BudgetAlertsCard() {
 
   return (
     <View>
-      <View style={styles.card}>
-        <View style={styles.switchRow}>
-          <View style={styles.switchText}>
-            <Text style={styles.title}>Alertas de orçamento</Text>
-            <Text style={styles.hint}>
-              Uma notificação na hora em que uma categoria chega a {Math.round(WARNING_THRESHOLD * 100)}% da meta do
-              mês ou passa dela. Vale também para o orçamento do mês e usa os mesmos números dos avisos do Início.
-            </Text>
-          </View>
-          <Switch
-            value={enabled}
-            onValueChange={setEnabled}
-            disabled={snapshot === null || isBusy}
-            trackColor={{ false: colors.surfaceAlt, true: colors.accent }}
-            thumbColor={colors.textPrimary}
-            accessibilityLabel="Alertas de orçamento"
-          />
-        </View>
-        <Text style={[styles.hint, styles.spaced]}>
-          Cada aviso vem uma vez por mês e por categoria. Só avisa o que acontecer depois de ligar: o que já estava
-          perto do limite não vira aviso.
-        </Text>
-      </View>
+      <SettingsSection
+        title="Orçamento"
+        footer="Cada aviso vem uma vez por mês e por categoria. Só avisa o que acontecer depois de ligar: o que já estava perto do limite não vira aviso."
+      >
+        <SettingsRow
+          icon="pie-chart-outline"
+          title="Alertas de orçamento"
+          subtitle={`Uma notificação na hora em que uma categoria chega a ${Math.round(WARNING_THRESHOLD * 100)}% da meta do mês ou passa dela. Vale também para o orçamento do mês e usa os mesmos números dos avisos do Início.`}
+          right={
+            <SettingsSwitch
+              value={enabled}
+              onValueChange={setEnabled}
+              disabled={snapshot === null || isBusy}
+              accessibilityLabel="Alertas de orçamento"
+            />
+          }
+        />
+      </SettingsSection>
 
       {notice !== null && (
         <View style={styles.noticeBox} accessibilityRole="alert">
@@ -75,30 +70,17 @@ export function BudgetAlertsCard() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  title: { color: colors.textPrimary, fontSize: 17, fontWeight: "700", marginBottom: 8 },
-  hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
-  spaced: { marginTop: 10 },
-  switchRow: { flexDirection: "row", alignItems: "center" },
-  switchText: { flex: 1, paddingRight: 12 },
   noticeBox: {
     backgroundColor: `${colors.expense}26`,
     borderColor: colors.expense,
     borderWidth: 1,
     borderRadius: 16,
     padding: 14,
-    marginBottom: 16,
+    marginBottom: 24,
   },
   noticeText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
   button: {
-    borderRadius: 16,
+    borderRadius: 999,
     paddingVertical: 12,
     alignItems: "center",
     borderWidth: 1,
