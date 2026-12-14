@@ -1,10 +1,10 @@
 import { ScrollView, View } from "react-native";
 
 import { AppButton } from "../../components/common/AppButton";
-import { CardFormModal } from "../../components/cards/CardFormModal";
-import { CreditCardSection } from "../../components/cards/CreditCardSection";
-import { InvoiceImportModal } from "../../components/cards/InvoiceImportModal";
-import { PurchaseFormModal } from "../../components/cards/PurchaseFormModal";
+import { CardFormModal } from "../../components/creditCards/CardFormModal";
+import { CreditCardSection } from "../../components/creditCards/CreditCardSection";
+import { InvoiceImportModal } from "../../components/creditCards/InvoiceImportModal";
+import { PurchaseFormModal } from "../../components/creditCards/PurchaseFormModal";
 import { ConfirmModal } from "../../components/common/ConfirmModal";
 import { SkeletonCard } from "../../components/common/Skeleton";
 import { useCardsScreen } from "../../hooks/useCardsScreen";
