@@ -1,6 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 import { Image, Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
+
+type IoniconName = ComponentProps<typeof Ionicons>["name"];
+
+/** Estado mostrado à direita de algumas opções (ex.: "Ligado", "1.3.0"). Ausente = nada à direita. */
+export interface ProfileMenuHints {
+  autoBackup?: string;
+  backupProtection?: string;
+  appVersion?: string;
+}
 
 interface ProfileMenuModalProps {
   visible: boolean;
@@ -23,8 +33,20 @@ interface ProfileMenuModalProps {
   onOpenTrash: () => void;
   onOpenAccounts: () => void;
   onWipeData: () => void;
+  hints?: ProfileMenuHints;
 }
 
+interface MenuItem {
+  label: string;
+  icon: IoniconName;
+  onPress: () => void;
+  hint?: string;
+}
+
+/**
+ * Menu do perfil como lista limpa (estilo YouTube): opções agrupadas em seções, ícone de
+ * contorno + texto sem divisórias, e o estado de algumas à direita.
+ */
 export function ProfileMenuModal({
   visible,
   onClose,
@@ -46,22 +68,61 @@ export function ProfileMenuModal({
   onOpenTrash,
   onOpenAccounts,
   onWipeData,
+  hints = {},
 }: ProfileMenuModalProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   if (!visible) return null;
 
+  const sections: { title: string; items: MenuItem[] }[] = [
+    {
+      title: "Dados",
+      items: [
+        { label: "Exportar relatório PDF", icon: "document-text-outline", onPress: onExportPDF },
+        { label: "Exportar transações (CSV)", icon: "download-outline", onPress: onExportCSV },
+        { label: "Importar extrato ou backup", icon: "cloud-upload-outline", onPress: onImportFile },
+        { label: "Lixeira", icon: "time-outline", onPress: onOpenTrash },
+      ],
+    },
+    {
+      title: "Backup",
+      items: [
+        { label: "Backup completo (arquivo)", icon: "save-outline", onPress: onExportBackup },
+        { label: "Restaurar backup", icon: "refresh-circle-outline", onPress: onRestoreBackup },
+        { label: "Backup automático", icon: "cloud-done-outline", onPress: onOpenAutoBackup, hint: hints.autoBackup },
+        {
+          label: "Proteger backups com senha",
+          icon: "shield-checkmark-outline",
+          onPress: onOpenBackupProtection,
+          hint: hints.backupProtection,
+        },
+      ],
+    },
+    {
+      title: "App",
+      items: [
+        { label: "Aparência e acessibilidade", icon: "color-palette-outline", onPress: onOpenAppearance },
+        { label: "Lembretes e alertas", icon: "notifications-outline", onPress: onOpenReminders },
+        { label: "Atualizações do app", icon: "sync-outline", onPress: onOpenUpdates, hint: hints.appVersion },
+      ],
+    },
+    {
+      title: "Segurança",
+      items: [{ label: "Alterar PIN de segurança", icon: "lock-closed-outline", onPress: onChangePIN }],
+    },
+    {
+      title: "Contas",
+      items: [{ label: "Contas", icon: "wallet-outline", onPress: onOpenAccounts }],
+    },
+  ];
+
   return (
     // onRequestClose: sem ele o botão "voltar" do Android não fecha o menu.
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={onClose}
-      >
+      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
         <TouchableOpacity activeOpacity={1} style={styles.menuContainer}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={onPickImage}>
+            <TouchableOpacity onPress={onPickImage} accessibilityRole="button" accessibilityLabel="Trocar foto de perfil">
               {userImage ? (
                 <Image source={{ uri: userImage }} style={styles.avatar} />
               ) : (
@@ -71,99 +132,52 @@ export function ProfileMenuModal({
               )}
             </TouchableOpacity>
             <View style={styles.userInfo}>
-              <Text style={styles.userName}>{userName}</Text>
-              <TouchableOpacity onPress={onOpenEditName}>
-                <Text style={styles.editNameText}>Editar Nome</Text>
+              <Text style={styles.userName} numberOfLines={1}>
+                {userName}
+              </Text>
+              <TouchableOpacity onPress={onOpenEditName} accessibilityRole="button" hitSlop={8}>
+                <Text style={styles.editNameText}>Editar nome</Text>
               </TouchableOpacity>
             </View>
             {/* No canto oposto ao da foto, alinhado ao topo. */}
             <TouchableOpacity
-              style={styles.backButton}
+              style={styles.closeButton}
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Voltar"
+              accessibilityLabel="Fechar menu"
             >
-              <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-              <Text style={styles.backText}>Voltar</Text>
+              <Ionicons name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
-          <View style={styles.divider} />
-
           <ScrollView showsVerticalScrollIndicator={false}>
-          <TouchableOpacity style={styles.menuItem} onPress={onExportPDF}>
-            <Ionicons name="document-text-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Exportar Relatório PDF</Text>
-          </TouchableOpacity>
+            {sections.map((section) => (
+              <View key={section.title} style={styles.section}>
+                <Text style={styles.sectionTitle} accessibilityRole="header">
+                  {section.title}
+                </Text>
+                {section.items.map((entry) => (
+                  <TouchableOpacity
+                    key={entry.label}
+                    style={styles.menuItem}
+                    onPress={entry.onPress}
+                    accessibilityRole="button"
+                    accessibilityLabel={entry.hint ? `${entry.label}: ${entry.hint}` : entry.label}
+                  >
+                    <Ionicons name={entry.icon} size={22} color={colors.textPrimary} />
+                    <Text style={styles.menuItemText}>{entry.label}</Text>
+                    {entry.hint ? <Text style={styles.menuItemHint}>{entry.hint}</Text> : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ))}
 
-          <TouchableOpacity style={styles.menuItem} onPress={onExportCSV}>
-            <Ionicons name="download-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Exportar Transações (CSV)</Text>
-          </TouchableOpacity>
+            <View style={styles.divider} />
 
-          <TouchableOpacity style={styles.menuItem} onPress={onImportFile}>
-            <Ionicons name="cloud-upload-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Importar Extrato ou Backup</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onExportBackup}>
-            <Ionicons name="save-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Backup Completo (arquivo)</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onRestoreBackup}>
-            <Ionicons name="refresh-circle-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Restaurar Backup</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenAutoBackup}>
-            <Ionicons name="cloud-done-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Backup Automático</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenBackupProtection}>
-            <Ionicons name="shield-checkmark-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Proteger Backups com Senha</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenAppearance}>
-            <Ionicons name="color-palette-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Aparência e Acessibilidade</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenReminders}>
-            <Ionicons name="notifications-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Lembretes e Alertas</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenUpdates}>
-            <Ionicons name="sync-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Atualizações do App</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onChangePIN}>
-            <Ionicons name="lock-closed-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Alterar PIN de Segurança</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenAccounts}>
-            <Ionicons name="wallet-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Contas</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem} onPress={onOpenTrash}>
-            <Ionicons name="time-outline" size={24} color={colors.textPrimary} />
-            <Text style={styles.menuItemText}>Lixeira</Text>
-          </TouchableOpacity>
-
-          <View style={styles.divider} />
-
-          <TouchableOpacity style={styles.menuItem} onPress={onWipeData}>
-            <Ionicons name="trash-outline" size={24} color={colors.expense} />
-            <Text style={[styles.menuItemText, { color: colors.expense }]}>
-              Zerar Dados do App
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity style={styles.menuItem} onPress={onWipeData} accessibilityRole="button">
+              <Ionicons name="trash-outline" size={22} color={colors.expense} />
+              <Text style={[styles.menuItemText, { color: colors.expense }]}>Zerar dados do app</Text>
+            </TouchableOpacity>
           </ScrollView>
         </TouchableOpacity>
       </TouchableOpacity>
@@ -243,41 +257,39 @@ const useStyles = makeStyles((theme) => {
       borderRadius: 20,
       padding: 20,
     },
-    backButton: {
-      flexDirection: "row",
-      alignItems: "center",
+    closeButton: {
       alignSelf: "flex-start",
-      minHeight: 44,
-      paddingLeft: 12,
-    },
-    backText: {
-      color: colors.textPrimary,
-      fontSize: 16,
-      fontWeight: "600",
-      marginLeft: 8,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
     },
     header: {
       flexDirection: "row",
       alignItems: "center",
+      gap: 14,
       marginBottom: 8,
     },
     avatar: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      marginRight: 16,
+      width: 56,
+      height: 56,
+      borderRadius: 28,
     },
     avatarPlaceholder: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      backgroundColor: colors.border,
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.surfaceAlt,
       justifyContent: "center",
       alignItems: "center",
-      marginRight: 16,
     },
     userInfo: {
       flex: 1,
+      minWidth: 0,
     },
     userName: {
       color: colors.textPrimary,
@@ -285,10 +297,19 @@ const useStyles = makeStyles((theme) => {
       fontWeight: "bold",
     },
     editNameText: {
-      color: colors.textPrimary,
+      color: colors.accent,
       fontSize: 14,
+      fontWeight: "600",
       marginTop: 4,
-      textDecorationLine: "underline",
+    },
+    section: {
+      marginTop: 16,
+    },
+    sectionTitle: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      fontWeight: "700",
+      marginBottom: 2,
     },
     divider: {
       height: 1,
@@ -298,12 +319,17 @@ const useStyles = makeStyles((theme) => {
     menuItem: {
       flexDirection: "row",
       alignItems: "center",
-      paddingVertical: 12,
+      gap: 16,
+      minHeight: 48,
     },
     menuItemText: {
+      flex: 1,
       color: colors.textPrimary,
       fontSize: 16,
-      marginLeft: 16,
+    },
+    menuItemHint: {
+      color: colors.textMuted,
+      fontSize: 13,
     },
     modalContainer: {
       width: "85%",

@@ -67,35 +67,52 @@ function item(tree: ReactTestRenderer, label: string) {
 }
 
 describe("menu do perfil", () => {
-  it("o botão Voltar fica na linha do topo, no canto direito, oposto ao da foto", () => {
+  it("o botão de fechar fica na linha do topo, no canto direito, oposto ao da foto", () => {
     const { tree } = mountMenu();
-    const back = tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === "Voltar");
+    const close = tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === "Fechar menu");
 
-    expect(back).toBeDefined();
-    expect(back?.props.accessibilityRole).toBe("button");
+    expect(close).toBeDefined();
+    expect(close?.props.accessibilityRole).toBe("button");
 
-    // Mesma linha da foto: a foto é a primeira coisa dela e o Voltar, a última.
-    const row = back!.parent!;
+    // Mesma linha da foto: a foto é a primeira coisa dela e o fechar, a última.
+    const row = close!.parent!;
     const children = row.children;
     expect(children).toHaveLength(3);
     expect(children[0]).toBe(row.findAllByType(TouchableOpacity)[0]); // a foto
-    expect(children[children.length - 1]).toBe(back);
-    expect(row.findAllByType(RNText).map((node) => flat(node.props.children))).toEqual(["Ana", "Editar Nome", "Voltar"]);
+    expect(children[children.length - 1]).toBe(close);
+    expect(row.findAllByType(RNText).map((node) => flat(node.props.children))).toEqual(["Ana", "Editar nome"]);
 
     // Continua acima das opções.
-    expect(textOf(tree).indexOf("Voltar")).toBeLessThan(textOf(tree).indexOf("Exportar Relatório PDF"));
+    expect(textOf(tree).indexOf("Editar nome")).toBeLessThan(textOf(tree).indexOf("Exportar relatório PDF"));
   });
 
-  it("Voltar fecha o menu sem disparar nenhuma opção", () => {
+  it("fechar fecha o menu sem disparar nenhuma opção", () => {
     const { tree, props } = mountMenu();
 
-    const back = item(tree, "Voltar");
-    expect(back.props.accessibilityLabel).toBe("Voltar");
-    act(() => back.props.onPress());
+    const close = tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === "Fechar menu");
+    act(() => close!.props.onPress());
 
     expect(props.onClose).toHaveBeenCalledTimes(1);
     expect(props.onExportPDF).not.toHaveBeenCalled();
     expect(props.onWipeData).not.toHaveBeenCalled();
+  });
+
+  it("as opções ficam em seções, na ordem Dados, Backup, App, Segurança, Contas", () => {
+    const { tree } = mountMenu();
+    const text = textOf(tree);
+    const order = ["Dados", "Exportar relatório PDF", "Backup", "Restaurar backup", "App", "Atualizações do app", "Segurança", "Alterar PIN de segurança", "Contas"];
+    const positions = order.map((label) => text.indexOf(label));
+    expect(positions.every((pos) => pos >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it("mostra o estado à direita quando há, e o leitor de tela lê junto", () => {
+    const { tree } = mountMenu({ hints: { autoBackup: "Ligado", backupProtection: "Desligada", appVersion: "1.3.0" } });
+
+    expect(textOf(tree)).toContain("Backup automático | Ligado");
+    expect(item(tree, "Atualizações do app").props.accessibilityLabel).toBe("Atualizações do app: 1.3.0");
+    expect(item(tree, "Proteger backups com senha").props.accessibilityLabel).toBe("Proteger backups com senha: Desligada");
+    expect(item(tree, "Lixeira").props.accessibilityLabel).toBe("Lixeira");
   });
 
   it("o botão voltar do Android também fecha o menu", () => {
@@ -118,12 +135,12 @@ describe("menu do perfil", () => {
   it("as opções continuam chamando cada ação", () => {
     const { tree, props } = mountMenu();
 
-    act(() => item(tree, "Lembretes e Alertas").props.onPress());
-    act(() => item(tree, "Proteger Backups com Senha").props.onPress());
-    act(() => item(tree, "Atualizações do App").props.onPress());
+    act(() => item(tree, "Lembretes e alertas").props.onPress());
+    act(() => item(tree, "Proteger backups com senha").props.onPress());
+    act(() => item(tree, "Atualizações do app").props.onPress());
     act(() => item(tree, "Contas").props.onPress());
     act(() => item(tree, "Lixeira").props.onPress());
-    act(() => item(tree, "Zerar Dados do App").props.onPress());
+    act(() => item(tree, "Zerar dados do app").props.onPress());
 
     expect(props.onOpenReminders).toHaveBeenCalledTimes(1);
     expect(props.onOpenBackupProtection).toHaveBeenCalledTimes(1);

@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -63,6 +64,20 @@ export function ProfileMenuContainer({
   const [isEditingName, setIsEditingName] = useState(false);
   const [newName, setNewName] = useState("");
 
+  // Estado à direita de algumas opções do menu; enquanto não carregou, nada aparece.
+  const menuHints = {
+    autoBackup: autoBackup.settings ? (autoBackup.settings.folderUri ? "Ligado" : "Desligado") : undefined,
+    backupProtection:
+      protection.status === "on"
+        ? "Ligada"
+        : protection.status === "off"
+          ? "Desligada"
+          : protection.status === "broken"
+            ? "Refazer"
+            : undefined,
+    appVersion: Constants.expoConfig?.version ?? undefined,
+  };
+
   return (
     <>
       <ProfileMenuModal
@@ -70,6 +85,7 @@ export function ProfileMenuContainer({
         onClose={onCloseMenu}
         userName={userName}
         userImage={userImage}
+        hints={menuHints}
         onPickImage={pickImage}
         onOpenEditName={() => setIsEditingName(true)}
         onExportPDF={handleExportPDF}
