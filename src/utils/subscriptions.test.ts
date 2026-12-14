@@ -4,7 +4,6 @@ import {
   daysUntilCharge,
   detectPriceChange,
   detectPriceChanges,
-  formatPercent,
   monthlyEquivalent,
   monthlyImpact,
   nextChargeDate,
@@ -232,11 +231,5 @@ describe("reajustes recentes e formatação", () => {
     const recent = recentPriceChanges([change({ date: "01/06/2026" }), change({ date: "15/09/2026" }), change({ date: "10/08/2026" })], TODAY);
 
     expect(recent.map((c) => c.date)).toEqual(["15/09/2026", "10/08/2026"]);
-  });
-
-  it("formata o percentual com sinal e vírgula", () => {
-    expect(formatPercent(12.53)).toBe("+12,5%");
-    expect(formatPercent(-8)).toBe("-8,0%");
-    expect(formatPercent(0)).toBe("+0,0%");
   });
 });

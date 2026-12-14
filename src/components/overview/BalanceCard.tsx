@@ -145,15 +145,15 @@ const useStyles = makeStyles(({ colors }) => ({
   row: { flexDirection: "row", gap: 10 },
   box: { flex: 1, backgroundColor: colors.surfaceAlt, borderRadius: 16, padding: 12, gap: 4 },
   boxLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: "500" },
-  boxValue: { fontSize: 16, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  boxValue: { fontSize: 16, fontWeight: "700" },
   budget: { gap: 8 },
   budgetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   budgetLabel: { color: colors.textSecondary, fontSize: 13 },
-  budgetPercent: { color: colors.textPrimary, fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  budgetPercent: { color: colors.textPrimary, fontSize: 13, fontWeight: "700" },
   track: { height: 8, borderRadius: 999, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
   fill: { height: 8, borderRadius: 999 },
   balanceSkeleton: { marginTop: 4 },
   // Dentro da caixa (fundo surfaceAlt) o bloco usa a cor do contorno, senão some.
   boxSkeleton: { marginTop: 4, backgroundColor: colors.border },
-  budgetDetail: { color: colors.textMuted, fontSize: 12, fontVariant: ["tabular-nums"] },
+  budgetDetail: { color: colors.textMuted, fontSize: 12 },
 }));

@@ -1,4 +1,5 @@
 import {
+  formatChange,
   formatCompactCurrency,
   formatCurrency,
   formatShare,
@@ -143,5 +144,13 @@ describe("formatShare", () => {
     expect(formatShare(0.04)).toBe("0%");
     expect(formatShare(99.96)).toBe("100%");
     expect(formatShare(Number.NaN)).toBe("0%");
+  });
+});
+
+describe("formatChange", () => {
+  it("variação com sinal e uma casa, com vírgula", () => {
+    expect(formatChange(12.53)).toBe("+12,5%");
+    expect(formatChange(-8)).toBe("-8,0%");
+    expect(formatChange(0)).toBe("+0,0%");
   });
 });

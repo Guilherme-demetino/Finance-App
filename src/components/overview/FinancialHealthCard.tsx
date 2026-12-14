@@ -150,7 +150,7 @@ const useStyles = makeStyles(({ colors }) => ({
   summaryRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   ringWrapper: { width: RING_SIZE, height: RING_SIZE, alignItems: "center", justifyContent: "center" },
   ringCenter: { position: "absolute", alignItems: "center", justifyContent: "center" },
-  score: { fontSize: 18, fontWeight: "800", color: colors.textPrimary, fontVariant: ["tabular-nums"] },
+  score: { fontSize: 18, fontWeight: "800", color: colors.textPrimary },
   summaryText: { flex: 1 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 2 },
   statusLabel: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },

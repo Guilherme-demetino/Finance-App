@@ -321,5 +321,5 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
     paddingHorizontal: 4,
   },
   dayLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
-  dayTotal: { color: colors.textMuted, fontSize: 13, fontVariant: ["tabular-nums"] },
+  dayTotal: { color: colors.textMuted, fontSize: 13 },
 }));

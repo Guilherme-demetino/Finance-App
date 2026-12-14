@@ -185,9 +185,3 @@ export function recentPriceChanges(
     .filter((change) => startOfDay(parseDateString(change.date)).getTime() >= limit)
     .sort((a, b) => parseDateString(b.date).getTime() - parseDateString(a.date).getTime() || b.id - a.id);
 }
-
-/** "+12,5%" / "-8,0%" */
-export function formatPercent(percent: number): string {
-  const text = Math.abs(percent).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${percent >= 0 ? "+" : "-"}${text}%`;
-}

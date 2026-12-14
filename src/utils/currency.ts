@@ -72,6 +72,16 @@ export function formatShare(percent: number): string {
 }
 
 /**
+ * Variação em porcentagem, sempre com sinal e uma casa: "+12,5%", "-8,0%", "+0,0%".
+ * Para o quanto algo subiu ou caiu (reajuste de assinatura); parte de um todo é `formatShare`.
+ */
+export function formatChange(percent: number): string {
+  const safe = Number.isFinite(percent) ? percent : 0;
+  const text = Math.abs(safe).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${safe >= 0 ? "+" : "-"}${text}%`;
+}
+
+/**
  * Divide um valor total em N parcelas de valor igual, em centavos, para
  * não perder nem sobrar centavo por arredondamento — a diferença cai
  * inteira na última parcela.

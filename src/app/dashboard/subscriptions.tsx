@@ -9,12 +9,11 @@ import { useSubscriptionsContext, type SubscriptionActionResult } from "../../co
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { SubscriptionRow } from "../../types";
-import { formatCurrency } from "../../utils/currency";
+import { formatChange, formatCurrency } from "../../utils/currency";
 import { formatDateToString } from "../../utils/dates";
 import {
   CYCLE_LABELS,
   daysUntilCharge,
-  formatPercent,
   monthlyEquivalent,
   monthlyImpact,
   nextChargeDate,
@@ -101,7 +100,7 @@ export default function SubscriptionsScreen() {
         {isActive ? <Text style={styles.small}>{chargeText(subscription)}</Text> : <Text style={styles.small}>Pausada: não entra no total.</Text>}
         {change ? (
           <Text style={[styles.small, { color: percent >= 0 ? colors.expense : colors.income }]}>
-            Reajustada em {change.date}: de {formatCurrency(change.old_amount)} para {formatCurrency(change.new_amount)} ({formatPercent(percent)})
+            Reajustada em {change.date}: de {formatCurrency(change.old_amount)} para {formatCurrency(change.new_amount)} ({formatChange(percent)})
           </Text>
         ) : null}
 
@@ -178,7 +177,7 @@ export default function SubscriptionsScreen() {
                 {up ? "Reajuste" : "Redução"}: {alert.name}
               </Text>
               <Text style={styles.alertText}>
-                A cobrança de {alert.chargeDate} veio {formatCurrency(alert.newAmount)}, e você tinha cadastrado {formatCurrency(alert.oldAmount)} ({formatPercent(alert.percent)}).
+                A cobrança de {alert.chargeDate} veio {formatCurrency(alert.newAmount)}, e você tinha cadastrado {formatCurrency(alert.oldAmount)} ({formatChange(alert.percent)}).
                 {" "}
                 No total, {impact >= 0 ? "+" : "-"}
                 {formatCurrency(Math.abs(impact))} por mês.
