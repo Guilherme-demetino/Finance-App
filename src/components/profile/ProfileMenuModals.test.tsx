@@ -2,6 +2,7 @@ import React from "react";
 import { Modal, Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
+import { IconButton } from "../AppButton";
 import { ProfileMenuModal } from "./ProfileMenuModals";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
@@ -74,12 +75,14 @@ describe("menu do perfil", () => {
     expect(close).toBeDefined();
     expect(close?.props.accessibilityRole).toBe("button");
 
-    // Mesma linha da foto: a foto é a primeira coisa dela e o fechar, a última.
-    const row = close!.parent!;
+    // Mesma linha da foto: a foto é a primeira coisa dela e o fechar (o IconButton), a última.
+    const closeButton = tree.root.findByType(IconButton);
+    expect(closeButton.props.accessibilityLabel).toBe("Fechar menu");
+    const row = closeButton.parent!;
     const children = row.children;
     expect(children).toHaveLength(3);
     expect(children[0]).toBe(row.findAllByType(TouchableOpacity)[0]); // a foto
-    expect(children[children.length - 1]).toBe(close);
+    expect(children[children.length - 1]).toBe(closeButton);
     expect(row.findAllByType(RNText).map((node) => flat(node.props.children))).toEqual(["Ana", "Editar nome"]);
 
     // Continua acima das opções.
