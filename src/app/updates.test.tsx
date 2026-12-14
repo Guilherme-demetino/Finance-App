@@ -160,14 +160,15 @@ describe("tela Atualizações", () => {
 
   it("o APK mostra a atualização por APK; a versão da Play Store não (só pela loja e OTA)", async () => {
     await mountScreen();
-    expect(screenText()).toContain("Nova versão do aplicativo");
+    // "Nova versão do aplicativo" também aparece no histórico de novidades: o botão do cartão é o que só ele tem.
+    expect(screenText()).toContain("Verificar nova versão do app");
     act(() => tree.unmount());
     mounted.pop();
 
     mockConstants.expoConfig.extra = { distribution: "play" };
     try {
       await mountScreen();
-      expect(screenText()).not.toContain("Nova versão do aplicativo");
+      expect(screenText()).not.toContain("Verificar nova versão do app");
       expect(screenText()).toContain("Verificar atualização");
     } finally {
       mockConstants.expoConfig.extra = {};
