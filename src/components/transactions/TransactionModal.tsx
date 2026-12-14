@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import {
   DEFAULT_EXPENSE_CATEGORIES,
@@ -12,13 +11,13 @@ import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
 import { useReceiptScan } from "../../hooks/useReceiptScan";
 import type { CategoryRow } from "../../types";
-import { formatDateToString, parseDateString } from "../../utils/dates";
 import { AccountModal } from "../forms/AccountModal";
-import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryModal } from "../forms/CategoryModal";
+import { AppButton } from "../AppButton";
 import { ConfirmModal } from "../ConfirmModal";
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
-import { Text, TextInput, modalCard, modalScrim, useTheme } from "../../theme";
+import { ChipPicker, ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
+import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 
 interface TransactionModalProps {
   visible: boolean;
@@ -76,7 +75,6 @@ export function TransactionModal({
 }: TransactionModalProps) {
   const theme = useTheme();
   const { colors } = theme;
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const { options: accountOptions, remove: removeAccount, refresh: refreshAccounts } = useAccounts();
   const { categories: dbCategories, isLoading: isLoadingCategories, refresh: fetchCategories } =
     useCategoryOptions(visible);
@@ -145,6 +143,21 @@ export function TransactionModal({
 
   if (!visible) return null;
 
+  // Trocar Receita/Despesa: se a categoria atual não é do novo tipo, cai numa padrão dele.
+  const selectType = (type: "income" | "expense") => {
+    setTransactionType(type);
+    if (type === "income") {
+      if (![...DEFAULT_INCOME_CATEGORIES, ...customIncomeCategories].includes(transactionCategory)) {
+        setTransactionCategory("Salário");
+      }
+    } else if (
+      !DEFAULT_EXPENSE_CATEGORIES.includes(transactionCategory) &&
+      !customExpenseCategories.includes(transactionCategory)
+    ) {
+      setTransactionCategory("Alimentação");
+    }
+  };
+
   const numericAmount = Number(
     String(transactionAmount).replace(/\./g, "").replace(",", "."),
   );
@@ -200,366 +213,59 @@ export function TransactionModal({
               </TouchableOpacity>
             </View>
 
-            {/* ABAS RECEITA / DESPESA */}
-            <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
-              <TouchableOpacity
-                style={{
-                  flex: 1,
-                  padding: 12,
-                  borderRadius: 16,
-                  alignItems: "center",
-                  backgroundColor:
-                    transactionType === "income"
-                      ? `${colors.income}26`
-                      : colors.surfaceAlt,
-                  borderWidth: 1,
-                  borderColor:
-                    transactionType === "income" ? colors.income : colors.surfaceAlt,
-                }}
-                onPress={() => {
-                  setTransactionType("income");
-                  // Se a categoria atual não pertencer às receitas, força para "Salário" ou "Investimentos" com segurança
-                  const validIncome = [
-                    ...DEFAULT_INCOME_CATEGORIES,
-                    ...customIncomeCategories,
-                  ];
-                  if (!validIncome.includes(transactionCategory)) {
-                    setTransactionCategory("Salário");
-                  }
-                }}
-              >
-                <Text
-                  style={{
-                    color: transactionType === "income" ? colors.income : colors.textMuted,
-                    fontWeight: "bold",
-                  }}
-                >
-                  Receita
-                </Text>
-              </TouchableOpacity>
+            <TransactionTypeTabs value={transactionType} onSelect={selectType} />
 
-              <TouchableOpacity
-                style={{
-                  flex: 1,
-                  padding: 12,
-                  borderRadius: 16,
-                  alignItems: "center",
-                  backgroundColor:
-                    transactionType === "expense"
-                      ? `${colors.expense}26`
-                      : colors.surfaceAlt,
-                  borderWidth: 1,
-                  borderColor:
-                    transactionType === "expense" ? colors.expense : colors.surfaceAlt,
-                }}
-                onPress={() => {
-                  setTransactionType("expense");
-                  if (
-                    !DEFAULT_EXPENSE_CATEGORIES.includes(transactionCategory) &&
-                    !customExpenseCategories.includes(transactionCategory)
-                  ) {
-                    setTransactionCategory("Alimentação");
-                  }
-                }}
-              >
-                <Text
-                  style={{
-                    color: transactionType === "expense" ? colors.expense : colors.textMuted,
-                    fontWeight: "bold",
-                  }}
-                >
-                  Despesa
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* ESCANEAR RECIBO */}
             {!isEditing && (
-              <View style={{ marginBottom: 16 }}>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  <TouchableOpacity
-                    onPress={handleScanFromCamera}
-                    disabled={isScanningReceipt}
-                    style={{
-                      flex: 1,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      backgroundColor: colors.surfaceAlt,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: 16,
-                      paddingVertical: 10,
-                      opacity: isScanningReceipt ? 0.6 : 1,
-                    }}
-                    accessibilityRole="button"
-                  >
-                    <Ionicons name="camera-outline" size={16} color={colors.textPrimary} />
-                    <Text style={{ color: colors.textPrimary, fontSize: 13, fontWeight: "600" }}>
-                      Fotografar recibo
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleScanFromLibrary}
-                    disabled={isScanningReceipt}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      backgroundColor: colors.surfaceAlt,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: 16,
-                      paddingVertical: 10,
-                      paddingHorizontal: 14,
-                      opacity: isScanningReceipt ? 0.6 : 1,
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Escolher foto do recibo na galeria"
-                  >
-                    {isScanningReceipt ? (
-                      <ActivityIndicator size="small" color={colors.textPrimary} />
-                    ) : (
-                      <Ionicons name="image-outline" size={16} color={colors.textPrimary} />
-                    )}
-                  </TouchableOpacity>
-                </View>
-                <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>
-                  Lê o valor, a data e a loja do recibo e preenche os campos abaixo — sempre dá para conferir e editar
-                  antes de salvar.
-                </Text>
-                {scanError && (
-                  <Text style={{ color: colors.expense, fontSize: 12, marginTop: 6 }}>{scanError}</Text>
-                )}
-              </View>
+              <ReceiptScanButtons
+                isScanning={isScanningReceipt}
+                error={scanError}
+                onCamera={handleScanFromCamera}
+                onLibrary={handleScanFromLibrary}
+              />
             )}
 
-            {/* CAMPOS DE TEXTO */}
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>
-                Título
-              </Text>
-              <TextInput
-                style={{
-                  backgroundColor: colors.surfaceAlt,
-                  color: colors.textPrimary,
-                  padding: 16,
-                  borderRadius: 16,
-                }}
-                value={transactionTitle}
-                onChangeText={setTransactionTitle}
-                placeholder="Ex: Supermercado"
-                placeholderTextColor={colors.textPlaceholder}
-              />
-            </View>
+            <TransactionMainFields
+              title={transactionTitle}
+              onChangeTitle={setTransactionTitle}
+              amount={transactionAmount}
+              onChangeAmount={setTransactionAmount}
+              formatCurrency={formatCurrency}
+              date={transactionDate}
+              onChangeDate={setTransactionDate}
+              accentColor={transactionType === "income" ? colors.income : colors.expense}
+            />
 
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>
-                Valor (R$)
-              </Text>
-              <TextInput
-                style={{
-                  backgroundColor: colors.surfaceAlt,
-                  color: colors.textPrimary,
-                  padding: 16,
-                  borderRadius: 16,
-                  fontSize: 18,
-                }}
-                keyboardType="numeric"
-                value={transactionAmount}
-                onChangeText={(text) =>
-                  setTransactionAmount(formatCurrency(text))
-                }
-                placeholder="0,00"
-                placeholderTextColor={colors.textPlaceholder}
-              />
-            </View>
+            <ChipPicker
+              label="Categoria"
+              onCreate={categoryManager.openCreateModal}
+              loading={isLoadingCategories}
+              options={displayCategories.map((catName) => {
+                const deletable = findDeletableCategory(catName);
+                return {
+                  key: catName,
+                  label: catName,
+                  selected: transactionCategory === catName,
+                  onPress: () => setTransactionCategory(catName),
+                  onDelete: deletable ? () => categoryManager.requestDelete(deletable) : undefined,
+                };
+              })}
+            />
 
-            <View style={{ marginBottom: 16 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>
-                Data
-              </Text>
-              <TouchableOpacity
-                onPress={() => setShowDatePicker(true)}
-                style={{
-                  backgroundColor: colors.surfaceAlt,
-                  padding: 16,
-                  borderRadius: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Text style={{ color: colors.textPrimary }}>
-                  {transactionDate || "DD/MM/AAAA"}
-                </Text>
-                <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
-              <CalendarPicker
-                visible={showDatePicker}
-                value={parseDateString(transactionDate)}
-                accentColor={transactionType === "income" ? colors.income : colors.expense}
-                onClose={() => setShowDatePicker(false)}
-                onSelect={(selectedDate) => {
-                  setShowDatePicker(false);
-                  setTransactionDate(formatDateToString(selectedDate));
-                }}
-              />
-            </View>
-
-            {/* LISTA DE CATEGORIAS */}
-            <View style={{ marginBottom: 24 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 10 }}>
-                Categoria
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View
-                  style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
-                >
-                  <TouchableOpacity
-                    onPress={categoryManager.openCreateModal}
-                    style={{
-                      backgroundColor: colors.surfaceAlt,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      paddingHorizontal: 12,
-                      paddingVertical: 8,
-                      borderRadius: 8,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 4,
-                    }}
-                  >
-                    <Ionicons name="add" size={14} color={colors.textPrimary} />
-                    <Text
-                      style={{
-                        color: colors.textPrimary,
-                        fontWeight: "bold",
-                        fontSize: 12,
-                      }}
-                    >
-                      Nova
-                    </Text>
-                  </TouchableOpacity>
-
-                  {isLoadingCategories && (
-                    <ActivityIndicator size="small" color={colors.textMuted} />
-                  )}
-
-                  {displayCategories.map((catName, index) => {
-                    const isSelected = transactionCategory === catName;
-                    const deletable = findDeletableCategory(catName);
-                    return (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => setTransactionCategory(catName)}
-                        style={{
-                          backgroundColor: colors.surfaceAlt,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 8,
-                          opacity: isSelected ? 1 : 0.5,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: colors.textPrimary,
-                            fontSize: 12,
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {catName}
-                        </Text>
-                        {deletable && (
-                          <TouchableOpacity
-                            onPress={() => categoryManager.requestDelete(deletable)}
-                            hitSlop={8}
-                          >
-                            <Ionicons
-                              name="trash-outline"
-                              size={14}
-                              color={colors.expense}
-                            />
-                          </TouchableOpacity>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            </View>
-
-            {/* LISTA DE CONTAS */}
-            <View style={{ marginBottom: 24 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 10 }}>
-                Conta
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-                  <TouchableOpacity
-                    onPress={accountManager.openCreateModal}
-                    style={{
-                      backgroundColor: colors.surfaceAlt,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      paddingHorizontal: 12,
-                      paddingVertical: 8,
-                      borderRadius: 8,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 4,
-                    }}
-                  >
-                    <Ionicons name="add" size={14} color={colors.textPrimary} />
-                    <Text style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 12 }}>
-                      Nova
-                    </Text>
-                  </TouchableOpacity>
-
-                  {accountOptions.map((option) => {
-                    const isSelected = transactionAccount === option.name;
-                    return (
-                      <TouchableOpacity
-                        key={option.name}
-                        onPress={() => setTransactionAccount(option.name)}
-                        style={{
-                          backgroundColor: colors.surfaceAlt,
-                          borderWidth: 1,
-                          borderColor: option.color,
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 8,
-                          opacity: isSelected ? 1 : 0.5,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: option.color }} />
-                        <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: "bold" }}>
-                          {option.name}
-                        </Text>
-                        {option.id !== null && (
-                          <TouchableOpacity
-                            onPress={() => accountManager.requestDelete({ id: option.id as number, name: option.name })}
-                            hitSlop={8}
-                          >
-                            <Ionicons name="trash-outline" size={14} color={colors.expense} />
-                          </TouchableOpacity>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            </View>
+            <ChipPicker
+              label="Conta"
+              onCreate={accountManager.openCreateModal}
+              options={accountOptions.map((option) => ({
+                key: option.name,
+                label: option.name,
+                color: option.color,
+                selected: transactionAccount === option.name,
+                onPress: () => setTransactionAccount(option.name),
+                onDelete:
+                  option.id !== null
+                    ? () => accountManager.requestDelete({ id: option.id as number, name: option.name })
+                    : undefined,
+              }))}
+            />
 
             {/* RECORRÊNCIA / PARCELAMENTO */}
             {!isEditing && (
@@ -575,23 +281,7 @@ export function TransactionModal({
               />
             )}
 
-            <TouchableOpacity
-              onPress={onSave}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor: colors.border,
-                padding: 16,
-                borderRadius: 16,
-                alignItems: "center",
-              }}
-            >
-              <Text
-                style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}
-              >
-                Salvar Transação
-              </Text>
-            </TouchableOpacity>
+            <AppButton label="Salvar Transação" onPress={onSave} />
           </Animated.ScrollView>
         </KeyboardAvoidingView>
       </Animated.View>
