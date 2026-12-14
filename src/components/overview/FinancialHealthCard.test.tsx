@@ -59,7 +59,7 @@ describe("cartão Saúde Financeira", () => {
   it("mês saudável: nota, estado e a frase de tudo em ordem", () => {
     const text = textOf(mount(health()));
 
-    expect(text).toContain("Saúde Financeira");
+    expect(text).toContain("Saúde financeira");
     // Compacto: a explicação ("numa nota só") fica nos detalhes.
     expect(text).not.toContain("Saldo, orçamento e dívidas do mês numa nota só");
     expect(text).toContain("100");

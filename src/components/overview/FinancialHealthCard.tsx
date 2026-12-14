@@ -80,7 +80,7 @@ export function FinancialHealthCard({ health }: { health: FinancialHealth }) {
         </View>
 
         <View style={styles.summaryText}>
-          <Text style={styles.title}>Saúde Financeira</Text>
+          <Text style={styles.title}>Saúde financeira</Text>
           <View style={styles.statusRow}>
             <Ionicons name={STATUS_ICON[health.status]} size={16} color={tone} />
             <Text style={styles.statusLabel}>{health.statusLabel}</Text>

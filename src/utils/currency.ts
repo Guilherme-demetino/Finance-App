@@ -29,6 +29,49 @@ export function formatCurrency(
 }
 
 /**
+ * Valor em reais dividido em partes, para desenhar "R$" e os centavos menores que o valor
+ * nos saldos grandes: `prefix` traz o sinal e o "R$ ", `whole` os reais com separador de
+ * milhar e `cents` a vírgula com os centavos. Juntas, as três partes dão `formatCurrency`.
+ */
+export function splitCurrency(
+  value: number,
+  options?: FormatCurrencyOptions,
+): { prefix: string; whole: string; cents: string } {
+  const text = formatCurrency(value, options);
+  const match = /^(.*R\$ )([\d.]+)(,\d{2})$/.exec(text);
+  if (!match) return { prefix: "", whole: text, cents: "" };
+  return { prefix: match[1], whole: match[2], cents: match[3] };
+}
+
+/**
+ * Valor resumido para pouco espaço (o centro de um gráfico): "R$ 850", "R$ 1,2 mil",
+ * "R$ 3,4 mi". Sem centavos; uma casa decimal até 100 mil/milhões e nenhuma acima disso.
+ */
+export function formatCompactCurrency(value: number): string {
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const sign = safeValue < 0 ? "- " : "";
+  const abs = Math.abs(safeValue);
+  const format = (n: number, digits: number) =>
+    n.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: digits });
+
+  if (Math.round(abs) < 1000) return `${sign}R$ ${format(Math.round(abs), 0)}`;
+  const millions = abs >= 999_500;
+  const scaled = abs / (millions ? 1_000_000 : 1000);
+  const rounded = Number(scaled.toFixed(scaled < 100 ? 1 : 0));
+  return `${sign}R$ ${format(rounded, scaled < 100 ? 1 : 0)} ${millions ? "mi" : "mil"}`;
+}
+
+/**
+ * Parte de um todo em porcentagem, no jeito brasileiro: "50%", "33,3%", "0,5%".
+ * Uma casa decimal no máximo, e nenhuma quando o número é redondo.
+ */
+export function formatShare(percent: number): string {
+  const safe = Number.isFinite(percent) ? percent : 0;
+  const rounded = Number(safe.toFixed(1));
+  return `${rounded.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 1 })}%`;
+}
+
+/**
  * Divide um valor total em N parcelas de valor igual, em centavos, para
  * não perder nem sobrar centavo por arredondamento — a diferença cai
  * inteira na última parcela.

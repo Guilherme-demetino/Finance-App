@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { MoneyText } from "../MoneyText";
 import { Skeleton, SkeletonBlock } from "../Skeleton";
 import { Text, makeStyles, useTheme, type ThemeColors } from "../../theme";
 import { WARNING_THRESHOLD } from "../../utils/alerts";
@@ -78,9 +79,11 @@ export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, i
     <View style={styles.card}>
       <View style={styles.balance}>
         <Text style={styles.label}>Saldo do mês</Text>
-        <Text style={[styles.balanceValue, { color: balanceColor(totalBalance, colors) }]}>
-          {formatCurrency(totalBalance)}
-        </Text>
+        <MoneyText
+          value={totalBalance}
+          fontSize={34}
+          style={[styles.balanceValue, { color: balanceColor(totalBalance, colors) }]}
+        />
       </View>
 
       <View style={styles.row}>
@@ -138,7 +141,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   balance: { gap: 4 },
   label: { color: colors.textSecondary, fontSize: 13, fontWeight: "500" },
-  balanceValue: { fontSize: 34, fontWeight: "800", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
+  balanceValue: { fontWeight: "800", letterSpacing: -0.5 },
   row: { flexDirection: "row", gap: 10 },
   box: { flex: 1, backgroundColor: colors.surfaceAlt, borderRadius: 16, padding: 12, gap: 4 },
   boxLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: "500" },

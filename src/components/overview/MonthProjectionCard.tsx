@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { MoneyText } from "../MoneyText";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency } from "../../utils/currency";
 import type { MonthProjection } from "../../utils/monthProjection";
@@ -46,7 +47,7 @@ export function MonthProjectionCard({ projection }: MonthProjectionCardProps) {
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Previsão do Mês</Text>
+          <Text style={styles.chartTitle}>Previsão do mês</Text>
           <Text style={styles.chartSubtitle}>
             Saldo de hoje mais o que ainda vai cair até o fim do mês
           </Text>
@@ -57,9 +58,7 @@ export function MonthProjectionCard({ projection }: MonthProjectionCardProps) {
         <Text style={{ color: colors.textMuted, fontSize: 12, marginBottom: 4 }}>
           Saldo previsto para o fim do mês
         </Text>
-        <Text style={{ color: projectedColor, fontSize: 30, fontWeight: "bold" }}>
-          {formatCurrency(projectedBalance)}
-        </Text>
+        <MoneyText value={projectedBalance} fontSize={30} style={{ color: projectedColor, fontWeight: "bold" }} />
       </View>
 
       <View

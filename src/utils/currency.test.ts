@@ -1,5 +1,8 @@
 import {
+  formatCompactCurrency,
   formatCurrency,
+  formatShare,
+  splitCurrency,
   formatCurrencyInput,
   parseCurrencyInput,
   splitAmountIntoInstallments,
@@ -99,5 +102,46 @@ describe("parseCurrencyInput", () => {
 
   it("um zero digitado de verdade continua sendo 0", () => {
     expect(parseCurrencyInput("0,00")).toBe(0);
+  });
+});
+
+describe("splitCurrency", () => {
+  it("separa sinal e R$, reais e centavos, que juntos dão o formatCurrency", () => {
+    expect(splitCurrency(1234.5)).toEqual({ prefix: "R$ ", whole: "1.234", cents: ",50" });
+    expect(splitCurrency(-50)).toEqual({ prefix: "- R$ ", whole: "50", cents: ",00" });
+    expect(splitCurrency(10, { forceSign: "+" })).toEqual({ prefix: "+ R$ ", whole: "10", cents: ",00" });
+    const parts = splitCurrency(987654.32);
+    expect(parts.prefix + parts.whole + parts.cents).toBe(formatCurrency(987654.32));
+  });
+});
+
+describe("formatCompactCurrency", () => {
+  it("abaixo de mil mostra o valor redondo, sem centavos", () => {
+    expect(formatCompactCurrency(100)).toBe("R$ 100");
+    expect(formatCompactCurrency(849.6)).toBe("R$ 850");
+    expect(formatCompactCurrency(0)).toBe("R$ 0");
+  });
+
+  it("de mil em diante usa 'mil' e 'mi', com vírgula", () => {
+    expect(formatCompactCurrency(1200)).toBe("R$ 1,2 mil");
+    expect(formatCompactCurrency(1000)).toBe("R$ 1 mil");
+    expect(formatCompactCurrency(999.7)).toBe("R$ 1 mil");
+    expect(formatCompactCurrency(125400)).toBe("R$ 125 mil");
+    expect(formatCompactCurrency(999_800)).toBe("R$ 1 mi");
+    expect(formatCompactCurrency(3_400_000)).toBe("R$ 3,4 mi");
+  });
+
+  it("negativo com o sinal antes do R$, como no resto do app", () => {
+    expect(formatCompactCurrency(-1500)).toBe("- R$ 1,5 mil");
+  });
+});
+
+describe("formatShare", () => {
+  it("porcentagem com vírgula e sem casa decimal quando é redonda", () => {
+    expect(formatShare(50)).toBe("50%");
+    expect(formatShare(33.333)).toBe("33,3%");
+    expect(formatShare(0.04)).toBe("0%");
+    expect(formatShare(99.96)).toBe("100%");
+    expect(formatShare(Number.NaN)).toBe("0%");
   });
 });

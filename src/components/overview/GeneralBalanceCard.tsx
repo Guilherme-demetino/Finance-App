@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import Svg, { Circle, G } from "react-native-svg";
 import { groupByCategory } from "../../utils/categoryBreakdown";
-import { formatCurrency } from "../../utils/currency";
+import { formatCompactCurrency, formatCurrency, formatShare } from "../../utils/currency";
 import { Text, makeStyles, useTheme } from "../../theme";
 
 interface Transaction {
@@ -76,9 +76,9 @@ export function GeneralBalanceCard({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1, minWidth: 0, marginRight: 12 }}>
           <Text style={styles.title}>
-            {isExpenseView ? "ANÁLISE DE GASTOS" : "ANÁLISE DE RECEITAS"}
+            {isExpenseView ? "Análise de gastos" : "Análise de receitas"}
           </Text>
           <Text style={styles.subtitle}>
             {isExpenseView
@@ -87,9 +87,9 @@ export function GeneralBalanceCard({
           </Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={styles.comprometidoLabel}>COMPROMETIDO</Text>
+          <Text style={styles.comprometidoLabel}>Comprometido</Text>
           <Text style={styles.comprometidoValue}>
-            {comprometidoPercent.toFixed(1)}%
+            {formatShare(comprometidoPercent)}
           </Text>
         </View>
       </View>
@@ -163,7 +163,7 @@ export function GeneralBalanceCard({
 
           <View style={styles.donutCenterText}>
             <Text style={styles.donutLabel}>
-              {isExpenseView ? "SALDO LIVRE" : "TOTAL RECEITAS"}
+              {isExpenseView ? "Saldo livre" : "Receitas"}
             </Text>
             <Text
               style={[
@@ -172,7 +172,7 @@ export function GeneralBalanceCard({
               ]}
             >
               {totalIncome > 0
-                ? `R$ ${((isExpenseView ? saldoLivre : totalIncome) / 1000).toFixed(1)}k`
+                ? formatCompactCurrency(isExpenseView ? saldoLivre : totalIncome)
                 : "Sem dados"}
             </Text>
           </View>
@@ -187,16 +187,12 @@ export function GeneralBalanceCard({
               />
               <View>
                 <Text style={[styles.legendName, { color: colors.income }]}>
-                  SALDO LIVRE
+                  Saldo livre
                 </Text>
               </View>
               <View style={styles.legendPercentContainer}>
                 <Text style={styles.legendPercent}>
-                  {(totalIncome > 0
-                    ? (saldoLivre / totalIncome) * 100
-                    : 0
-                  ).toFixed(1)}
-                  %
+                  {formatShare(totalIncome > 0 ? (saldoLivre / totalIncome) * 100 : 0)}
                 </Text>
                 <Text style={styles.legendDesc}>da receita</Text>
               </View>
@@ -218,7 +214,7 @@ export function GeneralBalanceCard({
                 <Text style={styles.legendName}>{item.originalName}</Text>
                 <View style={styles.legendPercentContainer}>
                   <Text style={styles.legendPercent}>
-                    {item.percent.toFixed(1)}%
+                    {formatShare(item.percent)}
                   </Text>
                   <Text style={styles.legendDesc}>da receita</Text>
                 </View>
@@ -241,18 +237,13 @@ export function GeneralBalanceCard({
                   ]}
                 />
                 <Text style={[styles.barTitle, { color: colors.income }]}>
-                  SALDO LIVRE RESTANTE
+                  Saldo livre restante
                 </Text>
               </View>
               <Text style={[styles.barAmount, { color: colors.income }]}>
                 {formatCurrency(saldoLivre)}{" "}
                 <Text style={styles.barPercent}>
-                  (
-                  {(totalIncome > 0
-                    ? (saldoLivre / totalIncome) * 100
-                    : 0
-                  ).toFixed(1)}
-                  % DA RECEITA)
+                  ({formatShare(totalIncome > 0 ? (saldoLivre / totalIncome) * 100 : 0)} da receita)
                 </Text>
               </Text>
             </View>
@@ -277,12 +268,14 @@ export function GeneralBalanceCard({
                 <View
                   style={[styles.legendDot, { backgroundColor: item.color }]}
                 />
-                <Text style={styles.barTitle}>{item.name}</Text>
+                <Text style={styles.barTitle} numberOfLines={1}>
+                  {item.originalName}
+                </Text>
               </View>
               <Text style={styles.barAmount}>
                 {formatCurrency(item.amount)}{" "}
                 <Text style={styles.barPercent}>
-                  ({item.percent.toFixed(1)}% DA RECEITA)
+                  ({formatShare(item.percent)} da receita)
                 </Text>
               </Text>
             </View>
@@ -318,21 +311,21 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: "space-between",
     marginBottom: 16,
   },
+  // Mesmo tamanho e peso dos títulos dos outros cartões do Início (chartTitle).
   title: {
     color: colors.textPrimary,
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: "bold",
-    letterSpacing: 1,
   },
   subtitle: {
     color: colors.textSecondary,
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 4,
   },
   comprometidoLabel: {
     color: colors.textSecondary,
-    fontSize: 10,
-    fontWeight: "bold",
+    fontSize: 11,
+    fontWeight: "600",
   },
   comprometidoValue: {
     color: colors.textPrimary,
@@ -384,8 +377,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   donutLabel: {
     color: colors.textSecondary,
-    fontSize: 9,
-    fontWeight: "bold",
+    fontSize: 10,
+    fontWeight: "600",
   },
   donutValue: {
     color: colors.income,
@@ -438,26 +431,31 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   barBlock: {},
+  // Nome à esquerda e valor à direita, com folga entre os dois (antes "RESTANTER$" grudava).
   barHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
     marginBottom: 6,
   },
   barTitleGroup: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    flexShrink: 1,
   },
   barTitle: {
     color: colors.textPrimary,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "bold",
+    flexShrink: 1,
   },
   barAmount: {
     color: colors.textPrimary,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "bold",
+    textAlign: "right",
   },
   barPercent: {
     color: colors.textPlaceholder,

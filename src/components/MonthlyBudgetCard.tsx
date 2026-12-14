@@ -61,7 +61,7 @@ export function MonthlyBudgetCard({
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Orçamento Mensal</Text>
+          <Text style={styles.chartTitle}>Orçamento mensal</Text>
           <Text style={styles.chartSubtitle}>
             {hasBudget
               ? "Quanto você já gastou neste mês"

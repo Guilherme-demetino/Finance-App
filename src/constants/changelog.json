@@ -606,5 +606,16 @@
       "Assinatura, cartão, compra no cartão, importar fatura, dívida e poupança: o cartão do formulário agora vai até perto do fim da tela e tem a borda de baixo, em vez de parecer cortado no meio.",
       "O título e o X de fechar ficam parados no topo; só os campos rolam por dentro do cartão."
     ]
+  },
+  {
+    "id": 65,
+    "date": "14/12/2026",
+    "title": "Números alinhados e textos no padrão",
+    "items": [
+      "Todos os valores do app usam algarismos de mesma largura: nas listas os números ficam alinhados e um saldo que muda não pula de tamanho.",
+      "No saldo do mês e no saldo previsto, o \"R$\" e os centavos ficam menores que o valor.",
+      "Análise de gastos: porcentagens com vírgula (50%, 33,3%), valor do centro do gráfico em reais (R$ 100, R$ 1,2 mil) e o \"Saldo livre restante\" sem grudar no valor.",
+      "Títulos dos cartões só com a primeira letra maiúscula, como no resto do app."
+    ]
   }
 ]

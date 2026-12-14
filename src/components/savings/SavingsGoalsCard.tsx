@@ -64,7 +64,7 @@ export function SavingsGoalsCard({
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Metas de Economia</Text>
+          <Text style={styles.chartTitle}>Metas de economia</Text>
           <Text style={styles.chartSubtitle}>
             Quanto você quer juntar — fora do seu saldo
           </Text>

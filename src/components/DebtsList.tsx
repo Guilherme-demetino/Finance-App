@@ -48,7 +48,7 @@ export function DebtsList({
       <View style={styles.chartCard}>
         <View style={styles.chartHeader}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.chartTitle}>Dívidas e Empréstimos</Text>
+            <Text style={styles.chartTitle}>Dívidas e empréstimos</Text>
             <Text style={styles.chartSubtitle}>
               Fora do seu saldo até serem quitadas
             </Text>

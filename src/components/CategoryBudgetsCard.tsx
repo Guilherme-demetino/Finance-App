@@ -85,7 +85,7 @@ export function CategoryBudgetsCard({
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Metas por Categoria</Text>
+          <Text style={styles.chartTitle}>Metas por categoria</Text>
           <Text style={styles.chartSubtitle}>
             Defina quanto pretende gastar em cada categoria
           </Text>
