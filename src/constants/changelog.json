@@ -617,5 +617,14 @@
       "Análise de gastos: porcentagens com vírgula (50%, 33,3%), valor do centro do gráfico em reais (R$ 100, R$ 1,2 mil) e o \"Saldo livre restante\" sem grudar no valor.",
       "Títulos dos cartões só com a primeira letra maiúscula, como no resto do app."
     ]
+  },
+  {
+    "id": 66,
+    "date": "14/12/2026",
+    "title": "Organização do código por dentro",
+    "items": [
+      "Partes grandes do app (nova transação, cartões, análise de gastos, backup e importação, PIN) foram divididas em peças menores, sem mudar o que elas fazem.",
+      "Botões de Atualizações, Lembretes, Aparência, Backup automático, Cartões e Metas por categoria passaram a usar o mesmo botão em pílula, que encolhe de leve ao tocar."
+    ]
   }
 ]
