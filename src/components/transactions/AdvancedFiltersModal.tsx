@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 
+import { CheckChipGroup, toggleName } from "./CheckChipGroup";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { Text, TextInput, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
@@ -28,10 +29,6 @@ interface AdvancedFiltersModalProps {
 
 /** Valor em reais → o texto que o campo mostra ("1.250,50"); vazio para "sem limite". */
 const toFieldText = (amount: number | null) => (amount === null ? "" : formatCurrencyInput(String(Math.round(amount * 100))));
-
-const sameCategory = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-type CalendarTarget = "from" | "to" | null;
 
 function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<AdvancedFiltersModalProps, "visible">) {
   const theme = useTheme();
@@ -65,20 +62,6 @@ function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<Adv
     setSelected([]);
     setSelectedAccounts([]);
   };
-
-  const toggleCategory = (name: string) =>
-    setSelected((current) =>
-      current.some((item) => sameCategory(item, name))
-        ? current.filter((item) => !sameCategory(item, name))
-        : [...current, name],
-    );
-
-  const toggleAccount = (name: string) =>
-    setSelectedAccounts((current) =>
-      current.some((item) => sameCategory(item, name))
-        ? current.filter((item) => !sameCategory(item, name))
-        : [...current, name],
-    );
 
   const applyPreset = (range: { from: string; to: string }) => {
     setUseCustomPeriod(true);
@@ -188,71 +171,25 @@ function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<Adv
               </View>
             </View>
 
-            {/* --------------------------------------------------------- categorias */}
-            <View style={styles.sectionRow}>
-              <Text style={styles.section}>Categorias</Text>
-              {selected.length > 0 && (
-                <TouchableOpacity onPress={() => setSelected([])} accessibilityRole="button" accessibilityLabel="Desmarcar todas as categorias">
-                  <Text style={styles.link}>Desmarcar ({selected.length})</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            {categories.length === 0 ? (
-              <Text style={styles.hint}>Nenhuma categoria cadastrada ainda.</Text>
-            ) : (
-              <View style={styles.chips}>
-                {categories.map((name) => {
-                  const checked = selected.some((item) => sameCategory(item, name));
-                  return (
-                    <TouchableOpacity
-                      key={name}
-                      style={[styles.chip, checked && styles.chipChecked]}
-                      onPress={() => toggleCategory(name)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked }}
-                      accessibilityLabel={`Categoria ${name}`}
-                    >
-                      {checked && <Ionicons name="checkmark" size={14} color={colors.accent} />}
-                      <Text style={[styles.chipText, checked && styles.chipTextChecked]}>{name}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-            <Text style={styles.hint}>Marque quantas quiser: aparecem as transações de qualquer uma delas.</Text>
+            <CheckChipGroup
+              title="Categorias"
+              noun="categoria"
+              names={categories}
+              selected={selected}
+              onToggle={(name) => setSelected((current) => toggleName(current, name))}
+              onClear={() => setSelected([])}
+              emptyText="Nenhuma categoria cadastrada ainda."
+            />
 
-            {/* ------------------------------------------------------------ contas */}
-            <View style={styles.sectionRow}>
-              <Text style={styles.section}>Contas</Text>
-              {selectedAccounts.length > 0 && (
-                <TouchableOpacity onPress={() => setSelectedAccounts([])} accessibilityRole="button" accessibilityLabel="Desmarcar todas as contas">
-                  <Text style={styles.link}>Desmarcar ({selectedAccounts.length})</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            {accounts.length === 0 ? (
-              <Text style={styles.hint}>Nenhuma conta cadastrada ainda.</Text>
-            ) : (
-              <View style={styles.chips}>
-                {accounts.map((name) => {
-                  const checked = selectedAccounts.some((item) => sameCategory(item, name));
-                  return (
-                    <TouchableOpacity
-                      key={name}
-                      style={[styles.chip, checked && styles.chipChecked]}
-                      onPress={() => toggleAccount(name)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked }}
-                      accessibilityLabel={`Conta ${name}`}
-                    >
-                      {checked && <Ionicons name="checkmark" size={14} color={colors.accent} />}
-                      <Text style={[styles.chipText, checked && styles.chipTextChecked]}>{name}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-            <Text style={styles.hint}>Marque quantas quiser: aparecem as transações de qualquer uma delas.</Text>
+            <CheckChipGroup
+              title="Contas"
+              noun="conta"
+              names={accounts}
+              selected={selectedAccounts}
+              onToggle={(name) => setSelectedAccounts((current) => toggleName(current, name))}
+              onClear={() => setSelectedAccounts([])}
+              emptyText="Nenhuma conta cadastrada ainda."
+            />
 
             {error && (
               <Text style={styles.error} accessibilityRole="alert">
@@ -320,7 +257,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   title: { color: colors.textPrimary, fontSize: 20, fontWeight: "700", marginBottom: 4 },
   section: { color: colors.textPrimary, fontSize: 15, fontWeight: "700", marginTop: 18, marginBottom: 8 },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   row: { flexDirection: "row", gap: 10 },
   segment: {
     flex: 1,
@@ -363,9 +299,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
   },
-  chipChecked: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
-  chipTextChecked: { color: colors.textPrimary },
   field: { flex: 1 },
   fieldLabel: { color: colors.textSecondary, fontSize: 12, marginBottom: 6 },
   input: {
@@ -378,8 +312,6 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 10,
     fontSize: 15,
   },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 8 },
-  link: { color: colors.accent, fontSize: 13, fontWeight: "600" },
   error: { color: colors.expense, fontSize: 14, fontWeight: "600", lineHeight: 20, marginTop: 14 },
   primaryButton: {
     backgroundColor: colors.accent,

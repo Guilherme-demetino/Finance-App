@@ -7,7 +7,8 @@ import { formatCurrency as formatCurrencyDisplay } from "../utils/currency";
 import { CategoryModal } from "./forms/CategoryModal";
 import { ConfirmModal } from "./ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
-import { Text, TextInput, useTheme } from "../theme";
+import { Text, useTheme } from "../theme";
+import { CategoryGoalEditor, CategoryGoalProgress } from "./CategoryGoalParts";
 import { EmptyState } from "./EmptyState";
 import { SkeletonRows } from "./Skeleton";
 import { useLoadingPlaceholder } from "../hooks/useLoadingPlaceholder";
@@ -124,17 +125,6 @@ export function CategoryBudgetsCard({
           items.map((item) => {
             const isEditing = editingCategory === item.category;
             const hasGoal = item.goal !== null && item.goal > 0;
-            const percent = hasGoal ? item.spent / (item.goal as number) : 0;
-            const remaining = hasGoal
-              ? (item.goal as number) - item.spent
-              : 0;
-            const isOverBudget = remaining < 0;
-            const barColor =
-              percent < 0.8
-                ? colors.income
-                : percent < 1
-                  ? colors.categoryAmber
-                  : colors.expense;
 
             return (
               <View key={item.category}>
@@ -214,144 +204,22 @@ export function CategoryBudgetsCard({
                 </View>
 
                 {isEditing ? (
-                  <View>
-                    <View
-                      style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-                    >
-                      <TextInput
-                        style={{
-                          flex: 1,
-                          backgroundColor: colors.surface,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          borderRadius: 10,
-                          padding: 10,
-                          color: colors.textPrimary,
-                          fontSize: 14,
-                        }}
-                        keyboardType="numeric"
-                        value={draftAmount}
-                        onChangeText={(text) => {
-                          setEditError(null);
-                          setDraftAmount(formatCurrency(text));
-                        }}
-                        placeholder="R$ 0,00"
-                        placeholderTextColor={colors.textPlaceholder}
-                        accessibilityLabel={`Valor da meta de ${item.category}`}
-                        autoFocus
-                      />
-                      <TouchableOpacity
-                        style={{
-                          backgroundColor: colors.surfaceAlt,
-                          borderWidth: 1,
-                          borderColor: colors.border,
-                          paddingVertical: 10,
-                          paddingHorizontal: 14,
-                          borderRadius: 10,
-                        }}
-                        onPress={() => handleSave(item)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Salvar meta de ${item.category}`}
-                      >
-                        <Text
-                          style={{
-                            color: colors.textPrimary,
-                            fontWeight: "bold",
-                            fontSize: 13,
-                          }}
-                        >
-                          Salvar
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <TouchableOpacity
-                      onPress={() => setDraftRepeat((current) => !current)}
-                      style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, paddingVertical: 4 }}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: draftRepeat }}
-                      accessibilityLabel={`Repetir a meta de ${item.category} todo mês`}
-                    >
-                      <Ionicons
-                        name={draftRepeat ? "checkbox" : "square-outline"}
-                        size={18}
-                        color={draftRepeat ? colors.accent : colors.textMuted}
-                      />
-                      <Text style={{ color: colors.textSecondary, fontSize: 13, flex: 1 }}>
-                        Repetir todo mês, até eu mudar
-                      </Text>
-                    </TouchableOpacity>
-
-                    {editError ? (
-                      <Text
-                        style={{ color: colors.expense, fontSize: 12, marginTop: 8, lineHeight: 17 }}
-                        accessibilityRole="alert"
-                      >
-                        {editError}
-                      </Text>
-                    ) : null}
-
-                    {hasGoal ? (
-                      <TouchableOpacity
-                        onPress={() => setGoalToRemove(item)}
-                        style={{ alignSelf: "flex-start", paddingVertical: 10, marginTop: 4 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Remover meta de ${item.category}`}
-                      >
-                        <Text style={{ color: colors.expense, fontSize: 13, fontWeight: "600" }}>
-                          Remover meta
-                        </Text>
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
+                  <CategoryGoalEditor
+                    category={item.category}
+                    hasGoal={hasGoal}
+                    draftAmount={draftAmount}
+                    onChangeAmount={(text) => {
+                      setEditError(null);
+                      setDraftAmount(formatCurrency(text));
+                    }}
+                    onSave={() => handleSave(item)}
+                    repeat={draftRepeat}
+                    onToggleRepeat={() => setDraftRepeat((current) => !current)}
+                    error={editError}
+                    onRemoveGoal={() => setGoalToRemove(item)}
+                  />
                 ) : hasGoal ? (
-                  <View>
-                    <View
-                      style={{
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: colors.surfaceAlt,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <View
-                        style={{
-                          height: "100%",
-                          width: `${Math.min(percent * 100, 100)}%`,
-                          backgroundColor: barColor,
-                          borderRadius: 4,
-                        }}
-                      />
-                    </View>
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        marginTop: 6,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11, color: colors.textMuted }}>
-                        {formatCurrencyDisplay(item.spent)} de{" "}
-                        {formatCurrencyDisplay(item.goal as number)}
-                      </Text>
-                      <Text
-                        style={{
-                          fontSize: 11,
-                          fontWeight: "bold",
-                          color: isOverBudget ? colors.expense : colors.income,
-                        }}
-                      >
-                        {isOverBudget
-                          ? `${formatCurrencyDisplay(Math.abs(remaining))} acima`
-                          : `${formatCurrencyDisplay(remaining)} restantes`}
-                      </Text>
-                    </View>
-                    {item.repeatMonthly ? (
-                      <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>
-                        Repete todo mês
-                      </Text>
-                    ) : null}
-                  </View>
+                  <CategoryGoalProgress item={item} />
                 ) : (
                   <TouchableOpacity
                     onPress={() => startEditing(item)}
