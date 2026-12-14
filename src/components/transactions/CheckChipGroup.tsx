@@ -65,8 +65,6 @@ export function CheckChipGroup({ title, noun, names, selected, onToggle, onClear
   );
 }
 
-type CalendarTarget = "from" | "to" | null;
-
 const useStyles = makeStyles(({ colors }) => ({
   section: { color: colors.textPrimary, fontSize: 15, fontWeight: "700", marginTop: 18, marginBottom: 8 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

@@ -30,6 +30,8 @@ interface AdvancedFiltersModalProps {
 /** Valor em reais → o texto que o campo mostra ("1.250,50"); vazio para "sem limite". */
 const toFieldText = (amount: number | null) => (amount === null ? "" : formatCurrencyInput(String(Math.round(amount * 100))));
 
+type CalendarTarget = "from" | "to" | null;
+
 function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<AdvancedFiltersModalProps, "visible">) {
   const theme = useTheme();
   const { colors } = theme;
