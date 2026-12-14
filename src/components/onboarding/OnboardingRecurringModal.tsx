@@ -3,11 +3,11 @@ import { TouchableOpacity, View } from "react-native";
 import {
   DEFAULT_EXPENSE_CATEGORIES,
   DEFAULT_INCOME_CATEGORIES,
-} from "../constants/categories";
-import type { RecurringDraft, TransactionType } from "../types";
-import { CategoryChips } from "./forms/CategoryChips";
-import { TopFormSheet } from "./forms/TopFormSheet";
-import { Text, TextInput, makeStyles, useTheme } from "../theme";
+} from "../../constants/categories";
+import type { RecurringDraft, TransactionType } from "../../types";
+import { CategoryChips } from "../forms/CategoryChips";
+import { TopFormSheet } from "../forms/TopFormSheet";
+import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
 interface OnboardingRecurringModalProps {
   visible: boolean;

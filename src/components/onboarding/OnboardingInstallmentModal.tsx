@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { DEFAULT_EXPENSE_CATEGORIES } from "../constants/categories";
-import type { InstallmentDraft } from "../types";
-import { formatDateToString, parseDateString } from "../utils/dates";
-import { CalendarPicker } from "./forms/CalendarPicker";
-import { CategoryChips } from "./forms/CategoryChips";
-import { TopFormSheet } from "./forms/TopFormSheet";
-import { Text, TextInput, makeStyles, useTheme } from "../theme";
+import { DEFAULT_EXPENSE_CATEGORIES } from "../../constants/categories";
+import type { InstallmentDraft } from "../../types";
+import { formatDateToString, parseDateString } from "../../utils/dates";
+import { CalendarPicker } from "../forms/CalendarPicker";
+import { CategoryChips } from "../forms/CategoryChips";
+import { TopFormSheet } from "../forms/TopFormSheet";
+import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
 interface OnboardingInstallmentModalProps {
   visible: boolean;

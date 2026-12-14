@@ -9,8 +9,8 @@ import { DebtModal } from "../components/debts/DebtModal";
 import { OnboardingEntryStep } from "../components/onboarding/OnboardingEntryStep";
 import { OnboardingPhotoStep } from "../components/onboarding/OnboardingPhotoStep";
 import { OnboardingStepVisual } from "../components/onboarding/OnboardingStepVisual";
-import { OnboardingInstallmentModal } from "../components/OnboardingInstallmentModal";
-import { OnboardingRecurringModal } from "../components/OnboardingRecurringModal";
+import { OnboardingInstallmentModal } from "../components/onboarding/OnboardingInstallmentModal";
+import { OnboardingRecurringModal } from "../components/onboarding/OnboardingRecurringModal";
 import { createDebt } from "../database/debts";
 import {
   createRecurringOnDay,
