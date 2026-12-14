@@ -4,7 +4,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { useAlertState } from "../context/AlertContext";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionsData } from "../context/TransactionsContext";
-import { readBackupData } from "../database/backup";
+import { readBackupData } from "../database/backupTables";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction, getAllTransactions, importTransactions } from "../database/transactions";
 import { useDataTransfer } from "../hooks/useDataTransfer";

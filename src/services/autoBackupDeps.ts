@@ -1,7 +1,7 @@
 import { Directory, File } from "expo-file-system";
 
 import { getMeta, setMeta } from "../database/appMeta";
-import { readBackupData } from "../database/backup";
+import { readBackupData } from "../database/backupTables";
 import type { AutoBackupDeps } from "./autoBackup";
 import { protectBackupText } from "./backupProtection";
 import { realBackupProtectionDeps } from "./backupProtectionDeps";

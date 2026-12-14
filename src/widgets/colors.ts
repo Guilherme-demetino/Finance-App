@@ -1,12 +1,16 @@
+import { DARK_COLORS } from "../theme/palettes";
+
 /**
- * Cores fixas (a paleta escura padrão do app — ver theme/palettes.ts). Os widgets de tela inicial rodam fora
- * da árvore React (tarefa headless do Android) e não têm acesso ao ThemeContext, então não dá para usar useTheme().
+ * Cores dos widgets de tela inicial: a paleta escura padrão do app. Os widgets rodam fora da árvore
+ * React (tarefa headless do Android) e não têm acesso ao ThemeContext, então não dá para usar
+ * useTheme(); `theme/palettes.ts` é um arquivo puro (só constantes), então pode ser importado aqui
+ * e as cores não ficam copiadas em dois lugares.
  */
 export const WIDGET_COLORS = {
-  surface: "#17191E",
-  border: "#2A2E36",
-  textPrimary: "#F2F3F5",
-  textMuted: "#9BA1AB",
-  income: "#2FD08A",
-  expense: "#FF6B6B",
+  surface: DARK_COLORS.surface,
+  border: DARK_COLORS.border,
+  textPrimary: DARK_COLORS.textPrimary,
+  textMuted: DARK_COLORS.textSecondary,
+  income: DARK_COLORS.income,
+  expense: DARK_COLORS.expense,
 } as const;

@@ -27,7 +27,7 @@ import { resetBudgetAlertState } from "../services/budgetAlerts";
 import { realBudgetAlertDeps } from "../services/budgetAlertsDeps";
 import { syncDueReminders } from "../services/dueReminders";
 import { realDueReminderDeps } from "../services/dueRemindersDeps";
-import { readBackupData, replaceAllData } from "../database/backup";
+import { readBackupData, replaceAllData } from "../database/backupTables";
 import {
   getAllTransactions,
   importTransactions,

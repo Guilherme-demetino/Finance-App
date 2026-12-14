@@ -12,7 +12,7 @@ async function loadModules() {
   mockState.db = await createSqlJsDatabase();
   return {
     sqlite: jest.requireActual<typeof import("./sqlite")>("./sqlite"),
-    backup: jest.requireActual<typeof import("./backup")>("./backup"),
+    backup: jest.requireActual<typeof import("./backupTables")>("./backupTables"),
     users: jest.requireActual<typeof import("./users")>("./users"),
     transactions: jest.requireActual<typeof import("./transactions")>("./transactions"),
     db: mockState.db as Awaited<ReturnType<typeof createSqlJsDatabase>>,

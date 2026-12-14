@@ -14,7 +14,8 @@ import { BackupProtectionModal } from "../profile/BackupProtectionModal";
 import { RestorePasswordModal } from "../profile/RestorePasswordModal";
 import { ConfirmModal } from "../ConfirmModal";
 import { ImportAccountModal } from "../ImportAccountModal";
-import { EditNameModal, ProfileMenuModal } from "../profile/ProfileMenuModals";
+import { EditNameModal } from "../profile/EditNameModal";
+import { ProfileMenuModal } from "../profile/ProfileMenuModals";
 import { Text, useTheme } from "../../theme";
 
 interface ProfileMenuContainerProps {

@@ -11,7 +11,7 @@ import {
   useTransactionForm,
 } from "../context/TransactionFormContext";
 import { useTransactionsData } from "../context/TransactionsContext";
-import { readBackupData } from "../database/backup";
+import { readBackupData } from "../database/backupTables";
 import { resetDatabase } from "../database/sqlite";
 import { createTransfer } from "../database/transfers";
 import { notifyCardsChanged } from "../services/cardsEvents";
