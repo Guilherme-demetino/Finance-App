@@ -4,7 +4,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { CustomAlert } from "../components/CustomAlert";
-import { clearLegacyPin, getLegacyPin } from "../database/security";
+import { PIN_LENGTH, PinDots, PinKeypad } from "../components/security/PinKeypad";
+import { resolvePinState } from "../services/pinSetup";
 import { logError } from "../utils/logger";
 import {
   attemptsBeforeFirstLock,
@@ -16,51 +17,11 @@ import {
   remainingLockMs,
   type LockoutState,
 } from "../utils/pinLockout";
-import {
-  clearLockoutState,
-  getLockoutState,
-  getStoredPin,
-  savePin,
-  saveLockoutState,
-} from "../utils/security";
+import { clearLockoutState, getLockoutState, savePin, saveLockoutState } from "../utils/security";
 import { Text, makeStyles, useTheme } from "../theme";
 
 // Fora do componente: o lint do React Compiler não aceita chamar Date.now() direto dentro dos handlers.
 const nowMs = () => Date.now();
-
-interface PinState {
-  isSettingUp: boolean;
-  storedPin?: string;
-  hadExistingPin?: boolean;
-}
-
-/** Decide se a tela cadastra um PIN novo ou pede o já existente (migrando o PIN legado, se houver). */
-async function resolvePinState(isChangeFlow: boolean): Promise<PinState> {
-  try {
-    const existingPin = await getStoredPin();
-
-    if (isChangeFlow) {
-      // Troca de PIN: o usuário já está autenticado, sempre pede um novo.
-      return { hadExistingPin: !!existingPin, isSettingUp: true };
-    }
-
-    if (existingPin) return { storedPin: existingPin, isSettingUp: false };
-
-    // Migração: PIN antigo pode existir em texto puro no SQLite
-    // (versão anterior, antes do expo-secure-store). Move para o
-    // SecureStore e limpa o registro legado.
-    const legacyPin = await getLegacyPin();
-    if (legacyPin) {
-      await savePin(legacyPin);
-      await clearLegacyPin();
-      return { storedPin: legacyPin, isSettingUp: false };
-    }
-    return { isSettingUp: true };
-  } catch (error) {
-    logError("Erro ao verificar PIN:", error);
-    return { isSettingUp: true };
-  }
-}
 
 export default function SecurityScreen() {
   const { colors } = useTheme();
@@ -154,11 +115,11 @@ export default function SecurityScreen() {
 
   const handlePressNumber = (num: string) => {
     if (isLocked) return;
-    if (pin.length < 4) {
+    if (pin.length < PIN_LENGTH) {
       const newPin = pin + num;
       setPin(newPin);
 
-      if (newPin.length === 4) {
+      if (newPin.length === PIN_LENGTH) {
         processPin(newPin);
       }
     }
@@ -244,69 +205,14 @@ export default function SecurityScreen() {
         </Text>
       )}
 
-      <View style={styles.pinDotsContainer}>
-        {[0, 1, 2, 3].map((index) => (
-          <View
-            key={index}
-            style={[
-              styles.dot,
-              index < pin.length
-                ? { backgroundColor: colors.accent, borderColor: colors.accent }
-                : { backgroundColor: "transparent" },
-            ]}
-          />
-        ))}
-      </View>
+      <PinDots filled={pin.length} />
 
-      <View style={[styles.keypad, isLocked && styles.keypadLocked]}>
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "bio", "0", "back"].map(
-          (item, index) => {
-            // Lógica do botão de Biometria
-            if (item === "bio") {
-              if (!isSettingUp && isBiometricSupported) {
-                return (
-                  <TouchableOpacity
-                    key={index}
-                    style={styles.keyEmpty}
-                    onPress={handleBiometricAuth}
-                  >
-                    <Ionicons name="finger-print-outline" size={36} color={colors.income} />
-                  </TouchableOpacity>
-                );
-              }
-              return <View key={index} style={styles.keyEmpty} />;
-            }
-
-            // Lógica do botão de Apagar
-            if (item === "back") {
-              return (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.key}
-                  onPress={handleDelete}
-                >
-                  <Ionicons
-                    name="backspace-outline"
-                    size={24}
-                    color={colors.textPrimary}
-                  />
-                </TouchableOpacity>
-              );
-            }
-
-            // Teclas numéricas padrão
-            return (
-              <TouchableOpacity
-                key={index}
-                style={styles.key}
-                onPress={() => handlePressNumber(item)}
-              >
-                <Text style={styles.keyText}>{item}</Text>
-              </TouchableOpacity>
-            );
-          },
-        )}
-      </View>
+      <PinKeypad
+        onPressNumber={handlePressNumber}
+        onDelete={handleDelete}
+        onBiometric={!isSettingUp && isBiometricSupported ? handleBiometricAuth : undefined}
+        locked={isLocked}
+      />
 
       <CustomAlert
         visible={alertVisible}
@@ -358,50 +264,5 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
     color: colors.expense,
     fontWeight: "700",
     marginTop: -16,
-  },
-  keypadLocked: {
-    opacity: 0.35,
-  },
-  pinDotsContainer: {
-    flexDirection: "row",
-    gap: 18,
-    marginBottom: 48,
-  },
-  dot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.borderSubtle,
-  },
-  keypad: {
-    width: "100%",
-    maxWidth: 300,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    columnGap: 24,
-    rowGap: 16,
-  },
-  key: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: colors.surface,
-    borderWidth: highContrast ? 1 : 0,
-    borderColor: colors.border,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  keyEmpty: {
-    width: 76,
-    height: 76,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  keyText: {
-    color: colors.textPrimary,
-    fontSize: 28,
-    fontWeight: "500",
   },
 }));
