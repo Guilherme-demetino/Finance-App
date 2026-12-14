@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
-import { ScalePressable } from "../ScalePressable";
+import { ScalePressable } from "../common/ScalePressable";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { Text, useTheme } from "../../theme";
 

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { MoneyText } from "../MoneyText";
+import { MoneyText } from "../common/MoneyText";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency } from "../../utils/currency";
 import type { MonthProjection } from "../../utils/monthProjection";

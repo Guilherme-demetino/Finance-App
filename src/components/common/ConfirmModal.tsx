@@ -1,6 +1,6 @@
 import { Modal, TouchableOpacity, View } from "react-native";
-import { useMenuStyles } from "../styles/menuStyles";
-import { Text, useTheme } from "../theme";
+import { useMenuStyles } from "../../styles/menuStyles";
+import { Text, useTheme } from "../../theme";
 
 interface ConfirmModalProps {
   visible: boolean;

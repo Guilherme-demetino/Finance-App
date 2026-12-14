@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 
-import { ScalePressable } from "../ScalePressable";
+import { ScalePressable } from "../common/ScalePressable";
 import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { useTheme } from "../../theme";

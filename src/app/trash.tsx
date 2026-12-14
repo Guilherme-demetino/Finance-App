@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 
-import { ConfirmModal } from "../components/ConfirmModal";
-import { EmptyState } from "../components/EmptyState";
+import { ConfirmModal } from "../components/common/ConfirmModal";
+import { EmptyState } from "../components/common/EmptyState";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { useTrash } from "../hooks/useTrash";
 import { makeStyles, Text, useTheme } from "../theme";

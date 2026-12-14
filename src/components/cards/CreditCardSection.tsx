@@ -7,7 +7,7 @@ import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import type { CardConfirmation } from "../../utils/cardConfirmations";
 import type { Invoice } from "../../utils/creditCards";
 import { formatCurrency } from "../../utils/currency";
-import { AppButton } from "../AppButton";
+import { AppButton } from "../common/AppButton";
 import { InvoiceSection } from "./InvoiceSection";
 
 interface CreditCardSectionProps {

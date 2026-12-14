@@ -3,8 +3,8 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 import { AccountModal } from "../components/forms/AccountModal";
-import { ConfirmModal } from "../components/ConfirmModal";
-import { EmptyState } from "../components/EmptyState";
+import { ConfirmModal } from "../components/common/ConfirmModal";
+import { EmptyState } from "../components/common/EmptyState";
 import { SettingsRow, SettingsSection } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { TransferModal } from "../components/TransferModal";

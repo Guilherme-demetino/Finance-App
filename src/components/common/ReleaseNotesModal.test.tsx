@@ -2,8 +2,8 @@ import React from "react";
 import { Text as RNText } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { Release } from "../constants/changelog";
-import { ThemeProvider } from "../theme";
+import type { Release } from "../../constants/changelog";
+import { ThemeProvider } from "../../theme";
 import { ReleaseNotesModal } from "./ReleaseNotesModal";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));

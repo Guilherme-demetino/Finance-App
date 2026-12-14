@@ -1,5 +1,5 @@
 import { useAlertState } from "../../context/AlertContext";
-import { CustomAlert } from "../CustomAlert";
+import { CustomAlert } from "../common/CustomAlert";
 
 export function AlertContainer() {
   const { alertVisible, alertTitle, alertMessage, setAlertVisible } =

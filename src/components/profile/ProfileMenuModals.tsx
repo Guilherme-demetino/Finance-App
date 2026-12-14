@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { Image, Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
-import { IconButton } from "../AppButton";
+import { IconButton } from "../common/AppButton";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 

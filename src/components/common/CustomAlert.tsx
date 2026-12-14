@@ -1,5 +1,5 @@
 import { Modal, TouchableOpacity, View } from "react-native";
-import { Text, makeStyles, modalCard, modalScrim } from "../theme";
+import { Text, makeStyles, modalCard, modalScrim } from "../../theme";
 
 interface CustomAlertProps {
   visible: boolean;

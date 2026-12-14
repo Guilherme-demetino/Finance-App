@@ -3,7 +3,7 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { CustomAlert } from "../components/CustomAlert";
+import { CustomAlert } from "../components/common/CustomAlert";
 import { PIN_LENGTH, PinDots, PinKeypad } from "../components/security/PinKeypad";
 import { resolvePinState } from "../services/pinSetup";
 import { logError } from "../utils/logger";

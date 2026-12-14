@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 
-import { ConfirmModal } from "../../components/ConfirmModal";
+import { ConfirmModal } from "../../components/common/ConfirmModal";
 import { SubscriptionFormModal } from "../../components/subscriptions/SubscriptionFormModal";
 import { useSubscriptionsContext, type SubscriptionActionResult } from "../../context/SubscriptionsContext";
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";

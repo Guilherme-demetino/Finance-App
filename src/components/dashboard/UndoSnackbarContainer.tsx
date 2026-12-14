@@ -1,5 +1,5 @@
 import { useTransactionsData } from "../../context/TransactionsContext";
-import { UndoSnackbar } from "../UndoSnackbar";
+import { UndoSnackbar } from "../common/UndoSnackbar";
 
 export function UndoSnackbarContainer() {
   const { pendingUndo, undoDelete, dismissUndo } = useTransactionsData();

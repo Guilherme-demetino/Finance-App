@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TouchableOpacity, View } from "react-native";
 
-import { AppButton } from "../AppButton";
+import { AppButton } from "../common/AppButton";
 import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
 import { Text, TextInput, useTheme } from "../../theme";
 import { WARNING_THRESHOLD } from "../../utils/alerts";

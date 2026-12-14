@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Text, makeStyles } from "../../theme";
-import { IconButton } from "../AppButton";
+import { IconButton } from "../common/AppButton";
 
 interface SettingsScreenProps {
   title: string;

@@ -1,7 +1,7 @@
 import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
 
-import { Text } from "../theme";
-import { formatCurrency, splitCurrency } from "../utils/currency";
+import { Text } from "../../theme";
+import { formatCurrency, splitCurrency } from "../../utils/currency";
 
 interface MoneyTextProps {
   value: number;

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { ScalePressable } from "./ScalePressable";
-import { Text, makeStyles, useTheme } from "../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 

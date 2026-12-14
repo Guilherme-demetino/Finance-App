@@ -17,7 +17,7 @@ import { SavingsModalsContainer } from "../../components/dashboard/SavingsModals
 import { TransactionModalContainer } from "../../components/dashboard/TransactionModalContainer";
 import { UndoSnackbarContainer } from "../../components/dashboard/UndoSnackbarContainer";
 import { WidgetSyncRunner } from "../../components/dashboard/WidgetSyncRunner";
-import { ReleaseNotesModal } from "../../components/ReleaseNotesModal";
+import { ReleaseNotesModal } from "../../components/common/ReleaseNotesModal";
 
 import { DashboardProviders } from "../../context/DashboardProviders";
 import { FormSheetHostContext } from "../../context/FormSheetHostContext";

@@ -5,7 +5,7 @@ import { getTransactionsByGroupId } from "../../database/transactions";
 import { useMenuStyles } from "../../styles/menuStyles";
 import type { DisplayTransaction, TransactionRow } from "../../types";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
-import { ConfirmModal } from "../ConfirmModal";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { logError } from "../../utils/logger";
 import { Text, useTheme } from "../../theme";
 

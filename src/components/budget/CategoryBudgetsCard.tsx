@@ -5,13 +5,13 @@ import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { CategoryModal } from "../forms/CategoryModal";
-import { ConfirmModal } from "../ConfirmModal";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
 import { Text, useTheme } from "../../theme";
 import { CategoryGoalEditor, CategoryGoalProgress } from "./CategoryGoalParts";
-import { IconButton } from "../AppButton";
-import { EmptyState } from "../EmptyState";
-import { SkeletonRows } from "../Skeleton";
+import { IconButton } from "../common/AppButton";
+import { EmptyState } from "../common/EmptyState";
+import { SkeletonRows } from "../common/Skeleton";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 
 interface CategoryBudgetsCardProps {

@@ -12,7 +12,7 @@ import { describeImportPlan } from "../../utils/statements/importSummary";
 import { AutoBackupModal } from "../profile/AutoBackupModal";
 import { BackupProtectionModal } from "../profile/BackupProtectionModal";
 import { RestorePasswordModal } from "../profile/RestorePasswordModal";
-import { ConfirmModal } from "../ConfirmModal";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { ImportAccountModal } from "../ImportAccountModal";
 import { EditNameModal } from "../profile/EditNameModal";
 import { ProfileMenuModal } from "../profile/ProfileMenuModals";

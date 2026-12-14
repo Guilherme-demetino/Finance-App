@@ -1,6 +1,6 @@
 import { ActivityIndicator, Modal, View } from "react-native";
 
-import { AppButton } from "../AppButton";
+import { AppButton } from "../common/AppButton";
 
 import { SettingsRow, SettingsSection } from "../settings/Settings";
 import type { AutoBackupSettings } from "../../services/autoBackup";

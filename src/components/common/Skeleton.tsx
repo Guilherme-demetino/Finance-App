@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
 
-import { useReduceMotion } from "../hooks/useReduceMotion";
-import { makeStyles } from "../theme";
+import { useReduceMotion } from "../../hooks/useReduceMotion";
+import { makeStyles } from "../../theme";
 
 /** Opacidade mínima do pulso: o bloco "respira" sem sumir. */
 export const SKELETON_MIN_OPACITY = 0.45;

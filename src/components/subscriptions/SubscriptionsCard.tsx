@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
-import { ScalePressable } from "../ScalePressable";
+import { ScalePressable } from "../common/ScalePressable";
 import { useSubscriptionsContext } from "../../context/SubscriptionsContext";
 import { Text, makeStyles, useTheme } from "../../theme";
 import { formatCurrency } from "../../utils/currency";

@@ -2,7 +2,7 @@ import type { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 
-import { AppButton } from "../components/AppButton";
+import { AppButton } from "../components/common/AppButton";
 
 import { SettingsBlock, SettingsRow, SettingsSection, SettingsSwitch } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";

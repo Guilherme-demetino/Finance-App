@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { CustomAlert } from "../components/CustomAlert";
+import { CustomAlert } from "../components/common/CustomAlert";
 import { getLegacyPin } from "../database/security";
 import { getUser, upsertUserName } from "../database/users";
 import { useIndexStyles } from "../styles/indexStyles";

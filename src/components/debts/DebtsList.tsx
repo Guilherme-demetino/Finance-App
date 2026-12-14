@@ -5,10 +5,10 @@ import type { DebtRow } from "../../types";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
-import { ConfirmModal } from "../ConfirmModal";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { Text, useTheme } from "../../theme";
-import { EmptyState } from "../EmptyState";
-import { SkeletonRows } from "../Skeleton";
+import { EmptyState } from "../common/EmptyState";
+import { SkeletonRows } from "../common/Skeleton";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 
 function isOverdue(dueDate: string, today: string): boolean {

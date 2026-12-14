@@ -2,7 +2,7 @@ import React from "react";
 import { Modal, Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { IconButton } from "../AppButton";
+import { IconButton } from "../common/AppButton";
 import { ProfileMenuModal } from "./ProfileMenuModals";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));

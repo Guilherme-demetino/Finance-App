@@ -38,7 +38,7 @@ jest.mock("expo-local-authentication", () => ({
   authenticateAsync: jest.fn(),
 }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-jest.mock("../components/CustomAlert", () => ({
+jest.mock("../components/common/CustomAlert", () => ({
   CustomAlert: (props: { title: string; message: string }) => {
     mockAlert.props = props;
     return null;

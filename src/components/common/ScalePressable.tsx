@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from "react";
 import { Animated, TouchableOpacity, type GestureResponderEvent } from "react-native";
 
-import { useReduceMotion } from "../hooks/useReduceMotion";
+import { useReduceMotion } from "../../hooks/useReduceMotion";
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 

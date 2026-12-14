@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { useStableCallback } from "../hooks/useStableCallback";
-import { Text, makeStyles } from "../theme";
+import { useStableCallback } from "../../hooks/useStableCallback";
+import { Text, makeStyles } from "../../theme";
 
 const AUTO_DISMISS_MS = 6000;
 

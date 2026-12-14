@@ -1,7 +1,7 @@
 import { Modal, ScrollView, TouchableOpacity, useWindowDimensions, View } from "react-native";
-import type { Release } from "../constants/changelog";
-import { useMenuStyles } from "../styles/menuStyles";
-import { Text, useTheme } from "../theme";
+import type { Release } from "../../constants/changelog";
+import { useMenuStyles } from "../../styles/menuStyles";
+import { Text, useTheme } from "../../theme";
 
 interface ReleaseNotesModalProps {
   /** Novidades ainda não vistas; o pop-up só aparece se houver alguma. */

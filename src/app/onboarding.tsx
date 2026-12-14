@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState, type ComponentProps } from "react";
 import { BackHandler, ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CustomAlert } from "../components/CustomAlert";
+import { CustomAlert } from "../components/common/CustomAlert";
 import { DebtModal } from "../components/debts/DebtModal";
 import { OnboardingEntryStep } from "../components/onboarding/OnboardingEntryStep";
 import { OnboardingPhotoStep } from "../components/onboarding/OnboardingPhotoStep";

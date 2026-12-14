@@ -2,16 +2,16 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { Release } from "../constants/changelog";
+import type { Release } from "../../constants/changelog";
 import {
   DARK_COLORS,
   HIGH_CONTRAST_DARK_COLORS,
   HIGH_CONTRAST_LIGHT_COLORS,
   LIGHT_COLORS,
   type ThemeColors,
-} from "../theme/palettes";
-import { ThemeProvider } from "../theme";
-import type { ThemePreferences } from "../theme";
+} from "../../theme/palettes";
+import { ThemeProvider } from "../../theme";
+import type { ThemePreferences } from "../../theme";
 import { ConfirmModal } from "./ConfirmModal";
 import { CustomAlert } from "./CustomAlert";
 import { ReleaseNotesModal } from "./ReleaseNotesModal";

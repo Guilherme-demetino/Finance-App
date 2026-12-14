@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { ScalePressable } from "./ScalePressable";
 
-import { Text, makeStyles, useTheme } from "../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
 
 interface EmptyStateProps {
   icon: ComponentProps<typeof Ionicons>["name"];

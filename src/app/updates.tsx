@@ -1,7 +1,7 @@
 import { ActivityIndicator, View } from "react-native";
 
 import { ApkUpdateCard } from "../components/ApkUpdateCard";
-import { AppButton } from "../components/AppButton";
+import { AppButton } from "../components/common/AppButton";
 import { SettingsRow, SettingsSection } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { CHANGELOG, type Release } from "../constants/changelog";

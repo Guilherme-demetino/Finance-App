@@ -10,7 +10,7 @@ import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
-import { SkeletonCard } from "../../components/Skeleton";
+import { SkeletonCard } from "../../components/common/Skeleton";
 import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
 import { useBudgetData } from "../../context/BudgetContext";

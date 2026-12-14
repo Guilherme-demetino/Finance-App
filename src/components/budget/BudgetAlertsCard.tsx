@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { AppButton } from "../AppButton";
+import { AppButton } from "../common/AppButton";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "../settings/Settings";
 
 import { useBudgetAlerts } from "../../hooks/useBudgetAlerts";

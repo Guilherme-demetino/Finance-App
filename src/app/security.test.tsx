@@ -33,7 +33,7 @@ jest.mock("../database/security", () => ({
   clearLegacyPin: async () => {},
 }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-jest.mock("../components/CustomAlert", () => ({
+jest.mock("../components/common/CustomAlert", () => ({
   CustomAlert: (props: { title: string; message: string }) => {
     mockAlert.props = props;
     return null;

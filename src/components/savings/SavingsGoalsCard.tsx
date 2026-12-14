@@ -10,9 +10,9 @@ import {
   savingsProgress,
 } from "../../utils/savings";
 import { describeOutlook, expectedSavingsPercent, savingsOutlook } from "../../utils/savingsOutlook";
-import { ConfirmModal } from "../ConfirmModal";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { GoalEditButton } from "../budget/GoalEditButton";
-import { SkeletonRows } from "../Skeleton";
+import { SkeletonRows } from "../common/Skeleton";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { Text, makeStyles, useTheme } from "../../theme";
 
