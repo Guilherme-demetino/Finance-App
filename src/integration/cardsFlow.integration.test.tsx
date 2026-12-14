@@ -9,7 +9,7 @@ import { getAllCardPayments } from "../database/creditCards";
 import { resetDatabase } from "../database/sqlite";
 import { getAllTransactions } from "../database/transactions";
 import { useCreditCards } from "../hooks/useCreditCards";
-import { REMINDER_META } from "../services/dueReminders";
+import { REMINDER_META } from "../services/notifications/dueReminders";
 import type { createFakeScheduler } from "../test/fakeReminderScheduler";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { CreditCardRow } from "../types";
@@ -43,7 +43,7 @@ jest.mock("react-native-reanimated", () => ({
     return useRef({ value: initial, get: () => initial, set: () => {} }).current;
   },
 }));
-jest.mock("../services/dueRemindersDeps", () => {
+jest.mock("../services/notifications/dueRemindersDeps", () => {
   const { getMeta, setMeta } = jest.requireActual("../database/appMeta");
   const { getAllDebts } = jest.requireActual("../database/debts");
   const { getRecurringExpenses } = jest.requireActual("../database/transactions");
@@ -72,7 +72,7 @@ jest.mock("../services/dueRemindersDeps", () => {
 
 jest.setTimeout(20_000);
 
-const fake = (jest.requireMock("../services/dueRemindersDeps") as { fake: ReturnType<typeof createFakeScheduler> }).fake;
+const fake = (jest.requireMock("../services/notifications/dueRemindersDeps") as { fake: ReturnType<typeof createFakeScheduler> }).fake;
 
 type Seen = {
   cards: ReturnType<typeof useCreditCards>;

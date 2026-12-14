@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
 import { useAlert } from "../../context/AlertContext";
-import { checkBackupReminder, runAutoBackup } from "../../services/autoBackup";
-import { realAutoBackupDeps } from "../../services/autoBackupDeps";
+import { checkBackupReminder, runAutoBackup } from "../../services/backup/autoBackup";
+import { realAutoBackupDeps } from "../../services/backup/autoBackupDeps";
 import { logError } from "../../utils/logger";
 
 /**

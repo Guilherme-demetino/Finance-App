@@ -6,8 +6,8 @@ import {
   getProtectionStatus,
   type BackupProtectionDeps,
   type ProtectionStatus,
-} from "../../services/backupProtection";
-import { realBackupProtectionDeps } from "../../services/backupProtectionDeps";
+} from "../../services/backup/backupProtection";
+import { realBackupProtectionDeps } from "../../services/backup/backupProtectionDeps";
 import { logError } from "../../utils/logger";
 import { yieldToUi } from "../../utils/yieldToUi";
 

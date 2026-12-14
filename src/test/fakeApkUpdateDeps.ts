@@ -1,4 +1,4 @@
-import type { ApkUpdateDeps } from "../services/apkUpdate";
+import type { ApkUpdateDeps } from "../services/updates/apkUpdate";
 
 export const FAKE_APK_SIZE = 1000;
 

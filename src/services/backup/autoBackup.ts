@@ -5,14 +5,14 @@ import {
   isBackupEmpty,
   latestIso,
   shouldRemindBackup,
-} from "../utils/backup/autoBackup";
+} from "../../utils/backup/autoBackup";
 import {
   buildBackupFile,
   countBackup,
   serializeBackup,
   type BackupData,
-} from "../utils/backup/backup";
-import { logError } from "../utils/logger";
+} from "../../utils/backup/backup";
+import { logError } from "../../utils/logger";
 import { PROTECTION_FAILED_MESSAGE } from "./backupProtection";
 
 /** Chaves da tabela app_meta usadas pelo backup. Texto vazio = sem valor. */

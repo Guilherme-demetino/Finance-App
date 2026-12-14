@@ -12,8 +12,8 @@ import {
   type EncryptedBackup,
   type KdfParams,
   type RandomBytes,
-} from "../utils/backup/encryption";
-import { logError } from "../utils/logger";
+} from "../../utils/backup/encryption";
+import { logError } from "../../utils/logger";
 
 /**
  * Proteção dos backups por senha. A senha nunca é guardada: só a chave derivada

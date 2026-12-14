@@ -2,13 +2,13 @@ import React from "react";
 import { Linking, Switch, Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { BUDGET_ALERT_META } from "../../services/budgetAlerts";
+import { BUDGET_ALERT_META } from "../../services/notifications/budgetAlerts";
 import { createFakeBudgetDeps } from "../../test/fakeBudgetAlertDeps";
 import { BudgetAlertsCard } from "./BudgetAlertsCard";
 
 const mockEnv: { fake: ReturnType<typeof createFakeBudgetDeps> | null } = { fake: null };
 
-jest.mock("../../services/budgetAlertsDeps", () => ({
+jest.mock("../../services/notifications/budgetAlertsDeps", () => ({
   realBudgetAlertDeps: new Proxy(
     {},
     { get: (_target, key) => (mockEnv.fake?.deps as unknown as Record<string | symbol, unknown>)[key] },

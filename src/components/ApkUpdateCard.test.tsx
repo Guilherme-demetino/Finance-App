@@ -7,7 +7,7 @@ import { ApkUpdateCard } from "./ApkUpdateCard";
 
 const mockFake: { current: ReturnType<typeof createFakeApkDeps> | null } = { current: null };
 
-jest.mock("../services/apkUpdateDeps", () => ({
+jest.mock("../services/updates/apkUpdateDeps", () => ({
   realApkUpdateDeps: new Proxy(
     {},
     {

@@ -3,8 +3,8 @@ import { useEffect } from "react";
 import { useCardsContext } from "../../context/CardsContext";
 import { useDebtsContext } from "../../context/DebtsContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
-import { syncDueReminders } from "../../services/dueReminders";
-import { realDueReminderDeps } from "../../services/dueRemindersDeps";
+import { syncDueReminders } from "../../services/notifications/dueReminders";
+import { realDueReminderDeps } from "../../services/notifications/dueRemindersDeps";
 import { logError } from "../../utils/logger";
 
 // Espera as mudanças assentarem (ex.: salvar uma série de parcelas recarrega várias vezes).

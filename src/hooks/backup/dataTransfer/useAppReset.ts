@@ -3,10 +3,10 @@ import { useState } from "react";
 
 import { useAlert } from "../../../context/AlertContext";
 import { resetDatabase } from "../../../database/sqlite";
-import { resetBudgetAlertState } from "../../../services/budgetAlerts";
-import { realBudgetAlertDeps } from "../../../services/budgetAlertsDeps";
-import { syncDueReminders } from "../../../services/dueReminders";
-import { realDueReminderDeps } from "../../../services/dueRemindersDeps";
+import { resetBudgetAlertState } from "../../../services/notifications/budgetAlerts";
+import { realBudgetAlertDeps } from "../../../services/notifications/budgetAlertsDeps";
+import { syncDueReminders } from "../../../services/notifications/dueReminders";
+import { realDueReminderDeps } from "../../../services/notifications/dueRemindersDeps";
 import { logError } from "../../../utils/logger";
 import { clearPin } from "../../../utils/security";
 

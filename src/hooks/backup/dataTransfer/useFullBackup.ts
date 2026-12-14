@@ -1,10 +1,10 @@
 import { useAlert } from "../../../context/AlertContext";
 import { readBackupData } from "../../../database/backupTables";
-import { recordManualBackup } from "../../../services/autoBackup";
-import { realAutoBackupDeps } from "../../../services/autoBackupDeps";
-import { BackupProtectionError, protectBackupText } from "../../../services/backupProtection";
-import { realBackupProtectionDeps } from "../../../services/backupProtectionDeps";
-import { shareFile, writeCacheFile } from "../../../services/shareFile";
+import { recordManualBackup } from "../../../services/backup/autoBackup";
+import { realAutoBackupDeps } from "../../../services/backup/autoBackupDeps";
+import { BackupProtectionError, protectBackupText } from "../../../services/backup/backupProtection";
+import { realBackupProtectionDeps } from "../../../services/backup/backupProtectionDeps";
+import { shareFile, writeCacheFile } from "../../../services/backup/shareFile";
 import { backupFileName, buildBackupFile, serializeBackup } from "../../../utils/backup/backup";
 import { logError } from "../../../utils/logger";
 

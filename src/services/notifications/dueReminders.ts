@@ -1,5 +1,5 @@
-import type { DebtRow, TransactionRow } from "../types";
-import type { InvoiceDue } from "../utils/creditCards";
+import type { DebtRow, TransactionRow } from "../../types";
+import type { InvoiceDue } from "../../utils/creditCards";
 import {
   collectDueItems,
   parseReminderSettings,
@@ -7,7 +7,7 @@ import {
   REMINDER_ID_PREFIX,
   type PlannedReminder,
   type ReminderSettings,
-} from "../utils/dueReminders";
+} from "../../utils/dueReminders";
 
 /** Chaves da tabela app_meta usadas pelos lembretes. */
 export const REMINDER_META = {

@@ -1,6 +1,6 @@
-import { createFakeProtectionDeps } from "../test/fakeBackupProtectionDeps";
-import type { BackupData } from "../utils/backup/backup";
-import { parseBackup } from "../utils/backup/backup";
+import { createFakeProtectionDeps } from "../../test/fakeBackupProtectionDeps";
+import type { BackupData } from "../../utils/backup/backup";
+import { parseBackup } from "../../utils/backup/backup";
 import {
   BACKUP_META,
   checkBackupReminder,

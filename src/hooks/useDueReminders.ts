@@ -11,8 +11,8 @@ import {
   updateReminderTiming,
   type DueReminderDeps,
   type ReminderPermission,
-} from "../services/dueReminders";
-import { realDueReminderDeps } from "../services/dueRemindersDeps";
+} from "../services/notifications/dueReminders";
+import { realDueReminderDeps } from "../services/notifications/dueRemindersDeps";
 import type { PlannedReminder, ReminderSettings } from "../utils/dueReminders";
 import { logError } from "../utils/logger";
 

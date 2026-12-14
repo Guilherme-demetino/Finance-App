@@ -1,4 +1,4 @@
-import { createFakeBudgetDeps, monthWith } from "../test/fakeBudgetAlertDeps";
+import { createFakeBudgetDeps, monthWith } from "../../test/fakeBudgetAlertDeps";
 import {
   BUDGET_ALERT_META,
   disableBudgetAlerts,

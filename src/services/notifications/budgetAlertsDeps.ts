@@ -1,10 +1,10 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
-import { getMeta, setMeta } from "../database/appMeta";
-import { getBudget } from "../database/budgets";
-import { getCategoryBudgets } from "../database/categoryBudgets";
-import { getTransactionsByMonth } from "../database/transactions";
+import { getMeta, setMeta } from "../../database/appMeta";
+import { getBudget } from "../../database/budgets";
+import { getCategoryBudgets } from "../../database/categoryBudgets";
+import { getTransactionsByMonth } from "../../database/transactions";
 import type { BudgetAlertDeps, BudgetAlertNotifier } from "./budgetAlerts";
 
 const CHANNEL_ID = "budget-alerts";

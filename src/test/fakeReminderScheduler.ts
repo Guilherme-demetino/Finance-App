@@ -1,4 +1,4 @@
-import type { ReminderPermission, ReminderScheduler } from "../services/dueReminders";
+import type { ReminderPermission, ReminderScheduler } from "../services/notifications/dueReminders";
 
 export interface ScheduledReminder {
   id: string;

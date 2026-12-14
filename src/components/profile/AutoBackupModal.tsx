@@ -3,8 +3,8 @@ import { ActivityIndicator, Modal, View } from "react-native";
 import { AppButton } from "../common/AppButton";
 
 import { SettingsRow, SettingsSection } from "../settings/Settings";
-import type { AutoBackupSettings } from "../../services/autoBackup";
-import type { ProtectionStatus } from "../../services/backupProtection";
+import type { AutoBackupSettings } from "../../services/backup/autoBackup";
+import type { ProtectionStatus } from "../../services/backup/backupProtection";
 import { describeLastBackup, KEEP_BACKUPS } from "../../utils/backup/autoBackup";
 import { Text, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
 

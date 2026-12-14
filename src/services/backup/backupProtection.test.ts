@@ -1,5 +1,5 @@
-import { createFakeProtectionDeps } from "../test/fakeBackupProtectionDeps";
-import { parseEncryptedBackup } from "../utils/backup/encryption";
+import { createFakeProtectionDeps } from "../../test/fakeBackupProtectionDeps";
+import { parseEncryptedBackup } from "../../utils/backup/encryption";
 import {
   adoptProtection,
   BackupProtectionError,

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { Linking } from "react-native";
 
-import { checkApkUpdate, downloadApkUpdate, type ApkUpdateDeps } from "../../services/apkUpdate";
-import { realApkUpdateDeps } from "../../services/apkUpdateDeps";
+import { checkApkUpdate, downloadApkUpdate, type ApkUpdateDeps } from "../../services/updates/apkUpdate";
+import { realApkUpdateDeps } from "../../services/updates/apkUpdateDeps";
 import {
   describeApkError,
   downloadFraction,

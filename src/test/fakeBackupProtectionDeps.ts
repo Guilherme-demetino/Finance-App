@@ -1,4 +1,4 @@
-import type { BackupProtectionDeps } from "../services/backupProtection";
+import type { BackupProtectionDeps } from "../services/backup/backupProtection";
 
 /** Cofre de mentira (um valor em memória) e aleatoriedade repetível. Cada instância é um "aparelho". */
 export function createFakeProtectionDeps(seed = 1) {

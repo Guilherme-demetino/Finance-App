@@ -1,5 +1,5 @@
-import { createFakeScheduler } from "../test/fakeReminderScheduler";
-import type { DebtRow, TransactionRow } from "../types";
+import { createFakeScheduler } from "../../test/fakeReminderScheduler";
+import type { DebtRow, TransactionRow } from "../../types";
 import {
   disableDueReminders,
   enableDueReminders,

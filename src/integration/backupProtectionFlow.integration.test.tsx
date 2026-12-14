@@ -8,7 +8,7 @@ import { useTransactionsData } from "../context/TransactionsContext";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction, getAllTransactions } from "../database/transactions";
 import { useDataTransfer } from "../hooks/backup/useDataTransfer";
-import { enableProtection, getProtectionStatus } from "../services/backupProtection";
+import { enableProtection, getProtectionStatus } from "../services/backup/backupProtection";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { createFakeProtectionDeps } from "../test/fakeBackupProtectionDeps";
 
@@ -69,7 +69,7 @@ jest.mock("react-native-reanimated", () => ({
   },
 }));
 // A criptografia é a de verdade; só o cofre e a fonte de bytes aleatórios são de mentira.
-jest.mock("../services/backupProtectionDeps", () => {
+jest.mock("../services/backup/backupProtectionDeps", () => {
   const { createFakeProtectionDeps: create } = jest.requireActual("../test/fakeBackupProtectionDeps");
   const fake = create();
   return { fake, realBackupProtectionDeps: fake.deps };
@@ -80,7 +80,7 @@ jest.mock("../services/backupProtectionDeps", () => {
 // Cada chave nova leva um tempo (é o custo de propósito do scrypt).
 jest.setTimeout(30_000);
 
-const fake = (jest.requireMock("../services/backupProtectionDeps") as { fake: ReturnType<typeof createFakeProtectionDeps> }).fake;
+const fake = (jest.requireMock("../services/backup/backupProtectionDeps") as { fake: ReturnType<typeof createFakeProtectionDeps> }).fake;
 const PASSWORD = "minha frase de senha";
 
 type Seen = {

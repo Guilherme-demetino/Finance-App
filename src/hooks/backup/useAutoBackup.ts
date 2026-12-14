@@ -9,8 +9,8 @@ import {
   saveBackupFolder,
   type AutoBackupResult,
   type AutoBackupSettings,
-} from "../../services/autoBackup";
-import { realAutoBackupDeps } from "../../services/autoBackupDeps";
+} from "../../services/backup/autoBackup";
+import { realAutoBackupDeps } from "../../services/backup/autoBackupDeps";
 import { logError } from "../../utils/logger";
 
 /** O seletor de pastas do Android avisa que o usuário desistiu lançando este erro. */

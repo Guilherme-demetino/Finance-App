@@ -1,7 +1,7 @@
 import { uuid } from "expo-modules-core";
 import * as SecureStore from "expo-secure-store";
 
-import { createRandomBytes } from "../utils/backup/randomBytes";
+import { createRandomBytes } from "../../utils/backup/randomBytes";
 import type { BackupProtectionDeps } from "./backupProtection";
 
 const SECRET_KEY = "finance_app_backup_key";

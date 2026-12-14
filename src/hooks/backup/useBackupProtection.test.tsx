@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { BackupProtectionDeps } from "../../services/backupProtection";
+import type { BackupProtectionDeps } from "../../services/backup/backupProtection";
 import { createFakeProtectionDeps } from "../../test/fakeBackupProtectionDeps";
 import { useBackupProtection } from "./useBackupProtection";
 

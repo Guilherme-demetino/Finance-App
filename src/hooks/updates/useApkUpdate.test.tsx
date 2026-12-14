@@ -2,7 +2,7 @@ import React from "react";
 import { Linking } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { ApkUpdateDeps } from "../../services/apkUpdate";
+import type { ApkUpdateDeps } from "../../services/updates/apkUpdate";
 import { createFakeApkDeps, githubRelease } from "../../test/fakeApkUpdateDeps";
 import { useApkUpdate } from "./useApkUpdate";
 

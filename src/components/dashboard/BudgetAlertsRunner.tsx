@@ -2,8 +2,8 @@ import { useEffect } from "react";
 
 import { useBudgetData } from "../../context/BudgetContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
-import { runBudgetAlerts } from "../../services/budgetAlerts";
-import { realBudgetAlertDeps } from "../../services/budgetAlertsDeps";
+import { runBudgetAlerts } from "../../services/notifications/budgetAlerts";
+import { realBudgetAlertDeps } from "../../services/notifications/budgetAlertsDeps";
 import { logError } from "../../utils/logger";
 
 // Espera as mudanças assentarem (ex.: salvar uma série de parcelas recarrega várias vezes).

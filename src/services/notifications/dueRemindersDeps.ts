@@ -1,11 +1,11 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
-import { getMeta, setMeta } from "../database/appMeta";
-import { getAllCardPayments, getAllCardPurchases, getAllCreditCards } from "../database/creditCards";
-import { getAllDebts } from "../database/debts";
-import { getRecurringExpenses } from "../database/transactions";
-import { unpaidInvoiceDues } from "../utils/creditCards";
+import { getMeta, setMeta } from "../../database/appMeta";
+import { getAllCardPayments, getAllCardPurchases, getAllCreditCards } from "../../database/creditCards";
+import { getAllDebts } from "../../database/debts";
+import { getRecurringExpenses } from "../../database/transactions";
+import { unpaidInvoiceDues } from "../../utils/creditCards";
 import type { DueReminderDeps, ReminderPermission, ReminderScheduler } from "./dueReminders";
 
 const CHANNEL_ID = "due-reminders";

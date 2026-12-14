@@ -8,7 +8,7 @@ import { useTransactionActions, useTransactionForm } from "../context/Transactio
 import { useTransactionsData } from "../context/TransactionsContext";
 import { resetDatabase } from "../database/sqlite";
 import { useDataTransfer } from "../hooks/backup/useDataTransfer";
-import { REMINDER_META } from "../services/dueReminders";
+import { REMINDER_META } from "../services/notifications/dueReminders";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { createFakeScheduler } from "../test/fakeReminderScheduler";
 
@@ -42,7 +42,7 @@ jest.mock("react-native-reanimated", () => ({
   },
 }));
 // O banco e o serviço são os de verdade; só o agendador de notificações é o faz-de-conta.
-jest.mock("../services/dueRemindersDeps", () => {
+jest.mock("../services/notifications/dueRemindersDeps", () => {
   const { getMeta, setMeta } = jest.requireActual("../database/appMeta");
   const { getAllDebts } = jest.requireActual("../database/debts");
   const { getRecurringExpenses } = jest.requireActual("../database/transactions");
@@ -65,7 +65,7 @@ jest.mock("../services/dueRemindersDeps", () => {
 
 jest.setTimeout(20_000);
 
-const fake = (jest.requireMock("../services/dueRemindersDeps") as { fake: ReturnType<typeof createFakeScheduler> }).fake;
+const fake = (jest.requireMock("../services/notifications/dueRemindersDeps") as { fake: ReturnType<typeof createFakeScheduler> }).fake;
 
 type Seen = {
   debts: ReturnType<typeof useDebtsContext>;

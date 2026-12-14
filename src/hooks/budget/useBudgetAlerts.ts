@@ -7,8 +7,8 @@ import {
   getBudgetAlertsEnabled,
   sendTestBudgetAlert,
   type BudgetAlertDeps,
-} from "../../services/budgetAlerts";
-import { realBudgetAlertDeps } from "../../services/budgetAlertsDeps";
+} from "../../services/notifications/budgetAlerts";
+import { realBudgetAlertDeps } from "../../services/notifications/budgetAlertsDeps";
 import { logError } from "../../utils/logger";
 
 interface Snapshot {

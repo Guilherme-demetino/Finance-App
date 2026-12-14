@@ -5,8 +5,8 @@ import {
   periodKey,
   planBudgetAlerts,
   type BudgetNotification,
-} from "../utils/budgetAlerts";
-import { logError } from "../utils/logger";
+} from "../../utils/budgetAlerts";
+import { logError } from "../../utils/logger";
 import type { ReminderPermission } from "./dueReminders";
 
 /** Chaves da tabela app_meta usadas pelos alertas de orçamento. */

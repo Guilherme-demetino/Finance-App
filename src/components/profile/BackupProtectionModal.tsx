@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { SettingsSwitch } from "../settings/Settings";
 
-import type { ProtectionStatus } from "../../services/backupProtection";
+import type { ProtectionStatus } from "../../services/backup/backupProtection";
 import { MIN_PASSWORD_LENGTH } from "../../utils/backup/encryption";
 import { Text, useTheme } from "../../theme";
 import { PasswordField } from "./PasswordField";

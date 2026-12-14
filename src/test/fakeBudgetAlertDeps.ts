@@ -1,4 +1,4 @@
-import type { BudgetAlertDeps } from "../services/budgetAlerts";
+import type { BudgetAlertDeps } from "../services/notifications/budgetAlerts";
 import type { BudgetNotification } from "../utils/budgetAlerts";
 
 export interface FakeMonth {

@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { AutoBackupRunner } from "../../components/dashboard/AutoBackupRunner";
 import { AlertProvider, useAlertState } from "../../context/AlertContext";
-import { BACKUP_META, type AutoBackupDeps } from "../../services/autoBackup";
+import { BACKUP_META, type AutoBackupDeps } from "../../services/backup/autoBackup";
 import type { BackupData } from "../../utils/backup/backup";
 import { useAutoBackup } from "./useAutoBackup";
 
@@ -35,7 +35,7 @@ const mockState: { failWrite: boolean; data: BackupData; pick: () => Promise<unk
   pick: async () => ({ uri: "content://drive/tree/backups", name: "Backups" }),
 };
 
-jest.mock("../../services/autoBackupDeps", () => {
+jest.mock("../../services/backup/autoBackupDeps", () => {
   const deps: AutoBackupDeps = {
     getMeta: async (key) => mockMeta.get(key) ?? null,
     setMeta: async (key, value) => void mockMeta.set(key, value),

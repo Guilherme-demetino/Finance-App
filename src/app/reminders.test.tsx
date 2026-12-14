@@ -18,7 +18,7 @@ jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: jest.requireActual("react-native").View,
 }));
-jest.mock("../services/dueRemindersDeps", () => {
+jest.mock("../services/notifications/dueRemindersDeps", () => {
   const deps = {
     getMeta: async (key: string) => mockEnv.meta.get(key) ?? null,
     setMeta: async (key: string, value: string) => {
@@ -35,7 +35,7 @@ jest.mock("../services/dueRemindersDeps", () => {
 });
 
 // Os alertas de orçamento têm testes próprios; aqui só precisam existir sem tocar no banco.
-jest.mock("../services/budgetAlertsDeps", () => {
+jest.mock("../services/notifications/budgetAlertsDeps", () => {
   const { createFakeBudgetDeps: create } = jest.requireActual("../test/fakeBudgetAlertDeps");
   return { realBudgetAlertDeps: create().deps };
 });

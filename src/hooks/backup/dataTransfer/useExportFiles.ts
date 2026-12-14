@@ -5,7 +5,7 @@ import { usePeriod } from "../../../context/PeriodContext";
 import { useProfile } from "../../../context/ProfileContext";
 import { useTransactionsData } from "../../../context/TransactionsContext";
 import { getAllTransactions } from "../../../database/transactions";
-import { shareFile, writeCacheFile } from "../../../services/shareFile";
+import { shareFile, writeCacheFile } from "../../../services/backup/shareFile";
 import { buildTransactionsCsv, buildTransactionsHtmlReport } from "../../../utils/export";
 import { logError } from "../../../utils/logger";
 
