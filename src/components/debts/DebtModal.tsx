@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import type { DebtType } from "../types";
-import { formatDateToString, parseDateString } from "../utils/dates";
-import { CalendarPicker } from "./forms/CalendarPicker";
-import { TopFormSheet } from "./forms/TopFormSheet";
-import { Text, TextInput, useTheme } from "../theme";
+import type { DebtType } from "../../types";
+import { formatDateToString, parseDateString } from "../../utils/dates";
+import { CalendarPicker } from "../forms/CalendarPicker";
+import { TopFormSheet } from "../forms/TopFormSheet";
+import { Text, TextInput, useTheme } from "../../theme";
 
 interface DebtModalProps {
   visible: boolean;

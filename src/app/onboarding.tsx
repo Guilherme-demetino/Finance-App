@@ -5,7 +5,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { BackHandler, ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomAlert } from "../components/CustomAlert";
-import { DebtModal } from "../components/DebtModal";
+import { DebtModal } from "../components/debts/DebtModal";
 import { OnboardingEntryStep } from "../components/onboarding/OnboardingEntryStep";
 import { OnboardingPhotoStep } from "../components/onboarding/OnboardingPhotoStep";
 import { OnboardingStepVisual } from "../components/onboarding/OnboardingStepVisual";

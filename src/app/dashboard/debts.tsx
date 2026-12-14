@@ -2,7 +2,7 @@ import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
-import { DebtsList } from "../../components/DebtsList";
+import { DebtsList } from "../../components/debts/DebtsList";
 
 import { useScrollY } from "../../context/DashboardUiContext";
 import { useDebtsContext } from "../../context/DebtsContext";

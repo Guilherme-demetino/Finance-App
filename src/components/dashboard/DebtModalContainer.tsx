@@ -1,8 +1,8 @@
 import { useDebtsContext } from "../../context/DebtsContext";
 import { useToday } from "../../context/PeriodContext";
 import { formatCurrencyInput } from "../../utils/currency";
-import { DebtModal } from "../DebtModal";
-import { SettleDebtModal } from "../SettleDebtModal";
+import { DebtModal } from "../debts/DebtModal";
+import { SettleDebtModal } from "../debts/SettleDebtModal";
 
 export function DebtModalContainer() {
   const {

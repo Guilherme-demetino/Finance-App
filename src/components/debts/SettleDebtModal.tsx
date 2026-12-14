@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
-import { DEFAULT_ACCOUNT_NAME } from "../database/accounts";
-import { useAccounts } from "../hooks/useAccounts";
-import { Text, modalCard, modalScrim, useTheme } from "../theme";
-import type { DebtRow } from "../types";
-import { formatCurrency } from "../utils/currency";
-import { AccountModal } from "./forms/AccountModal";
+import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
+import { useAccounts } from "../../hooks/useAccounts";
+import { Text, modalCard, modalScrim, useTheme } from "../../theme";
+import type { DebtRow } from "../../types";
+import { formatCurrency } from "../../utils/currency";
+import { AccountModal } from "../forms/AccountModal";
 
 interface SettleDebtModalProps {
   debt: DebtRow | null;
