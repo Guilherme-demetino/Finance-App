@@ -111,6 +111,18 @@ describe("tela de cartões", () => {
     expect(textOf(tree)).toContain("Cada compra no cartão entra nas despesas na data da compra");
   });
 
+  it("com cartões, a explicação da fatura fica atrás do botão de informação", async () => {
+    const { cards } = await database();
+    await cards.createCreditCard({ name: "Inter", closingDay: 10, dueDay: 17, limit: null });
+    const tree = await mount();
+
+    expect(textOf(tree)).not.toContain("Cada compra no cartão entra nas despesas");
+    await press(tree, "Como funcionam as faturas");
+    expect(textOf(tree)).toContain("Cada compra no cartão entra nas despesas na data da compra");
+    await press(tree, "Esconder como funcionam as faturas");
+    expect(textOf(tree)).not.toContain("Cada compra no cartão entra nas despesas");
+  });
+
   it("cria um cartão pelo formulário; dia inválido avisa e não grava", async () => {
     const tree = await mount();
     await press(tree, "Adicionar cartão");

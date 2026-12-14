@@ -626,5 +626,15 @@
       "Partes grandes do app (nova transação, cartões, análise de gastos, backup e importação, PIN) foram divididas em peças menores, sem mudar o que elas fazem.",
       "Botões de Atualizações, Lembretes, Aparência, Backup automático, Cartões e Metas por categoria passaram a usar o mesmo botão em pílula, que encolhe de leve ao tocar."
     ]
+  },
+  {
+    "id": 67,
+    "date": "14/12/2026",
+    "title": "Tela de Cartões mais enxuta",
+    "items": [
+      "A explicação de que a compra já é a despesa (e pagar a fatura não lança de novo) saiu do topo: aparece quando ainda não há cartão, ou no botão de informação ao lado do título.",
+      "O botão \"Novo cartão\" ganhou o ícone de cartão, para não parecer o + flutuante, que lança uma transação.",
+      "Sem cartões, a tela mostra o mesmo estado vazio do resto do app, com o botão \"Adicionar cartão\"."
+    ]
   }
 ]
