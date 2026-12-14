@@ -47,9 +47,15 @@ jest.mock("expo-updates", () => ({
   fetchUpdateAsync: (...args: unknown[]) => mockUpdates.fetch(...args),
   reloadAsync: (...args: unknown[]) => mockUpdates.reload(...args),
 }));
+const mockConstants = { expoConfig: { version: "1.0.0", extra: {} as Record<string, unknown> } };
 jest.mock("expo-constants", () => ({
   __esModule: true,
-  default: { expoConfig: { version: "1.0.0" } },
+  // getter: o módulo é carregado antes de mockConstants existir (os imports sobem para o topo).
+  default: {
+    get expoConfig() {
+      return mockConstants.expoConfig;
+    },
+  },
 }));
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
@@ -150,6 +156,22 @@ describe("tela Atualizações", () => {
     expect(text).toContain("Histórico de novidades");
     expect(text.indexOf(latest.title)).toBeGreaterThan(-1);
     expect(text.lastIndexOf(CHANGELOG[0].title)).toBeGreaterThan(text.lastIndexOf(latest.title));
+  });
+
+  it("o APK mostra a atualização por APK; a versão da Play Store não (só pela loja e OTA)", async () => {
+    await mountScreen();
+    expect(screenText()).toContain("Nova versão do aplicativo");
+    act(() => tree.unmount());
+    mounted.pop();
+
+    mockConstants.expoConfig.extra = { distribution: "play" };
+    try {
+      await mountScreen();
+      expect(screenText()).not.toContain("Nova versão do aplicativo");
+      expect(screenText()).toContain("Verificar atualização");
+    } finally {
+      mockConstants.expoConfig.extra = {};
+    }
   });
 
   it("versão de fábrica: mostra que veio com o APK", async () => {

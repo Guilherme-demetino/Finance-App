@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { ActivityIndicator, View } from "react-native";
 
 import { ApkUpdateCard } from "../components/ApkUpdateCard";
@@ -7,6 +8,7 @@ import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { CHANGELOG, type Release } from "../constants/changelog";
 import { useOtaUpdates } from "../hooks/updates/useOtaUpdates";
 import { formatDateTime } from "../utils/dates";
+import { distributionFrom } from "../utils/updates/distribution";
 import { formatProgress } from "../utils/updates/otaUpdates";
 import { Text, makeStyles, useTheme } from "../theme";
 
@@ -52,6 +54,7 @@ export default function UpdatesScreen() {
   } = useOtaUpdates();
 
   const percent = formatProgress(progress);
+  const isApkBuild = distributionFrom(Constants.expoConfig?.extra) === "apk";
 
   return (
     <SettingsScreen title="Atualizações">
@@ -156,7 +159,8 @@ export default function UpdatesScreen() {
         </View>
       )}
 
-      <ApkUpdateCard currentVersion={info.appVersion} />
+      {/* Na versão da Play Store o app só se atualiza pela loja (e por OTA): sem o cartão do APK. */}
+      {isApkBuild ? <ApkUpdateCard currentVersion={info.appVersion} /> : null}
 
       <Text style={styles.sectionTitle}>Histórico de novidades</Text>
       <ReleaseList releases={[...CHANGELOG].reverse()} />

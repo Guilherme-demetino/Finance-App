@@ -67,7 +67,9 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "check": "npm run typegen && tsc --noEmit && expo lint && jest",
-    "ota": "npx eas-cli update --channel preview --environment preview --platform android --message"
+    "ota": "npx eas-cli update --channel preview --environment preview --platform android --message",
+    "ota:loja": "node scripts/ota-loja.js",
+    "build:loja": "npx eas-cli build --platform android --profile production"
   },
   "private": true,
   "jest": {

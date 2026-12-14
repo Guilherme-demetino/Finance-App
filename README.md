@@ -74,7 +74,9 @@ npx expo start
 | `npm run lint`          | ESLint (`expo lint`)                         |
 | `npm run typegen`       | Gera os tipos das rotas do expo-router       |
 | `npm run check`         | Tipos das rotas + `tsc` + lint + testes, nessa ordem (para no primeiro que falhar) |
-| `npm run ota -- "msg"`  | Publica OTA no canal `preview`, só Android, com a mensagem dada |
+| `npm run ota -- "msg"`  | Publica OTA no canal `preview` (APK), só Android, com a mensagem dada |
+| `npm run ota:loja -- "msg"` | Publica OTA no canal `production` (versão da Play Store) |
+| `npm run build:loja`    | Gera o `.aab` da Play Store (perfil `production`, pacote `com.guilhermedemetino.finance`) |
 
 Antes de qualquer commit: `npm run check` precisa passar limpo (é o mesmo que o CI roda). Funciona também no PowerShell, que não aceita `&&` direto na linha de comando.
 
@@ -82,4 +84,5 @@ Antes de qualquer commit: `npm run check` precisa passar limpo (é o mesmo que o
 
 - **Mudança só de JS/React** (a maioria): `npm run ota -- "o que mudou"` publica por cima do app já instalado (OTA), sem precisar de um APK novo. O script já passa `--channel preview --environment preview --platform android`; sem `--platform android`, o `eas update` tenta gerar também a versão web, que quebra no SQLite.
 - **Mudança nativa** (módulo novo, permissão, config plugin): precisa de `eas build` e um APK novo, porque o `runtimeVersion` do app segue a versão (`app.json`). Publicado como [Release no GitHub](https://github.com/Guilherme-demetino/Finance-App/releases) com o `.apk` anexado — o cartão "Nova versão do aplicativo" no Início busca a última release automaticamente.
+- **Play Store**: a versão da loja sai do mesmo código com `APP_VARIANT=store` (pacote próprio, sem o atualizador de APK). Passo a passo, textos da loja e respostas dos formulários em [`docs/play-store.md`](docs/play-store.md); política de privacidade em [`docs/politica-de-privacidade.md`](docs/politica-de-privacidade.md).
 - Toda atualização visível ganha uma entrada em [`src/constants/changelog.json`](src/constants/changelog.json), mostrada num pop-up e na tela "Atualizações".
