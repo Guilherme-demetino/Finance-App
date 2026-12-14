@@ -5,7 +5,7 @@ import {
   periodKey,
   planBudgetAlerts,
   type BudgetNotification,
-} from "../../utils/budgetAlerts";
+} from "../../utils/budget/budgetAlerts";
 import { logError } from "../../utils/logger";
 import type { ReminderPermission } from "./dueReminders";
 

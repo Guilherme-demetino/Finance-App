@@ -4,7 +4,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import * as transactionsDb from "../database/transactions";
 import { resetDatabase } from "../database/sqlite";
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import type { DateRange } from "../utils/historyFilters";
+import type { DateRange } from "../utils/history/historyFilters";
 import { useHistoryRange } from "./useHistoryRange";
 
 const mockState: { db: unknown } = { db: null };

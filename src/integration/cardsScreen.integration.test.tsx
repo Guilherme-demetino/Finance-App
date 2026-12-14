@@ -3,7 +3,7 @@ import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import { planPurchase } from "../utils/creditCards";
+import { planPurchase } from "../utils/creditCards/creditCards";
 import CardsScreen from "../app/dashboard/cards";
 
 // Banco de verdade em memória: a tela, o hook e o SQL rodam juntos.

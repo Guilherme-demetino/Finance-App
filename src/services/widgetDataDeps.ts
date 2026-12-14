@@ -1,7 +1,7 @@
 import { getAllCardPayments, getAllCardPurchases, getAllCreditCards } from "../database/creditCards";
 import { getAllDebts } from "../database/debts";
 import { getRecurringExpenses, getTransactionsByMonth } from "../database/transactions";
-import { unpaidInvoiceDues } from "../utils/creditCards";
+import { unpaidInvoiceDues } from "../utils/creditCards/creditCards";
 import { collectDueItems } from "../utils/dueReminders";
 import { computeMonthBalance, formatUpcomingBills, type MonthBalanceData, type UpcomingBillItem } from "../utils/widgetData";
 

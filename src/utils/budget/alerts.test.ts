@@ -1,6 +1,6 @@
-import type { DebtRow } from "../types";
+import type { DebtRow } from "../../types";
 import { buildAlerts } from "./alerts";
-import type { InvoiceDue } from "./creditCards";
+import type { InvoiceDue } from "../creditCards/creditCards";
 
 const TODAY = new Date(2026, 8, 18); // 18/09/2026
 

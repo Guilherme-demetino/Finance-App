@@ -2,7 +2,7 @@ import React from "react";
 import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { EMPTY_HISTORY_FILTERS, presetRange, type HistoryFilters } from "../../utils/historyFilters";
+import { EMPTY_HISTORY_FILTERS, presetRange, type HistoryFilters } from "../../utils/history/historyFilters";
 import { AdvancedFiltersModal } from "./AdvancedFiltersModal";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));

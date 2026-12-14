@@ -7,7 +7,7 @@ import { useAccounts } from "../../hooks/useAccounts";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 import type { CreditCardRow } from "../../types";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
-import { validateCard } from "../../utils/creditCards";
+import { validateCard } from "../../utils/creditCards/creditCards";
 import { AccountModal } from "../forms/AccountModal";
 import { TopFormSheet } from "../forms/TopFormSheet";
 

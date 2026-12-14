@@ -2,9 +2,9 @@ import { useState } from "react";
 
 import type { CreditCardInput } from "../database/creditCards";
 import type { CardPurchaseRow, CreditCardRow } from "../types";
-import { planCardImport } from "../utils/cardImport";
-import { cardConfirmationText, type CardConfirmation } from "../utils/cardConfirmations";
-import { formatRef } from "../utils/creditCards";
+import { planCardImport } from "../utils/creditCards/cardImport";
+import { cardConfirmationText, type CardConfirmation } from "../utils/creditCards/cardConfirmations";
+import { formatRef } from "../utils/creditCards/creditCards";
 import type { ImportedTransaction } from "../utils/statements/importCsv";
 import { useCreditCards, type ActionResult, type CardView, type PurchaseFormData } from "./useCreditCards";
 

@@ -1,4 +1,4 @@
-import { MONTH_NAMES } from "./dates";
+import { MONTH_NAMES } from "../dates";
 import { EMPTY_HISTORY_FILTERS, validateFilters, type HistoryFilters } from "./historyFilters";
 
 /**

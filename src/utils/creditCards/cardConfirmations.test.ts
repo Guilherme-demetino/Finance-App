@@ -1,4 +1,4 @@
-import type { CardPurchaseRow, CreditCardRow } from "../types";
+import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import { cardConfirmationText } from "./cardConfirmations";
 import type { Invoice } from "./creditCards";
 

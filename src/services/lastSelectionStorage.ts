@@ -1,7 +1,7 @@
 import { getAllAccounts } from "../database/accounts";
 import { getMeta, setMeta } from "../database/appMeta";
 import { accountOptions } from "../hooks/useAccounts";
-import type { HistoryFilters } from "../utils/historyFilters";
+import type { HistoryFilters } from "../utils/history/historyFilters";
 import {
   LAST_SELECTION_KEYS,
   parseSavedAccount,
@@ -10,7 +10,7 @@ import {
   parseSavedYear,
   serializeAccount,
   serializeHistoryFilters,
-} from "../utils/lastSelection";
+} from "../utils/history/lastSelection";
 import { logError } from "../utils/logger";
 
 /**

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { MoneyText } from "../common/MoneyText";
 import { Skeleton, SkeletonBlock } from "../common/Skeleton";
 import { Text, makeStyles, useTheme, type ThemeColors } from "../../theme";
-import { WARNING_THRESHOLD } from "../../utils/alerts";
+import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
 import { formatCurrency } from "../../utils/currency";
 
 interface BalanceCardProps {

@@ -8,8 +8,8 @@ import {
   monthlyDepositNeeded,
   monthsUntilDeadline,
   savingsProgress,
-} from "../../utils/savings";
-import { describeOutlook, expectedSavingsPercent, savingsOutlook } from "../../utils/savingsOutlook";
+} from "../../utils/savings/savings";
+import { describeOutlook, expectedSavingsPercent, savingsOutlook } from "../../utils/savings/savingsOutlook";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { GoalEditButton } from "../budget/GoalEditButton";
 import { SkeletonRows } from "../common/Skeleton";

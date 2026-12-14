@@ -1,4 +1,4 @@
-import type { DisplayTransaction } from "../types";
+import type { DisplayTransaction } from "../../types";
 import { dayLabel, groupByDay } from "./historyGroups";
 
 const today = new Date(2026, 11, 13); // domingo, 13/12/2026

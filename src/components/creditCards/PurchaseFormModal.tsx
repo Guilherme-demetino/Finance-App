@@ -5,7 +5,7 @@ import { TouchableOpacity, View } from "react-native";
 import type { PurchaseFormData } from "../../hooks/useCreditCards";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 import type { CardPurchaseRow, CreditCardRow } from "../../types";
-import { invoiceDates, invoiceRefFor, formatRef, MAX_INSTALLMENTS, validatePurchase } from "../../utils/creditCards";
+import { invoiceDates, invoiceRefFor, formatRef, MAX_INSTALLMENTS, validatePurchase } from "../../utils/creditCards/creditCards";
 import { formatCurrency, formatCurrencyInput, parseCurrencyInput, splitAmountIntoInstallments } from "../../utils/currency";
 import { formatDateToString, parseDateString } from "../../utils/dates";
 import { CalendarPicker } from "../forms/CalendarPicker";

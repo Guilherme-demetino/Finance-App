@@ -5,7 +5,7 @@ import { getMeta, setMeta } from "../../database/appMeta";
 import { getAllCardPayments, getAllCardPurchases, getAllCreditCards } from "../../database/creditCards";
 import { getAllDebts } from "../../database/debts";
 import { getRecurringExpenses } from "../../database/transactions";
-import { unpaidInvoiceDues } from "../../utils/creditCards";
+import { unpaidInvoiceDues } from "../../utils/creditCards/creditCards";
 import type { DueReminderDeps, ReminderPermission, ReminderScheduler } from "./dueReminders";
 
 const CHANNEL_ID = "due-reminders";

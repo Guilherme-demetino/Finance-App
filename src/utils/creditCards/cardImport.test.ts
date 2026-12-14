@@ -1,4 +1,4 @@
-import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../types";
+import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../../types";
 import {
   detectInvoiceRef,
   isBalanceLine,
@@ -8,9 +8,9 @@ import {
   planCardImport,
   splitInstallment,
 } from "./cardImport";
-import { planBankCsvImport } from "./statements/bankCsv";
-import { planPdfImport } from "./statements/bankPdf";
-import type { CsvImportPlan, ImportedTransaction } from "./statements/importCsv";
+import { planBankCsvImport } from "../statements/bankCsv";
+import { planPdfImport } from "../statements/bankPdf";
+import type { CsvImportPlan, ImportedTransaction } from "../statements/importCsv";
 
 const CARD: CreditCardRow = { id: 1, name: "Nubank", closing_day: 28, due_day: 5, credit_limit: null };
 const TODAY = new Date(2026, 9, 10); // 10/10/2026

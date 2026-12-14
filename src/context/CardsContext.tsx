@@ -2,7 +2,7 @@ import { createContext, useEffect, useState, type ReactNode } from "react";
 
 import { getAllCardPayments, getAllCardPurchases, getAllCreditCards, reconcileCardTransactions } from "../database/creditCards";
 import { subscribeToCardChanges } from "../services/cardsEvents";
-import { unpaidInvoiceDues, type InvoiceDue } from "../utils/creditCards";
+import { unpaidInvoiceDues, type InvoiceDue } from "../utils/creditCards/creditCards";
 import { logError } from "../utils/logger";
 import { useTransactionsMutations } from "./TransactionsContext";
 import { useRequiredContext } from "./useRequiredContext";

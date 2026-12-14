@@ -1,5 +1,5 @@
 import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../types";
-import { invoiceDates, purchaseExpenseDescription, type NewPurchase } from "../utils/creditCards";
+import { invoiceDates, purchaseExpenseDescription, type NewPurchase } from "../utils/creditCards/creditCards";
 import { addMonthsToDateString, formatDateToString } from "../utils/dates";
 import { DEFAULT_ACCOUNT_NAME } from "./accounts";
 import { getMeta, setMeta } from "./appMeta";

@@ -21,7 +21,7 @@ import { usePeriod } from "../../context/PeriodContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
-import { buildAlerts } from "../../utils/alerts";
+import { buildAlerts } from "../../utils/budget/alerts";
 import { MONTH_NAMES } from "../../utils/dates";
 import { computeMonthProjection } from "../../utils/monthProjection";
 

@@ -1,5 +1,5 @@
-import type { DisplayTransaction } from "../types";
-import { formatDateToString, MONTH_NAMES, parseDateString } from "./dates";
+import type { DisplayTransaction } from "../../types";
+import { formatDateToString, MONTH_NAMES, parseDateString } from "../dates";
 
 /** Um dia do Histórico: o rótulo ("Hoje", "Ontem", "Sex, 11 de dezembro"), o saldo do dia e as transações. */
 export interface DayGroup {

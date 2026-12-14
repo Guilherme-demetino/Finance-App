@@ -1,4 +1,4 @@
-import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../types";
+import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../../types";
 import {
   addMonthsToRef,
   buildInvoice,
@@ -18,7 +18,7 @@ import {
   validateCard,
   validatePurchase,
 } from "./creditCards";
-import { formatDateToString } from "./dates";
+import { formatDateToString } from "../dates";
 
 const card = (over: Partial<CreditCardRow> = {}): CreditCardRow => ({
   id: 1,

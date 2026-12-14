@@ -1,5 +1,5 @@
 import type { DebtRow, TransactionRow } from "../../types";
-import type { InvoiceDue } from "../../utils/creditCards";
+import type { InvoiceDue } from "../../utils/creditCards/creditCards";
 import {
   collectDueItems,
   parseReminderSettings,

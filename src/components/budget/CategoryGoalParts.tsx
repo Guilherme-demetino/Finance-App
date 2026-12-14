@@ -4,7 +4,7 @@ import { TouchableOpacity, View } from "react-native";
 import { AppButton } from "../common/AppButton";
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
 import { Text, TextInput, useTheme } from "../../theme";
-import { WARNING_THRESHOLD } from "../../utils/alerts";
+import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 
 interface CategoryGoalEditorProps {

@@ -1,7 +1,7 @@
 import type { DebtRow, TransactionRow } from "../types";
 import { formatCurrency } from "./currency";
 // Só o tipo: creditCards.ts importa parseDueDate daqui, um import de valor faria um ciclo.
-import type { InvoiceDue } from "./creditCards";
+import type { InvoiceDue } from "./creditCards/creditCards";
 
 /** Preferências dos lembretes de vencimento (guardadas em app_meta). */
 export interface ReminderSettings {

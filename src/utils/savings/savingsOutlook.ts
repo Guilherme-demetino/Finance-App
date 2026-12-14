@@ -1,5 +1,5 @@
-import { formatCurrency } from "./currency";
-import { parseDateString } from "./dates";
+import { formatCurrency } from "../currency";
+import { parseDateString } from "../dates";
 
 /**
  * Ritmo e projeção das metas de economia: quando a meta é atingida se você continuar guardando no ritmo de até agora,

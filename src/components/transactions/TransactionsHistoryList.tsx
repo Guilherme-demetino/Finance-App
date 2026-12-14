@@ -12,7 +12,7 @@ import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { ScalePressable } from "../common/ScalePressable";
 import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
-import { groupByDay } from "../../utils/historyGroups";
+import { groupByDay } from "../../utils/history/historyGroups";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
 type TypeFilter = "all" | "income" | "expense";

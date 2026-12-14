@@ -1,4 +1,4 @@
-import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../types";
+import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../../types";
 import {
   addMonthsToRef,
   CARD_CREDIT_CATEGORY,
@@ -8,9 +8,9 @@ import {
   purchaseBlockedByPayment,
   type NewPurchase,
 } from "./creditCards";
-import { parseDueDate } from "./dueReminders";
-import type { CsvImportPlan, ImportedTransaction } from "./statements/importCsv";
-import { normalizeText } from "./statements/statementParsing";
+import { parseDueDate } from "../dueReminders";
+import type { CsvImportPlan, ImportedTransaction } from "../statements/importCsv";
+import { normalizeText } from "../statements/statementParsing";
 
 /**
  * Leitura da fatura do cartão (PDF, CSV ou planilha), sem lançar nada duas vezes:

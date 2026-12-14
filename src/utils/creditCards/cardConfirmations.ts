@@ -1,6 +1,6 @@
-import type { CardPurchaseRow, CreditCardRow } from "../types";
+import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import type { Invoice } from "./creditCards";
-import { formatCurrency } from "./currency";
+import { formatCurrency } from "../currency";
 
 /** Ação da tela de Cartões que pede confirmação antes de acontecer. */
 export type CardConfirmation =

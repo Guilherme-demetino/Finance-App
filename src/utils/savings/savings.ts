@@ -1,4 +1,4 @@
-import { parseDateString } from "./dates";
+import { parseDateString } from "../dates";
 
 /** Percentual guardado da meta, de 0 a 100 (0 quando a meta é inválida). */
 export function savingsProgress(saved: number, target: number): number {

@@ -2,7 +2,7 @@ import { createAccount } from "../database/accounts";
 import { getMeta, setMeta } from "../database/appMeta";
 import { resetDatabase } from "../database/sqlite";
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import { EMPTY_HISTORY_FILTERS, type HistoryFilters } from "../utils/historyFilters";
+import { EMPTY_HISTORY_FILTERS, type HistoryFilters } from "../utils/history/historyFilters";
 import {
   loadLastAccount,
   loadLastHistoryFilters,

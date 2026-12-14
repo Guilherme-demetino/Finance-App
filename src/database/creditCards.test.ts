@@ -1,5 +1,5 @@
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import { planPurchase } from "../utils/creditCards";
+import { planPurchase } from "../utils/creditCards/creditCards";
 
 // Banco de verdade em memória no lugar do expo-sqlite.
 const mockState: { db: unknown } = { db: null };

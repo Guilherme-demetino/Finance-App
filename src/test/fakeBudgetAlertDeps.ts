@@ -1,5 +1,5 @@
 import type { BudgetAlertDeps } from "../services/notifications/budgetAlerts";
-import type { BudgetNotification } from "../utils/budgetAlerts";
+import type { BudgetNotification } from "../utils/budget/budgetAlerts";
 
 export interface FakeMonth {
   expenses: { category_id: string; amount: number }[];

@@ -5,7 +5,7 @@ import { useAlert } from "../../../context/AlertContext";
 import { useTransactionsMutations } from "../../../context/TransactionsContext";
 import { getAllTransactions, importTransactions } from "../../../database/transactions";
 import { BACKUP_FORMAT } from "../../../utils/backup/backup";
-import { ignoreCardPayments } from "../../../utils/cardImport";
+import { ignoreCardPayments } from "../../../utils/creditCards/cardImport";
 import { logError } from "../../../utils/logger";
 import { decodeText } from "../../../utils/statements/fileText";
 import type { CsvImportPlan } from "../../../utils/statements/importCsv";

@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from "react-native";
 
 import { Text, makeStyles, useTheme } from "../../theme";
 import type { CardPurchaseRow } from "../../types";
-import { INVOICE_STATUS_LABELS, type Invoice, type InvoiceStatus } from "../../utils/creditCards";
+import { INVOICE_STATUS_LABELS, type Invoice, type InvoiceStatus } from "../../utils/creditCards/creditCards";
 import { formatCurrency } from "../../utils/currency";
 
 interface InvoiceSectionProps {

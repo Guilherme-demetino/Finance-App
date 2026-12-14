@@ -26,7 +26,7 @@ import {
   hasActiveFilters,
   summarizeTransactions,
   type HistoryFilters,
-} from "../../utils/historyFilters";
+} from "../../utils/history/historyFilters";
 
 const loadFilters = async () => (await loadLastHistoryFilters()) ?? undefined;
 

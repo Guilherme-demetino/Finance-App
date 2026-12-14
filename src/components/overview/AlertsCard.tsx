@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
-import type { AppAlert } from "../../utils/alerts";
+import type { AppAlert } from "../../utils/budget/alerts";
 import { Text, useTheme } from "../../theme";
 
 interface AlertsCardProps {

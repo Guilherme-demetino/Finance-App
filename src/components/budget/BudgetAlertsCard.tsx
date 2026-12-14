@@ -5,7 +5,7 @@ import { SettingsRow, SettingsSection, SettingsSwitch } from "../settings/Settin
 
 import { useBudgetAlerts } from "../../hooks/budget/useBudgetAlerts";
 import { makeStyles, Text } from "../../theme";
-import { WARNING_THRESHOLD } from "../../utils/alerts";
+import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
 
 /**
  * Alertas de orçamento: uma notificação na hora em que o gasto do mês numa categoria (ou no

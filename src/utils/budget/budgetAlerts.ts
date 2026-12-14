@@ -1,5 +1,5 @@
 import { WARNING_THRESHOLD } from "./alerts";
-import { formatCurrency } from "./currency";
+import { formatCurrency } from "../currency";
 
 /**
  * Alertas de orçamento por notificação: avisa quando o gasto do mês numa categoria (ou no

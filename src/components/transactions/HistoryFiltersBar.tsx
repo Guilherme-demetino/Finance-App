@@ -9,7 +9,7 @@ import {
   type FilterKind,
   type HistoryFilters,
   type TransactionsSummary,
-} from "../../utils/historyFilters";
+} from "../../utils/history/historyFilters";
 
 interface HistoryFiltersBarProps {
   filters: HistoryFilters;

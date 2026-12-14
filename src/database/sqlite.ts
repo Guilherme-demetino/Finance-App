@@ -1,6 +1,6 @@
 import * as SQLite from "expo-sqlite";
 import { logError } from "../utils/logger";
-import { LAST_SELECTION_KEYS } from "../utils/lastSelection";
+import { LAST_SELECTION_KEYS } from "../utils/history/lastSelection";
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
 let initPromise: Promise<void> | null = null;

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { getAllCategories } from "../database/categories";
 import { getTransactionsInRange } from "../database/transactions";
 import type { DisplayTransaction } from "../types";
-import type { DateRange } from "../utils/historyFilters";
+import type { DateRange } from "../utils/history/historyFilters";
 import { logError } from "../utils/logger";
 import { toDisplayTransaction } from "../utils/transactionDisplay";
 import { enrichTransactions } from "./useTransactions";

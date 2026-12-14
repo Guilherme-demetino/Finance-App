@@ -1,8 +1,8 @@
 import { TouchableOpacity, View } from "react-native";
 
 import { Text, makeStyles } from "../../theme";
-import type { CardImportPlan } from "../../utils/cardImport";
-import { formatRef } from "../../utils/creditCards";
+import type { CardImportPlan } from "../../utils/creditCards/cardImport";
+import { formatRef } from "../../utils/creditCards/creditCards";
 import { formatCurrency } from "../../utils/currency";
 import { TopFormSheet } from "../forms/TopFormSheet";
 

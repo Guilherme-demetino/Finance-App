@@ -11,7 +11,7 @@ import { useCreditCards } from "../hooks/useCreditCards";
 import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { CreditCardRow } from "../types";
-import { planCardImport } from "../utils/cardImport";
+import { planCardImport } from "../utils/creditCards/cardImport";
 import { formatDateToString } from "../utils/dates";
 
 /**

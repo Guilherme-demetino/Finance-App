@@ -21,7 +21,7 @@ import {
 import { notifyCardsChanged, subscribeToCardChanges } from "../services/cardsEvents";
 import { pickFileBytes } from "../services/pickFileBytes";
 import type { CardPaymentRow, CardPurchaseRow, CreditCardRow } from "../types";
-import type { CardImportPlan } from "../utils/cardImport";
+import type { CardImportPlan } from "../utils/creditCards/cardImport";
 import {
   cardUsage,
   invoiceRefFor,
@@ -32,7 +32,7 @@ import {
   validatePurchase,
   type CardUsage,
   type Invoice,
-} from "../utils/creditCards";
+} from "../utils/creditCards/creditCards";
 import { formatDateToString } from "../utils/dates";
 import { logError } from "../utils/logger";
 import { planImportFromBytes } from "../utils/statements/statementImport";

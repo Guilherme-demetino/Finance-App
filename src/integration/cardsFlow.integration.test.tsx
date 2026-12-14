@@ -48,7 +48,7 @@ jest.mock("../services/notifications/dueRemindersDeps", () => {
   const { getAllDebts } = jest.requireActual("../database/debts");
   const { getRecurringExpenses } = jest.requireActual("../database/transactions");
   const { getAllCreditCards, getAllCardPurchases, getAllCardPayments } = jest.requireActual("../database/creditCards");
-  const { unpaidInvoiceDues } = jest.requireActual("../utils/creditCards");
+  const { unpaidInvoiceDues } = jest.requireActual("../utils/creditCards/creditCards");
   const { createFakeScheduler: create } = jest.requireActual("../test/fakeReminderScheduler");
   const fake = create();
   return {

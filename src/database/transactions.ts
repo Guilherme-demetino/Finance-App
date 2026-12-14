@@ -4,7 +4,7 @@ import type { TransactionRow, TransactionType } from "../types";
 import { addMonthsToDateString, getMonthlyDates } from "../utils/dates";
 import { splitAmountIntoInstallments } from "../utils/currency";
 import { planRemainingInstallments } from "../utils/installments";
-import { isDateInRange, yearsInRange, type DateRange } from "../utils/historyFilters";
+import { isDateInRange, yearsInRange, type DateRange } from "../utils/history/historyFilters";
 import { TRASH_RETENTION_DAYS } from "../utils/trash";
 
 /** Quando quem chama não escolhe uma conta (dívidas, importação, onboarding), tudo entra na conta padrão. */

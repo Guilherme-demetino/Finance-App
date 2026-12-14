@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { groupByCategory } from "../../utils/categoryBreakdown";
+import { groupByCategory } from "../../utils/budget/categoryBreakdown";
 import { formatCompactCurrency, formatShare } from "../../utils/currency";
 import { DonutChart } from "./DonutChart";
 import { ShareBars, ShareLegend, type ShareEntry } from "./ShareBreakdown";

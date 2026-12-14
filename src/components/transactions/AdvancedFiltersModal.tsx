@@ -13,7 +13,7 @@ import {
   presetRange,
   validateFilters,
   type HistoryFilters,
-} from "../../utils/historyFilters";
+} from "../../utils/history/historyFilters";
 
 interface AdvancedFiltersModalProps {
   visible: boolean;
