@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TouchableOpacity, View } from "react-native";
 
+import { AppButton } from "./AppButton";
 import type { CategoryBudgetItem } from "../hooks/useCategoryBudgets";
 import { Text, TextInput, useTheme } from "../theme";
 import { WARNING_THRESHOLD } from "../utils/alerts";
@@ -56,29 +57,7 @@ export function CategoryGoalEditor({
           accessibilityLabel={`Valor da meta de ${category}`}
           autoFocus
         />
-        <TouchableOpacity
-          style={{
-            backgroundColor: colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: colors.border,
-            paddingVertical: 10,
-            paddingHorizontal: 14,
-            borderRadius: 10,
-          }}
-          onPress={onSave}
-          accessibilityRole="button"
-          accessibilityLabel={`Salvar meta de ${category}`}
-        >
-          <Text
-            style={{
-              color: colors.textPrimary,
-              fontWeight: "bold",
-              fontSize: 13,
-            }}
-          >
-            Salvar
-          </Text>
-        </TouchableOpacity>
+        <AppButton size="sm" label="Salvar" onPress={onSave} accessibilityLabel={`Salvar meta de ${category}`} />
       </View>
 
       <TouchableOpacity

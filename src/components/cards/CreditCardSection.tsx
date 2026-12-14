@@ -7,6 +7,7 @@ import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import type { CardConfirmation } from "../../utils/cardConfirmations";
 import type { Invoice } from "../../utils/creditCards";
 import { formatCurrency } from "../../utils/currency";
+import { AppButton } from "../AppButton";
 import { InvoiceSection } from "./InvoiceSection";
 
 interface CreditCardSectionProps {
@@ -82,22 +83,20 @@ export function CreditCardSection({
         <Text style={styles.hint}>Sem limite definido.</Text>
       )}
 
-      <TouchableOpacity
+      <AppButton
+        variant="primary"
+        label="Nova compra"
         onPress={() => onOpenPurchase(card, null)}
-        style={styles.primaryButton}
-        accessibilityRole="button"
         accessibilityLabel={`Nova compra no ${card.name}`}
-      >
-        <Text style={styles.primaryText}>Nova compra</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
+        style={styles.firstAction}
+      />
+      <AppButton
+        variant="outline"
+        label="Importar fatura (PDF ou CSV)"
         onPress={() => onImport(card)}
-        style={styles.secondaryButton}
-        accessibilityRole="button"
         accessibilityLabel={`Importar fatura do ${card.name}`}
-      >
-        <Text style={styles.secondaryText}>Importar fatura (PDF ou CSV)</Text>
-      </TouchableOpacity>
+        style={styles.nextAction}
+      />
 
       {invoices.map((invoice) => {
         const key = `${card.id}-${invoice.ref}`;
@@ -138,21 +137,6 @@ const useStyles = makeStyles(({ colors }) => ({
   usageText: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
   barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
   barFill: { height: 8, borderRadius: 4 },
-  primaryButton: {
-    borderRadius: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    backgroundColor: colors.accent,
-    marginTop: 14,
-  },
-  primaryText: { color: colors.textOnColor, fontSize: 15, fontWeight: "700" },
-  secondaryButton: {
-    borderRadius: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 10,
-  },
-  secondaryText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
+  firstAction: { marginTop: 14 },
+  nextAction: { marginTop: 10 },
 }));

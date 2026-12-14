@@ -1,6 +1,7 @@
-import { ActivityIndicator, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 import { ApkUpdateCard } from "../components/ApkUpdateCard";
+import { AppButton } from "../components/AppButton";
 import { SettingsRow, SettingsSection } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { CHANGELOG, type Release } from "../constants/changelog";
@@ -69,17 +70,13 @@ export default function UpdatesScreen() {
         )}
       </SettingsSection>
 
-      <TouchableOpacity
-        style={[styles.primaryButton, !canCheck && styles.buttonDisabled]}
+      <AppButton
+        variant="primary"
+        label="Verificar atualização"
         onPress={check}
         disabled={!canCheck}
-      >
-        {phase === "checking" ? (
-          <ActivityIndicator color={colors.textOnColor} />
-        ) : (
-          <Text style={styles.primaryButtonText}>Verificar atualização</Text>
-        )}
-      </TouchableOpacity>
+        loading={phase === "checking"}
+      />
       {lastCheckedAt && (
         <Text style={styles.hint}>Última verificação: {formatDateTime(lastCheckedAt)}</Text>
       )}
@@ -125,9 +122,7 @@ export default function UpdatesScreen() {
               )}
             </>
           )}
-          <TouchableOpacity style={[styles.primaryButton, { marginTop: 12 }]} onPress={apply}>
-            <Text style={styles.primaryButtonText}>Baixar e aplicar</Text>
-          </TouchableOpacity>
+          <AppButton variant="primary" label="Baixar e aplicar" onPress={apply} style={styles.boxButton} />
         </View>
       )}
 
@@ -157,9 +152,7 @@ export default function UpdatesScreen() {
         <View style={[styles.box, styles.boxError]}>
           <Text style={styles.boxTitle}>Algo deu errado</Text>
           <Text style={styles.boxText}>{errorMessage}</Text>
-          <TouchableOpacity style={[styles.secondaryButton, { marginTop: 12 }]} onPress={retry}>
-            <Text style={styles.secondaryButtonText}>Tentar de novo</Text>
-          </TouchableOpacity>
+          <AppButton variant="outline" label="Tentar de novo" onPress={retry} style={styles.boxButton} />
         </View>
       )}
 
@@ -173,22 +166,7 @@ export default function UpdatesScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   installed: { marginBottom: 16 },
-  primaryButton: {
-    backgroundColor: colors.accent,
-    borderRadius: 999,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  primaryButtonText: { color: colors.textOnColor, fontSize: 16, fontWeight: "700" },
-  secondaryButton: {
-    borderRadius: 999,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  secondaryButtonText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
-  buttonDisabled: { opacity: 0.4 },
+  boxButton: { marginTop: 12 },
   hint: { color: colors.textMuted, fontSize: 12, textAlign: "center", marginTop: 8 },
   box: {
     backgroundColor: colors.surface,

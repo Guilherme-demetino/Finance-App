@@ -1,5 +1,6 @@
 import { TouchableOpacity, View } from "react-native";
 
+import { AppButton } from "../components/AppButton";
 import { BudgetAlertsCard } from "../components/BudgetAlertsCard";
 import { useDueReminders } from "../hooks/useDueReminders";
 import { SettingsBlock, SettingsFooter, SettingsRow, SettingsSection, SettingsSwitch } from "../components/settings/Settings";
@@ -56,9 +57,7 @@ export default function RemindersScreen() {
           <Text style={styles.noticeText}>
             As notificações estão bloqueadas para o app no Android, então nenhum lembrete chega.
           </Text>
-          <TouchableOpacity style={styles.secondaryButton} onPress={openSystemSettings} accessibilityRole="button">
-            <Text style={styles.secondaryText}>Abrir configurações do Android</Text>
-          </TouchableOpacity>
+          <AppButton variant="outline" label="Abrir configurações do Android" onPress={openSystemSettings} style={styles.noticeAction} />
         </View>
       )}
 
@@ -147,14 +146,7 @@ export default function RemindersScreen() {
             )}
           </SettingsSection>
 
-          <TouchableOpacity
-            style={[styles.secondaryButton, styles.testButton, isBusy && styles.disabled]}
-            onPress={sendTest}
-            disabled={isBusy}
-            accessibilityRole="button"
-          >
-            <Text style={styles.secondaryText}>Enviar notificação de teste</Text>
-          </TouchableOpacity>
+          <AppButton variant="outline" label="Enviar notificação de teste" onPress={sendTest} disabled={isBusy} />
         </>
       )}
 
@@ -191,16 +183,6 @@ const useStyles = makeStyles(({ colors }) => ({
   chipSelected: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
   chipText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   chipTextSelected: { color: colors.background },
-  secondaryButton: {
-    borderRadius: 999,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 12,
-  },
-  testButton: { marginTop: 0 },
-  secondaryText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
-  disabled: { opacity: 0.4 },
+  noticeAction: { marginTop: 12 },
   alertsSection: { marginTop: 8 },
 }));

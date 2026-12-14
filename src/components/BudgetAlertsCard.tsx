@@ -1,4 +1,6 @@
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+
+import { AppButton } from "./AppButton";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings/Settings";
 
 import { useBudgetAlerts } from "../hooks/useBudgetAlerts";
@@ -49,21 +51,12 @@ export function BudgetAlertsCard() {
           <Text style={styles.noticeText}>
             As notificações estão bloqueadas para o app no Android, então nenhum alerta chega.
           </Text>
-          <TouchableOpacity style={styles.button} onPress={openSystemSettings} accessibilityRole="button">
-            <Text style={styles.buttonText}>Abrir configurações do Android</Text>
-          </TouchableOpacity>
+          <AppButton variant="outline" label="Abrir configurações do Android" onPress={openSystemSettings} style={styles.noticeAction} />
         </View>
       )}
 
       {snapshot !== null && (
-        <TouchableOpacity
-          style={[styles.button, isBusy && styles.disabled]}
-          onPress={sendTest}
-          disabled={isBusy}
-          accessibilityRole="button"
-        >
-          <Text style={styles.buttonText}>Enviar alerta de teste</Text>
-        </TouchableOpacity>
+        <AppButton variant="outline" label="Enviar alerta de teste" onPress={sendTest} disabled={isBusy} />
       )}
     </View>
   );
@@ -78,15 +71,6 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 14,
     marginBottom: 24,
   },
+  noticeAction: { marginTop: 12 },
   noticeText: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
-  button: {
-    borderRadius: 999,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 4,
-  },
-  buttonText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
-  disabled: { opacity: 0.4 },
 }));

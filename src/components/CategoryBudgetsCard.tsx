@@ -9,6 +9,7 @@ import { ConfirmModal } from "./ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
 import { Text, useTheme } from "../theme";
 import { CategoryGoalEditor, CategoryGoalProgress } from "./CategoryGoalParts";
+import { IconButton } from "./AppButton";
 import { EmptyState } from "./EmptyState";
 import { SkeletonRows } from "./Skeleton";
 import { useLoadingPlaceholder } from "../hooks/useLoadingPlaceholder";
@@ -92,21 +93,7 @@ export function CategoryBudgetsCard({
           </Text>
         </View>
 
-        <TouchableOpacity
-          style={{
-            backgroundColor: colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 20,
-            width: 40,
-            height: 40,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-          onPress={() => setIsAddCategoryOpen(true)}
-        >
-          <Ionicons name="add" size={20} color={colors.textPrimary} />
-        </TouchableOpacity>
+        <IconButton icon="add" onPress={() => setIsAddCategoryOpen(true)} accessibilityLabel="Nova categoria de despesa" />
       </View>
 
       <View style={{ marginTop: 12, gap: 18 }}>

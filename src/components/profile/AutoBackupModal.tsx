@@ -1,4 +1,6 @@
-import { ActivityIndicator, Modal, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, View } from "react-native";
+
+import { AppButton } from "../AppButton";
 
 import { SettingsRow, SettingsSection } from "../settings/Settings";
 import type { AutoBackupSettings } from "../../services/autoBackup";
@@ -69,24 +71,22 @@ export function AutoBackupModal({
 
           {isBusy && <ActivityIndicator color={colors.income} style={{ marginBottom: 12 }} />}
 
-          <TouchableOpacity style={styles.primaryButton} onPress={onChooseFolder} disabled={isBusy}>
-            <Text style={styles.primaryButtonText}>{hasFolder ? "Trocar pasta" : "Escolher pasta"}</Text>
-          </TouchableOpacity>
+          <AppButton
+            variant="primary"
+            label={hasFolder ? "Trocar pasta" : "Escolher pasta"}
+            onPress={onChooseFolder}
+            disabled={isBusy}
+            style={styles.action}
+          />
 
           {hasFolder && (
             <>
-              <TouchableOpacity style={styles.secondaryButton} onPress={onBackupNow} disabled={isBusy}>
-                <Text style={styles.secondaryButtonText}>Fazer backup agora</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.secondaryButton} onPress={onDisable} disabled={isBusy}>
-                <Text style={[styles.secondaryButtonText, { color: colors.expense }]}>Desligar</Text>
-              </TouchableOpacity>
+              <AppButton variant="outline" label="Fazer backup agora" onPress={onBackupNow} disabled={isBusy} style={styles.action} />
+              <AppButton variant="danger" label="Desligar" onPress={onDisable} disabled={isBusy} style={styles.action} />
             </>
           )}
 
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeButtonText}>Fechar</Text>
-          </TouchableOpacity>
+          <AppButton variant="ghost" label="Fechar" onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -122,6 +122,7 @@ const useStyles = makeStyles((theme) => {
       marginBottom: 16,
     },
     status: { marginBottom: 16 },
+    action: { marginBottom: 10 },
     statusValue: {
       color: colors.textPrimary,
       fontSize: 15,
@@ -132,39 +133,6 @@ const useStyles = makeStyles((theme) => {
       fontSize: 13,
       marginTop: 8,
       marginHorizontal: 4,
-    },
-    primaryButton: {
-      backgroundColor: colors.accent,
-      borderRadius: 999,
-      paddingVertical: 14,
-      alignItems: "center",
-      marginBottom: 10,
-    },
-    primaryButtonText: {
-      color: colors.textOnColor,
-      fontSize: 16,
-      fontWeight: "700",
-    },
-    secondaryButton: {
-      borderRadius: 999,
-      paddingVertical: 12,
-      alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.border,
-      marginBottom: 10,
-    },
-    secondaryButtonText: {
-      color: colors.textPrimary,
-      fontSize: 15,
-      fontWeight: "600",
-    },
-    closeButton: {
-      paddingVertical: 10,
-      alignItems: "center",
-    },
-    closeButtonText: {
-      color: colors.textMuted,
-      fontSize: 15,
     },
   };
 });

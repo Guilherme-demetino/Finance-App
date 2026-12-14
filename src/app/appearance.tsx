@@ -1,6 +1,8 @@
 import type { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+
+import { AppButton } from "../components/AppButton";
 
 import { SettingsBlock, SettingsRow, SettingsSection, SettingsSwitch } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
@@ -102,14 +104,7 @@ export default function AppearanceScreen() {
         </SettingsBlock>
       </SettingsSection>
 
-      <TouchableOpacity
-        style={[styles.resetButton, isDefault && styles.resetDisabled]}
-        onPress={reset}
-        disabled={isDefault}
-        accessibilityRole="button"
-      >
-        <Text style={styles.resetText}>Restaurar padrão</Text>
-      </TouchableOpacity>
+      <AppButton variant="outline" label="Restaurar padrão" onPress={reset} disabled={isDefault} />
     </SettingsScreen>
   );
 }
@@ -134,13 +129,4 @@ const useStyles = makeStyles(({ colors }) => ({
     marginTop: 12,
   },
   previewButtonText: { color: colors.textOnColor, fontSize: 15, fontWeight: "700" },
-  resetButton: {
-    borderRadius: 999,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  resetDisabled: { opacity: 0.4 },
-  resetText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
 }));

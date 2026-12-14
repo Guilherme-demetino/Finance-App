@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { Image, Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
+import { IconButton } from "../AppButton";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -140,14 +141,7 @@ export function ProfileMenuModal({
               </TouchableOpacity>
             </View>
             {/* No canto oposto ao da foto, alinhado ao topo. */}
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Fechar menu"
-            >
-              <Ionicons name="close" size={22} color={colors.textPrimary} />
-            </TouchableOpacity>
+            <IconButton icon="close" onPress={onClose} accessibilityLabel="Fechar menu" style={styles.closeButton} />
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -201,17 +195,7 @@ const useStyles = makeStyles((theme) => {
       borderRadius: 20,
       padding: 20,
     },
-    closeButton: {
-      alignSelf: "flex-start",
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: colors.surfaceAlt,
-      borderWidth: 1,
-      borderColor: colors.border,
-      alignItems: "center",
-      justifyContent: "center",
-    },
+    closeButton: { alignSelf: "flex-start" },
     header: {
       flexDirection: "row",
       alignItems: "center",

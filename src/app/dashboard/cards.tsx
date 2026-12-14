@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
+import { AppButton } from "../../components/AppButton";
 import { CardFormModal } from "../../components/cards/CardFormModal";
 import { CreditCardSection } from "../../components/cards/CreditCardSection";
 import { InvoiceImportModal } from "../../components/cards/InvoiceImportModal";
@@ -9,12 +9,11 @@ import { ConfirmModal } from "../../components/ConfirmModal";
 import { SkeletonCard } from "../../components/Skeleton";
 import { useCardsScreen } from "../../hooks/useCardsScreen";
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
-import { makeStyles, Text, useTheme } from "../../theme";
+import { makeStyles, Text } from "../../theme";
 
 /** Cartões de crédito: limite usado, faturas (aberta, fechada, vencida, paga), compras parceladas e o pagamento da fatura. */
 export default function CardsScreen() {
   const styles = useStyles();
-  const { colors } = useTheme();
   const {
     cards,
     cardForm,
@@ -51,10 +50,7 @@ export default function CardsScreen() {
           <Text style={styles.headerTitle} accessibilityRole="header">
             Cartões e faturas
           </Text>
-          <TouchableOpacity onPress={() => openCardForm(null)} style={styles.addButton} accessibilityRole="button" accessibilityLabel="Adicionar cartão">
-            <Ionicons name="add" size={20} color={colors.textPrimary} />
-            <Text style={styles.addText}>Novo cartão</Text>
-          </TouchableOpacity>
+          <AppButton size="sm" icon="add" label="Novo cartão" onPress={() => openCardForm(null)} accessibilityLabel="Adicionar cartão" />
         </View>
         <Text style={styles.intro}>
           Cada compra no cartão entra nas despesas na data da compra, com a categoria escolhida: o gasto aparece no mês em
@@ -83,9 +79,7 @@ export default function CardsScreen() {
               Cadastre um cartão com os dias de fechamento e de vencimento para acompanhar a fatura, o limite e as
               parcelas.
             </Text>
-            <TouchableOpacity onPress={() => openCardForm(null)} style={styles.primaryButton} accessibilityRole="button">
-              <Text style={styles.primaryText}>Adicionar cartão</Text>
-            </TouchableOpacity>
+            <AppButton variant="primary" label="Adicionar cartão" onPress={() => openCardForm(null)} style={styles.emptyAction} />
           </View>
         ) : null}
 
@@ -104,9 +98,11 @@ export default function CardsScreen() {
         ))}
 
         {paidCount > 0 ? (
-          <TouchableOpacity onPress={() => setShowPaid(!showPaid)} style={styles.secondaryButton} accessibilityRole="button">
-            <Text style={styles.secondaryText}>{showPaid ? "Esconder faturas pagas" : `Mostrar faturas pagas (${paidCount})`}</Text>
-          </TouchableOpacity>
+          <AppButton
+            variant="outline"
+            label={showPaid ? "Esconder faturas pagas" : `Mostrar faturas pagas (${paidCount})`}
+            onPress={() => setShowPaid(!showPaid)}
+          />
         ) : null}
       </ScrollView>
 
@@ -153,18 +149,6 @@ const useStyles = makeStyles(({ colors }) => ({
   container: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
   headerTitle: { flex: 1, color: colors.textPrimary, fontSize: 20, fontWeight: "700" },
-  addButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  addText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   // Folga embaixo para a barra de abas flutuante e o botão "+" não cobrirem o fim da lista.
   content: { padding: 16, paddingBottom: DASHBOARD_BOTTOM_SPACE },
   intro: { color: colors.textMuted, fontSize: 13, lineHeight: 18, marginBottom: 16 },
@@ -187,20 +171,5 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cardTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: "700" },
   hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18, marginTop: 2 },
-  primaryButton: {
-    borderRadius: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    backgroundColor: colors.accent,
-    marginTop: 14,
-  },
-  primaryText: { color: colors.textOnColor, fontSize: 15, fontWeight: "700" },
-  secondaryButton: {
-    borderRadius: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  secondaryText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
+  emptyAction: { marginTop: 14 },
 }));
