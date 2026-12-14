@@ -569,5 +569,13 @@
       "Ícones no mesmo estilo de contorno em todo o app; preenchidos só para o que está ativo ou para avisos.",
       "Atualização mais leve: o app passa a carregar só os 5 pesos da fonte que usa."
     ]
+  },
+  {
+    "id": 61,
+    "date": "14/12/2026",
+    "title": "Formulários sem a barra de abas por cima",
+    "items": [
+      "Corrigido: os formulários de assinatura, cartão, compra no cartão e importação de fatura ficavam com o fim escondido atrás da barra de abas e do botão +. Agora a barra e o + somem enquanto o formulário está aberto."
+    ]
   }
 ]

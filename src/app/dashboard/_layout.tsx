@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { useState, type ComponentProps } from "react";
+import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import { View, type ColorValue } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -20,6 +20,7 @@ import { WidgetSyncRunner } from "../../components/dashboard/WidgetSyncRunner";
 import { ReleaseNotesModal } from "../../components/ReleaseNotesModal";
 
 import { DashboardProviders } from "../../context/DashboardProviders";
+import { FormSheetHostContext } from "../../context/FormSheetHostContext";
 import { useReleaseNotes } from "../../hooks/useReleaseNotes";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { applyAppFont, useTheme } from "../../theme";
@@ -66,8 +67,15 @@ function DashboardChrome() {
   const styles = useDashboardStyles();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { releases, dismiss: dismissReleaseNotes } = useReleaseNotes();
+  // Formulários em cartão abertos dentro de uma aba (assinatura, cartão, compra...): enquanto
+  // houver algum, a barra de abas flutuante e o "+" somem para não cobrir o fim do formulário.
+  const [openSheets, setOpenSheets] = useState(0);
+  const registerSheet = useCallback((delta: 1 | -1) => setOpenSheets((count) => Math.max(0, count + delta)), []);
+  const sheetHost = useMemo(() => ({ register: registerSheet }), [registerSheet]);
+  const isSheetOpen = openSheets > 0;
 
   return (
+    <FormSheetHostContext.Provider value={sheetHost}>
     <SafeAreaView style={styles.container}>
       <DashboardHeader onOpenMenu={() => setIsMenuOpen(true)} />
 
@@ -88,7 +96,9 @@ function DashboardChrome() {
             letterSpacing: -0.2,
             marginTop: 2,
           }),
-          tabBarStyle: {
+          tabBarStyle: isSheetOpen
+            ? { display: "none" }
+            : {
             position: "absolute",
             left: 16,
             right: 16,
@@ -189,7 +199,7 @@ function DashboardChrome() {
         />
       </Tabs>
 
-      <NewTransactionFab />
+      {isSheetOpen ? null : <NewTransactionFab />}
 
       <TransactionModalContainer />
       <DebtModalContainer />
@@ -210,6 +220,7 @@ function DashboardChrome() {
       <BudgetAlertsRunner />
       <WidgetSyncRunner />
     </SafeAreaView>
+    </FormSheetHostContext.Provider>
   );
 }
 

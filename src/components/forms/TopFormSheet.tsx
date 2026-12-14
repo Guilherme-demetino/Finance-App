@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, type ReactNode } from "react";
 import { BackHandler, KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { useRegisterFormSheet } from "../../context/FormSheetHostContext";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 
 interface TopFormSheetProps {
@@ -25,6 +26,8 @@ export function TopFormSheet({
 }: TopFormSheetProps) {
   const theme = useTheme();
   const { colors } = theme;
+  // Dentro do dashboard, esconde a barra de abas flutuante e o "+" enquanto o formulário está aberto.
+  useRegisterFormSheet(visible);
   // O botão voltar do Android fecha o formulário em vez de sair da tela.
   useEffect(() => {
     if (!visible) return;
@@ -84,7 +87,7 @@ export function TopFormSheet({
             >
               {title}
             </Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={8}>
               <Ionicons name="close" size={24} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
