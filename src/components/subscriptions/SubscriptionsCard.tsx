@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 
+import { ScalePressable } from "../ScalePressable";
 import { useSubscriptionsContext } from "../../context/SubscriptionsContext";
 import { Text, makeStyles, useTheme } from "../../theme";
 import { formatCurrency } from "../../utils/currency";
@@ -21,14 +22,14 @@ export function SubscriptionsCard() {
     : "Assinaturas recorrentes";
 
   return (
-    <TouchableOpacity
+    <ScalePressable
       onPress={() => router.push("/dashboard/subscriptions")}
       style={[styles.card, alerts.length > 0 && { borderColor: colors.expense }]}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
       <View style={styles.iconTile}>
-        <Ionicons name="repeat" size={20} color={colors.accent} />
+        <Ionicons name="repeat-outline" size={20} color={colors.accent} />
       </View>
       <View style={styles.text}>
         <Text style={styles.title}>Assinaturas</Text>
@@ -46,7 +47,7 @@ export function SubscriptionsCard() {
         ) : null}
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 

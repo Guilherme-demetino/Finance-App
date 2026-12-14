@@ -103,7 +103,7 @@ export function InvoiceSection({
                         accessibilityRole="button"
                         accessibilityLabel={`Editar compra ${purchase.description}`}
                       >
-                        <Ionicons name="pencil" size={16} color={colors.textSecondary} />
+                        <Ionicons name="pencil-outline" size={16} color={colors.textSecondary} />
                       </TouchableOpacity>
                     ) : null}
                     <TouchableOpacity

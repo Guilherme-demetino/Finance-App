@@ -175,7 +175,7 @@ export function DebtModal({
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             {dueDate ? (
               <TouchableOpacity onPress={() => setDueDate("")}>
-                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                <Ionicons name="close-circle-outline" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             ) : null}
             <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />

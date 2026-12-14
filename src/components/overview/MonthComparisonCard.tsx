@@ -68,7 +68,7 @@ export function MonthComparisonCard({
           <>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Ionicons
-                name={isIncrease ? "trending-up" : isDecrease ? "trending-down" : "remove"}
+                name={isIncrease ? "trending-up-outline" : isDecrease ? "trending-down-outline" : "remove"}
                 size={20}
                 color={highlightColor}
               />

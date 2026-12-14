@@ -7,6 +7,7 @@ import { SeriesManagerModal } from "./SeriesManagerModal";
 import { TransactionHistoryRow } from "./TransactionHistoryRow";
 import type { DisplayTransaction } from "../../types";
 import { EmptyState } from "../EmptyState";
+import { ScalePressable } from "../ScalePressable";
 import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
 import { groupByDay } from "../../utils/historyGroups";
@@ -163,7 +164,7 @@ export function TransactionsHistoryList({
         {TYPE_FILTERS.map((option) => {
           const isActive = filter === option.key;
           return (
-            <TouchableOpacity
+            <ScalePressable
               key={option.key}
               onPress={() => setFilter(option.key)}
               accessibilityRole="button"
@@ -171,7 +172,7 @@ export function TransactionsHistoryList({
               style={[styles.pill, isActive && styles.pillActive]}
             >
               <Text style={[styles.pillText, isActive && styles.pillTextActive]}>{option.label}</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           );
         })}
         <TouchableOpacity

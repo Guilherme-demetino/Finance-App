@@ -36,7 +36,7 @@ export function OnboardingStepVisual({ isPhotoStep, icon, avatarUri }: Onboardin
         {avatarUri ? (
           <Image source={{ uri: avatarUri }} style={{ width: "100%", height: "100%" }} />
         ) : (
-          <Ionicons name="person" size={48} color={colors.textMuted} />
+          <Ionicons name="person-outline" size={48} color={colors.textMuted} />
         )}
       </View>
     );

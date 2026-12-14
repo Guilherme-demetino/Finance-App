@@ -157,7 +157,7 @@ export function SavingsGoalModal({
                 accessibilityRole="button"
                 accessibilityLabel="Remover prazo"
               >
-                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                <Ionicons name="close-circle-outline" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             ) : null}
             <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />

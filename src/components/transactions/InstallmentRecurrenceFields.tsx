@@ -57,7 +57,7 @@ export function InstallmentRecurrenceFields({
           }}
         >
           <Ionicons
-            name="repeat"
+            name="repeat-outline"
             size={16}
             color={isRecurring ? colors.income : colors.textMuted}
           />

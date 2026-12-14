@@ -558,5 +558,16 @@
       "Dívidas sem pendências mostram \"Adicionar dívida\", e Metas por Categoria sem categorias mostra \"Criar categoria\".",
       "Lixeira vazia explica que as transações apagadas ficam lá por 30 dias."
     ]
+  },
+  {
+    "id": 60,
+    "date": "14/12/2026",
+    "title": "Toques e ícones mais caprichados",
+    "items": [
+      "Botão +, cartões de Assinaturas e Panorama anual, filtros do Histórico e botões das telas vazias encolhem de leve ao tocar.",
+      "Com \"Remover animações\" ligado nas configurações de acessibilidade do Android, esse efeito fica desligado.",
+      "Ícones no mesmo estilo de contorno em todo o app; preenchidos só para o que está ativo ou para avisos.",
+      "Atualização mais leve: o app passa a carregar só os 5 pesos da fonte que usa."
+    ]
   }
 ]

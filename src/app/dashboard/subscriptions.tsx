@@ -112,7 +112,7 @@ export default function SubscriptionsScreen() {
             accessibilityRole="button"
             accessibilityLabel={`Editar assinatura ${subscription.name}`}
           >
-            <Ionicons name="pencil" size={15} color={colors.textSecondary} />
+            <Ionicons name="pencil-outline" size={15} color={colors.textSecondary} />
             <Text style={styles.actionText}>Editar</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -121,7 +121,7 @@ export default function SubscriptionsScreen() {
             accessibilityRole="button"
             accessibilityLabel={`${isActive ? "Pausar" : "Reativar"} assinatura ${subscription.name}`}
           >
-            <Ionicons name={isActive ? "pause" : "play"} size={15} color={colors.textSecondary} />
+            <Ionicons name={isActive ? "pause-outline" : "play-outline"} size={15} color={colors.textSecondary} />
             <Text style={styles.actionText}>{isActive ? "Pausar" : "Reativar"}</Text>
           </TouchableOpacity>
           <TouchableOpacity

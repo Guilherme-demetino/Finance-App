@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { TouchableOpacity } from "react-native";
 
+import { ScalePressable } from "../ScalePressable";
 import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { useTheme } from "../../theme";
@@ -15,13 +15,13 @@ export function NewTransactionFab() {
   const bottom = 100 + Math.round((fontScale - 1) * 20);
 
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[styles.fab, { bottom }]}
       onPress={openNewTransactionModal}
       accessibilityRole="button"
       accessibilityLabel="Nova transação"
     >
       <Ionicons name="add" size={28} color={colors.background} />
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }

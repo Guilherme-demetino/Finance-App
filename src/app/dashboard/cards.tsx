@@ -254,7 +254,7 @@ export default function CardsScreen() {
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => openCardForm(card)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={`Editar cartão ${card.name}`}>
-                  <Ionicons name="pencil" size={18} color={colors.textSecondary} />
+                  <Ionicons name="pencil-outline" size={18} color={colors.textSecondary} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => setConfirmation({ kind: "delete-card", card })}

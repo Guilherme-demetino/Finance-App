@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+
+import { ScalePressable } from "./ScalePressable";
 
 import { Text, makeStyles, useTheme } from "../theme";
 
@@ -32,9 +34,9 @@ export function EmptyState({ icon, title, message, actionLabel, onAction, compac
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity style={styles.action} onPress={onAction} accessibilityRole="button">
+        <ScalePressable style={styles.action} onPress={onAction} accessibilityRole="button">
           <Text style={styles.actionText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        </ScalePressable>
       ) : null}
     </View>
   );

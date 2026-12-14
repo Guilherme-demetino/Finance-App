@@ -289,7 +289,7 @@ export function DebtsList({
                   opacity: 0.6,
                 }}
               >
-                <Ionicons name="checkmark-circle" size={22} color={colors.textMuted} />
+                <Ionicons name="checkmark-circle-outline" size={22} color={colors.textMuted} />
                 <View style={{ flex: 1 }}>
                   <Text
                     style={{ color: colors.textPrimary, fontSize: 14, fontWeight: "600" }}

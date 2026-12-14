@@ -127,7 +127,7 @@ export function ProfileMenuModal({
                 <Image source={{ uri: userImage }} style={styles.avatar} />
               ) : (
                 <View style={styles.avatarPlaceholder}>
-                  <Ionicons name="person" size={24} color={colors.textPrimary} />
+                  <Ionicons name="person-outline" size={24} color={colors.textPrimary} />
                 </View>
               )}
             </TouchableOpacity>

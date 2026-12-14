@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+import { ScalePressable } from "../ScalePressable";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { Text, useTheme } from "../../theme";
 
@@ -11,7 +12,7 @@ export function AnnualPanoramaCard({ onPress }: AnnualPanoramaCardProps) {
   const { colors } = useTheme();
   const styles = useDashboardStyles();
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[
         styles.chartCard,
         { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
@@ -46,6 +47,6 @@ export function AnnualPanoramaCard({ onPress }: AnnualPanoramaCardProps) {
           />
         </View>
       </View>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }

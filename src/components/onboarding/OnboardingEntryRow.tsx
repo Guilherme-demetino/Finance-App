@@ -55,7 +55,7 @@ export function OnboardingEntryRow({ icon, color, title, subtitle, amountText, o
       <Text style={{ color, fontSize: 14, fontWeight: "bold" }}>{amountText}</Text>
 
       <TouchableOpacity onPress={onRemove} hitSlop={8}>
-        <Ionicons name="close-circle" size={20} color={colors.textMuted} />
+        <Ionicons name="close-circle-outline" size={20} color={colors.textMuted} />
       </TouchableOpacity>
     </View>
   );

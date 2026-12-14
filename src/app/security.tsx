@@ -270,7 +270,7 @@ export default function SecurityScreen() {
                     style={styles.keyEmpty}
                     onPress={handleBiometricAuth}
                   >
-                    <Ionicons name="finger-print" size={36} color={colors.income} />
+                    <Ionicons name="finger-print-outline" size={36} color={colors.income} />
                   </TouchableOpacity>
                 );
               }
