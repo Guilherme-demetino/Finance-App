@@ -81,7 +81,7 @@ export function ProfileMenuModal({
         { label: "Exportar relatório PDF", icon: "document-text-outline", onPress: onExportPDF },
         { label: "Exportar transações (CSV)", icon: "download-outline", onPress: onExportCSV },
         { label: "Importar extrato ou backup", icon: "cloud-upload-outline", onPress: onImportFile },
-        { label: "Lixeira", icon: "time-outline", onPress: onOpenTrash },
+        { label: "Lixeira", icon: "trash-bin-outline", onPress: onOpenTrash },
       ],
     },
     {
@@ -91,7 +91,7 @@ export function ProfileMenuModal({
         { label: "Restaurar backup", icon: "refresh-circle-outline", onPress: onRestoreBackup },
         { label: "Backup automático", icon: "cloud-done-outline", onPress: onOpenAutoBackup, hint: hints.autoBackup },
         {
-          label: "Proteger backups com senha",
+          label: "Senha dos backups",
           icon: "shield-checkmark-outline",
           onPress: onOpenBackupProtection,
           hint: hints.backupProtection,

@@ -545,7 +545,8 @@
     "items": [
       "Opções do menu do perfil agrupadas em seções: Dados, Backup, App, Segurança e Contas.",
       "Backup automático, proteção por senha e Atualizações mostram o estado ao lado (ex.: \"Ligado\", a versão do app).",
-      "Nomes das opções só com a primeira letra maiúscula e o \"Voltar\" virou um botão de fechar no canto."
+      "Nomes das opções só com a primeira letra maiúscula e o \"Voltar\" virou um botão de fechar no canto.",
+      "\"Proteger backups com senha\" passou a se chamar \"Senha dos backups\" no menu, e a Lixeira ganhou ícone de lixeira."
     ]
   }
 ]

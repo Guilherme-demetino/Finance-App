@@ -111,7 +111,7 @@ describe("menu do perfil", () => {
 
     expect(textOf(tree)).toContain("Backup automático | Ligado");
     expect(item(tree, "Atualizações do app").props.accessibilityLabel).toBe("Atualizações do app: 1.3.0");
-    expect(item(tree, "Proteger backups com senha").props.accessibilityLabel).toBe("Proteger backups com senha: Desligada");
+    expect(item(tree, "Senha dos backups").props.accessibilityLabel).toBe("Senha dos backups: Desligada");
     expect(item(tree, "Lixeira").props.accessibilityLabel).toBe("Lixeira");
   });
 
@@ -136,7 +136,7 @@ describe("menu do perfil", () => {
     const { tree, props } = mountMenu();
 
     act(() => item(tree, "Lembretes e alertas").props.onPress());
-    act(() => item(tree, "Proteger backups com senha").props.onPress());
+    act(() => item(tree, "Senha dos backups").props.onPress());
     act(() => item(tree, "Atualizações do app").props.onPress());
     act(() => item(tree, "Contas").props.onPress());
     act(() => item(tree, "Lixeira").props.onPress());
