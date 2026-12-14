@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SortModal, type SortOption } from "./FilterModals";
 import { SeriesManagerModal } from "./SeriesManagerModal";
 import { TransactionHistoryRow } from "./TransactionHistoryRow";
 import type { DisplayTransaction } from "../../types";
 import { EmptyState } from "../EmptyState";
+import { SkeletonRows } from "../Skeleton";
+import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { ScalePressable } from "../ScalePressable";
 import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
@@ -80,6 +82,8 @@ export function TransactionsHistoryList({
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
   const [seriesTransaction, setSeriesTransaction] =
     useState<DisplayTransaction | null>(null);
+  // Blocos cinza no formato das linhas enquanto lê o banco; recarregar depois de salvar não pisca.
+  const showPlaceholder = useLoadingPlaceholder(isLoading, hasAnyTransactions);
   const currentSortOption =
     SORT_OPTIONS.find((option) => option.key === sortBy) ?? SORT_OPTIONS[0];
 
@@ -197,16 +201,10 @@ export function TransactionsHistoryList({
         onSelect={setSortBy}
       />
 
-      {isLoading ? (
-        <Animated.View
-          entering={FadeIn.duration(150)}
-          style={{ paddingVertical: 40, alignItems: "center" }}
-        >
-          <ActivityIndicator size="small" color={colors.income} />
-          <Text style={{ color: colors.textMuted, fontSize: 13, marginTop: 12 }}>
-            Carregando transações...
-          </Text>
-        </Animated.View>
+      {showPlaceholder ? (
+        <View style={styles.placeholder}>
+          <SkeletonRows count={6} withHeader={groupedByDay} />
+        </View>
       ) : sortedTransactions.length === 0 ? (
         <Animated.View entering={FadeIn.duration(300)}>
           {hasAnyTransactions ? (
@@ -266,6 +264,7 @@ export function TransactionsHistoryList({
 }
 
 const useStyles = makeStyles(({ colors, highContrast }) => ({
+  placeholder: { paddingTop: 8 },
   titleRow: {
     flexDirection: "row",
     justifyContent: "space-between",

@@ -577,5 +577,15 @@
     "items": [
       "Corrigido: os formulários de assinatura, cartão, compra no cartão e importação de fatura ficavam com o fim escondido atrás da barra de abas e do botão +. Agora a barra e o + somem enquanto o formulário está aberto."
     ]
+  },
+  {
+    "id": 62,
+    "date": "14/12/2026",
+    "title": "Carregamento com blocos no lugar da rodinha",
+    "items": [
+      "Enquanto o app lê os dados, Início, Histórico, Cartões, Dívidas, Metas por Categoria e Metas de Economia mostram blocos cinza no formato do que vai aparecer, em vez de uma rodinha ou de um espaço vazio.",
+      "Salvar um lançamento não faz mais a lista piscar: os blocos só aparecem quando a leitura demora, como na troca de mês.",
+      "Com \"Remover animações\" ligado no Android, os blocos ficam parados."
+    ]
   }
 ]

@@ -10,6 +10,7 @@ import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
+import { SkeletonCard } from "../../components/Skeleton";
 import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
 import { useBudgetData } from "../../context/BudgetContext";
@@ -18,6 +19,7 @@ import { useDebtsContext } from "../../context/DebtsContext";
 import { usePanorama, useScrollY } from "../../context/DashboardUiContext";
 import { usePeriod } from "../../context/PeriodContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
+import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { buildAlerts } from "../../utils/alerts";
 import { MONTH_NAMES } from "../../utils/dates";
@@ -32,6 +34,7 @@ export default function DashboardHomeScreen() {
     totalExpense,
     formattedTransactions,
     transactions,
+    isLoadingTransactions,
   } = useTransactionsData();
   const { budget, categoryBudgets, comparison, isLoadingComparison } =
     useBudgetData();
@@ -39,6 +42,9 @@ export default function DashboardHomeScreen() {
   const { invoiceDues } = useCardsContext();
   const { openLandscapePanorama } = usePanorama();
   const scrollY = useScrollY();
+
+  // Blocos cinza só na primeira leitura ou quando a troca de mês demora; salvar um lançamento não pisca.
+  const showPlaceholder = useLoadingPlaceholder(isLoadingTransactions, transactions.length > 0);
 
   const scrollHandler = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
@@ -76,6 +82,7 @@ export default function DashboardHomeScreen() {
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         budget={budget}
+        isLoading={showPlaceholder}
       />
 
       <AccountBalancesCard transactions={transactions} />
@@ -86,11 +93,15 @@ export default function DashboardHomeScreen() {
 
       {projection ? <MonthProjectionCard projection={projection} /> : null}
 
-      <GeneralBalanceCard
-        totalIncome={totalIncome}
-        totalExpense={totalExpense}
-        transactions={formattedTransactions}
-      />
+      {showPlaceholder ? (
+        <SkeletonCard rows={4} />
+      ) : (
+        <GeneralBalanceCard
+          totalIncome={totalIncome}
+          totalExpense={totalExpense}
+          transactions={formattedTransactions}
+        />
+      )}
 
       <MonthComparisonCard
         comparison={comparison}

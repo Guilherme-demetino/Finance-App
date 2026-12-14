@@ -9,6 +9,8 @@ import { ConfirmModal } from "./ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
 import { Text, TextInput, useTheme } from "../theme";
 import { EmptyState } from "./EmptyState";
+import { SkeletonRows } from "./Skeleton";
+import { useLoadingPlaceholder } from "../hooks/useLoadingPlaceholder";
 
 interface CategoryBudgetsCardProps {
   items: CategoryBudgetItem[];
@@ -32,6 +34,7 @@ export function CategoryBudgetsCard({
 }: CategoryBudgetsCardProps) {
   const { colors } = useTheme();
   const styles = useDashboardStyles();
+  const showPlaceholder = useLoadingPlaceholder(isLoading, items.length > 0);
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [draftAmount, setDraftAmount] = useState("");
   const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
@@ -106,7 +109,9 @@ export function CategoryBudgetsCard({
       </View>
 
       <View style={{ marginTop: 12, gap: 18 }}>
-        {isLoading ? null : items.length === 0 ? (
+        {showPlaceholder ? (
+          <SkeletonRows count={3} />
+        ) : items.length === 0 ? (
           <EmptyState
             compact
             icon="pricetags-outline"

@@ -8,6 +8,8 @@ import { parseDateString } from "../utils/dates";
 import { ConfirmModal } from "./ConfirmModal";
 import { Text, useTheme } from "../theme";
 import { EmptyState } from "./EmptyState";
+import { SkeletonRows } from "./Skeleton";
+import { useLoadingPlaceholder } from "../hooks/useLoadingPlaceholder";
 
 function isOverdue(dueDate: string, today: string): boolean {
   return parseDateString(dueDate).getTime() < parseDateString(today).getTime();
@@ -38,6 +40,7 @@ export function DebtsList({
 }: DebtsListProps) {
   const { colors } = useTheme();
   const styles = useDashboardStyles();
+  const showPlaceholder = useLoadingPlaceholder(isLoading, pendingDebts.length > 0);
   const [debtToDelete, setDebtToDelete] = useState<DebtRow | null>(null);
 
   return (
@@ -132,7 +135,9 @@ export function DebtsList({
           Pendentes
         </Text>
 
-        {isLoading ? null : pendingDebts.length === 0 ? (
+        {showPlaceholder ? (
+          <SkeletonRows count={3} />
+        ) : pendingDebts.length === 0 ? (
           <EmptyState
             compact
             icon="people-outline"

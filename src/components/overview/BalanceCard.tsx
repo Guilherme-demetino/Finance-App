@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { Skeleton, SkeletonBlock } from "../Skeleton";
 import { Text, makeStyles, useTheme, type ThemeColors } from "../../theme";
 import { WARNING_THRESHOLD } from "../../utils/alerts";
 import { formatCurrency } from "../../utils/currency";
@@ -10,6 +11,8 @@ interface BalanceCardProps {
   totalExpense: number;
   /** Orçamento do mês; null = não definido (a barra não aparece). */
   budget: number | null;
+  /** Lendo o mês: mantém o cartão e os rótulos, com blocos cinza no lugar dos valores. */
+  isLoading?: boolean;
 }
 
 /**
@@ -42,11 +45,34 @@ export function budgetBarColor(usage: number, colors: ThemeColors): string {
  * Cartão principal do Início: o saldo do mês em destaque, entradas e saídas logo abaixo e,
  * com orçamento definido, quanto dele já foi usado. O mês e o ano estão no cabeçalho.
  */
-export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget }: BalanceCardProps) {
+export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, isLoading = false }: BalanceCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const usage = budgetUsage(totalExpense, budget);
   const percent = usage === null ? 0 : Math.round(usage * 100);
+
+  if (isLoading) {
+    return (
+      <View style={styles.card}>
+        <View style={styles.balance}>
+          <Text style={styles.label}>Saldo do mês</Text>
+          <Skeleton>
+            <SkeletonBlock width="55%" height={34} radius={10} style={styles.balanceSkeleton} />
+          </Skeleton>
+        </View>
+        <View style={styles.row}>
+          {["Receitas", "Despesas"].map((label) => (
+            <View key={label} style={styles.box}>
+              <Text style={styles.boxLabel}>{label}</Text>
+              <Skeleton>
+                <SkeletonBlock width="75%" height={16} style={styles.boxSkeleton} />
+              </Skeleton>
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.card}>
@@ -123,5 +149,8 @@ const useStyles = makeStyles(({ colors }) => ({
   budgetPercent: { color: colors.textPrimary, fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] },
   track: { height: 8, borderRadius: 999, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
   fill: { height: 8, borderRadius: 999 },
+  balanceSkeleton: { marginTop: 4 },
+  // Dentro da caixa (fundo surfaceAlt) o bloco usa a cor do contorno, senão some.
+  boxSkeleton: { marginTop: 4, backgroundColor: colors.border },
   budgetDetail: { color: colors.textMuted, fontSize: 12, fontVariant: ["tabular-nums"] },
 }));

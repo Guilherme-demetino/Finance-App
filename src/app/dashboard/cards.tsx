@@ -7,6 +7,7 @@ import { InvoiceImportModal } from "../../components/cards/InvoiceImportModal";
 import { InvoiceSection } from "../../components/cards/InvoiceSection";
 import { PurchaseFormModal } from "../../components/cards/PurchaseFormModal";
 import { ConfirmModal } from "../../components/ConfirmModal";
+import { SkeletonCard } from "../../components/Skeleton";
 import type { CreditCardInput } from "../../database/creditCards";
 import { useCreditCards, type ActionResult, type CardView, type PurchaseFormData } from "../../hooks/useCreditCards";
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
@@ -226,6 +227,14 @@ export default function CardsScreen() {
           <View style={styles.noticeBox} accessibilityRole="alert">
             <Text style={styles.noticeText}>{notice}</Text>
           </View>
+        ) : null}
+
+        {/* Primeira leitura dos cartões: dois cartões em blocos cinza no lugar da tela vazia. */}
+        {cards.isLoading ? (
+          <>
+            <SkeletonCard rows={3} />
+            <SkeletonCard rows={3} />
+          </>
         ) : null}
 
         {!cards.isLoading && cards.views.length === 0 ? (

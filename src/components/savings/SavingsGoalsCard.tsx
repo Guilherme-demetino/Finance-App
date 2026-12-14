@@ -12,6 +12,8 @@ import {
 import { describeOutlook, expectedSavingsPercent, savingsOutlook } from "../../utils/savingsOutlook";
 import { ConfirmModal } from "../ConfirmModal";
 import { GoalEditButton } from "../GoalEditButton";
+import { SkeletonRows } from "../Skeleton";
+import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { Text, makeStyles, useTheme } from "../../theme";
 
 interface SavingsGoalsCardProps {
@@ -50,6 +52,7 @@ export function SavingsGoalsCard({
   const { colors } = useTheme();
   const { button: iconButtonStyle } = useIconButtonStyles();
   const styles = useDashboardStyles();
+  const showPlaceholder = useLoadingPlaceholder(isLoading, goals.length > 0);
   const [goalToDelete, setGoalToDelete] = useState<SavingsGoalRow | null>(null);
 
   // Resumo de todas as metas juntas (só faz sentido com mais de uma).
@@ -96,7 +99,9 @@ export function SavingsGoalsCard({
       ) : null}
 
       <View style={{ marginTop: 12, gap: 20 }}>
-        {isLoading ? null : goals.length === 0 ? (
+        {showPlaceholder ? (
+          <SkeletonRows count={2} />
+        ) : goals.length === 0 ? (
           <TouchableOpacity
             onPress={onOpenCreate}
             style={{
