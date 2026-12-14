@@ -3,8 +3,8 @@ import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
-import { CategoryBudgetsCard } from "../../components/CategoryBudgetsCard";
-import { MonthlyBudgetCard } from "../../components/MonthlyBudgetCard";
+import { CategoryBudgetsCard } from "../../components/budget/CategoryBudgetsCard";
+import { MonthlyBudgetCard } from "../../components/budget/MonthlyBudgetCard";
 import { SavingsGoalsCard } from "../../components/savings/SavingsGoalsCard";
 
 import { useBudgetActions, useBudgetData } from "../../context/BudgetContext";

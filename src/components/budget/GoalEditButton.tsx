@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TouchableOpacity } from "react-native";
 
-import { Text, makeStyles, useTheme } from "../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
 
 interface GoalEditButtonProps {
   /** Descrição para leitores de tela, ex.: "Editar meta Viagem". */

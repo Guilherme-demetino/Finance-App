@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { useDashboardStyles } from "../styles/dashboardStyles";
-import { formatCurrency as formatCurrencyDisplay } from "../utils/currency";
-import { Text, TextInput, useTheme } from "../theme";
+import { useDashboardStyles } from "../../styles/dashboardStyles";
+import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
+import { Text, TextInput, useTheme } from "../../theme";
 
 interface MonthlyBudgetCardProps {
   budget: number | null;

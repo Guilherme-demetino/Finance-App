@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TouchableOpacity, View } from "react-native";
 
-import { AppButton } from "./AppButton";
-import type { CategoryBudgetItem } from "../hooks/useCategoryBudgets";
-import { Text, TextInput, useTheme } from "../theme";
-import { WARNING_THRESHOLD } from "../utils/alerts";
-import { formatCurrency as formatCurrencyDisplay } from "../utils/currency";
+import { AppButton } from "../AppButton";
+import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
+import { Text, TextInput, useTheme } from "../../theme";
+import { WARNING_THRESHOLD } from "../../utils/alerts";
+import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 
 interface CategoryGoalEditorProps {
   category: string;

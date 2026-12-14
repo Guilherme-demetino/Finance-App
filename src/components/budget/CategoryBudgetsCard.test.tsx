@@ -2,13 +2,13 @@ import React from "react";
 import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { CategoryBudgetItem } from "../hooks/useCategoryBudgets";
-import { formatCurrencyInput } from "../utils/currency";
+import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
+import { formatCurrencyInput } from "../../utils/currency";
 import { CategoryBudgetsCard } from "./CategoryBudgetsCard";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 // O formulário de categoria tem o banco por trás e testes próprios.
-jest.mock("./forms/CategoryModal", () => ({ CategoryModal: () => null }));
+jest.mock("../forms/CategoryModal", () => ({ CategoryModal: () => null }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

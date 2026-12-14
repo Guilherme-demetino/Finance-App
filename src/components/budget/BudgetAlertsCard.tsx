@@ -1,11 +1,11 @@
 import { View } from "react-native";
 
-import { AppButton } from "./AppButton";
-import { SettingsRow, SettingsSection, SettingsSwitch } from "./settings/Settings";
+import { AppButton } from "../AppButton";
+import { SettingsRow, SettingsSection, SettingsSwitch } from "../settings/Settings";
 
-import { useBudgetAlerts } from "../hooks/useBudgetAlerts";
-import { makeStyles, Text } from "../theme";
-import { WARNING_THRESHOLD } from "../utils/alerts";
+import { useBudgetAlerts } from "../../hooks/useBudgetAlerts";
+import { makeStyles, Text } from "../../theme";
+import { WARNING_THRESHOLD } from "../../utils/alerts";
 
 /**
  * Alertas de orçamento: uma notificação na hora em que o gasto do mês numa categoria (ou no

@@ -1,18 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import type { CategoryBudgetItem } from "../hooks/useCategoryBudgets";
-import { useDashboardStyles } from "../styles/dashboardStyles";
-import { formatCurrency as formatCurrencyDisplay } from "../utils/currency";
-import { CategoryModal } from "./forms/CategoryModal";
-import { ConfirmModal } from "./ConfirmModal";
+import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
+import { useDashboardStyles } from "../../styles/dashboardStyles";
+import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
+import { CategoryModal } from "../forms/CategoryModal";
+import { ConfirmModal } from "../ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
-import { Text, useTheme } from "../theme";
+import { Text, useTheme } from "../../theme";
 import { CategoryGoalEditor, CategoryGoalProgress } from "./CategoryGoalParts";
-import { IconButton } from "./AppButton";
-import { EmptyState } from "./EmptyState";
-import { SkeletonRows } from "./Skeleton";
-import { useLoadingPlaceholder } from "../hooks/useLoadingPlaceholder";
+import { IconButton } from "../AppButton";
+import { EmptyState } from "../EmptyState";
+import { SkeletonRows } from "../Skeleton";
+import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 
 interface CategoryBudgetsCardProps {
   items: CategoryBudgetItem[];

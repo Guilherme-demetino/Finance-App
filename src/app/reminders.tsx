@@ -1,7 +1,7 @@
 import { TouchableOpacity, View } from "react-native";
 
 import { AppButton } from "../components/AppButton";
-import { BudgetAlertsCard } from "../components/BudgetAlertsCard";
+import { BudgetAlertsCard } from "../components/budget/BudgetAlertsCard";
 import { useDueReminders } from "../hooks/useDueReminders";
 import { SettingsBlock, SettingsFooter, SettingsRow, SettingsSection, SettingsSwitch } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
