@@ -5,6 +5,7 @@ import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ConfirmModal } from "../components/ConfirmModal";
+import { EmptyState } from "../components/EmptyState";
 import { useTrash } from "../hooks/useTrash";
 import { makeStyles, Text, useTheme } from "../theme";
 import { formatCurrency } from "../utils/currency";
@@ -49,8 +50,11 @@ export default function TrashScreen() {
 
       {!isLoading && items.length === 0 ? (
         <View style={styles.emptyState}>
-          <Ionicons name="trash-outline" size={40} color={colors.textMuted} />
-          <Text style={styles.emptyText}>Nenhuma transação excluída no momento.</Text>
+          <EmptyState
+            icon="trash-bin-outline"
+            title="Lixeira vazia"
+            message="Transações apagadas ficam aqui por 30 dias, para você poder restaurar."
+          />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>

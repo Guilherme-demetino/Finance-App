@@ -8,6 +8,7 @@ import { CategoryModal } from "./forms/CategoryModal";
 import { ConfirmModal } from "./ConfirmModal";
 import { GoalEditButton } from "./GoalEditButton";
 import { Text, TextInput, useTheme } from "../theme";
+import { EmptyState } from "./EmptyState";
 
 interface CategoryBudgetsCardProps {
   items: CategoryBudgetItem[];
@@ -106,16 +107,14 @@ export function CategoryBudgetsCard({
 
       <View style={{ marginTop: 12, gap: 18 }}>
         {isLoading ? null : items.length === 0 ? (
-          <Text
-            style={{
-              color: colors.textMuted,
-              fontSize: 13,
-              textAlign: "center",
-              paddingVertical: 12,
-            }}
-          >
-            Crie categorias de despesa para poder definir metas.
-          </Text>
+          <EmptyState
+            compact
+            icon="pricetags-outline"
+            title="Nenhuma categoria de despesa"
+            message="Crie categorias de despesa para poder definir metas."
+            actionLabel="Criar categoria"
+            onAction={() => setIsAddCategoryOpen(true)}
+          />
         ) : (
           items.map((item) => {
             const isEditing = editingCategory === item.category;

@@ -6,6 +6,7 @@ import { SortModal, type SortOption } from "./FilterModals";
 import { SeriesManagerModal } from "./SeriesManagerModal";
 import { TransactionHistoryRow } from "./TransactionHistoryRow";
 import type { DisplayTransaction } from "../../types";
+import { EmptyState } from "../EmptyState";
 import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
 import { groupByDay } from "../../utils/historyGroups";
@@ -34,6 +35,10 @@ interface TransactionsHistoryListProps {
   isLoading?: boolean;
   searchText: string;
   setSearchText: (text: string) => void;
+  /** Ação do estado vazio quando ainda não há transação no período ("Nova transação"). */
+  onAddTransaction?: () => void;
+  /** Ação do estado vazio quando a busca/filtros escondem tudo: limpa os filtros avançados. */
+  onClearFilters?: () => void;
   /** Botão "Filtros", no começo da fileira de pílulas (filtros rápidos e ordem). */
   filtersButton?: ReactNode;
   /** Sob as pílulas: etiquetas dos filtros avançados ativos e o resumo. */
@@ -55,6 +60,8 @@ export function TransactionsHistoryList({
   isLoading = false,
   searchText,
   setSearchText,
+  onAddTransaction,
+  onClearFilters,
   filtersButton = null,
   filtersBar = null,
   hideDeleteAll = false,
@@ -200,60 +207,32 @@ export function TransactionsHistoryList({
           </Text>
         </Animated.View>
       ) : sortedTransactions.length === 0 ? (
-        <Animated.View
-          entering={FadeIn.duration(300)}
-          style={{
-            paddingVertical: 40,
-            paddingHorizontal: 24,
-            alignItems: "center",
-          }}
-        >
-          <View
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              backgroundColor: colors.surface,
-              borderWidth: 1,
-              borderColor: colors.surfaceAlt,
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
-            <Ionicons
-              name={
-                hasAnyTransactions ? "search-outline" : "receipt-outline"
+        <Animated.View entering={FadeIn.duration(300)}>
+          {hasAnyTransactions ? (
+            <EmptyState
+              icon="search-outline"
+              title="Nenhuma transação encontrada"
+              message="Tente ajustar a busca ou os filtros selecionados."
+              actionLabel={onClearFilters ? "Limpar busca e filtros" : undefined}
+              onAction={
+                onClearFilters
+                  ? () => {
+                      setSearchText("");
+                      setFilter("all");
+                      onClearFilters();
+                    }
+                  : undefined
               }
-              size={32}
-              color={colors.textFaint}
             />
-          </View>
-          <Text
-            style={{
-              color: colors.textPrimary,
-              fontSize: 15,
-              fontWeight: "bold",
-              textAlign: "center",
-              marginBottom: 4,
-            }}
-          >
-            {hasAnyTransactions
-              ? "Nenhuma transação encontrada"
-              : "Nenhuma transação ainda"}
-          </Text>
-          <Text
-            style={{
-              color: colors.textMuted,
-              fontSize: 13,
-              textAlign: "center",
-              lineHeight: 18,
-            }}
-          >
-            {hasAnyTransactions
-              ? "Tente ajustar a busca ou os filtros selecionados."
-              : "Toque no botão + para registrar sua primeira receita ou despesa."}
-          </Text>
+          ) : (
+            <EmptyState
+              icon="receipt-outline"
+              title="Nenhuma transação ainda"
+              message="Registre sua primeira receita ou despesa deste mês."
+              actionLabel={onAddTransaction ? "Nova transação" : undefined}
+              onAction={onAddTransaction}
+            />
+          )}
         </Animated.View>
       ) : groupedByDay ? (
         dayGroups.map((group) => (

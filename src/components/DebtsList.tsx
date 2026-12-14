@@ -7,6 +7,7 @@ import { formatCurrency as formatCurrencyDisplay } from "../utils/currency";
 import { parseDateString } from "../utils/dates";
 import { ConfirmModal } from "./ConfirmModal";
 import { Text, useTheme } from "../theme";
+import { EmptyState } from "./EmptyState";
 
 function isOverdue(dueDate: string, today: string): boolean {
   return parseDateString(dueDate).getTime() < parseDateString(today).getTime();
@@ -132,16 +133,14 @@ export function DebtsList({
         </Text>
 
         {isLoading ? null : pendingDebts.length === 0 ? (
-          <Text
-            style={{
-              color: colors.textMuted,
-              fontSize: 13,
-              textAlign: "center",
-              paddingVertical: 12,
-            }}
-          >
-            Nenhuma dívida ou empréstimo pendente.
-          </Text>
+          <EmptyState
+            compact
+            icon="people-outline"
+            title="Nenhuma dívida pendente"
+            message="Anote o que você emprestou ou pegou emprestado para não esquecer."
+            actionLabel="Adicionar dívida"
+            onAction={onOpenAddDebt}
+          />
         ) : (
           <View style={{ gap: 10 }}>
             {pendingDebts.map((debt) => {

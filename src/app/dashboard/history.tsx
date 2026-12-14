@@ -44,7 +44,7 @@ export default function DashboardHistoryScreen() {
   } = useTransactionsData();
   const scrollY = useScrollY();
   const { selectedAccount } = useAccountFilter();
-  const { handleOpenEditTransaction } = useTransactionActions();
+  const { handleOpenEditTransaction, openNewTransactionModal } = useTransactionActions();
 
   // A busca e os filtros só afetam esta tela; guardar o estado aqui evita re-renderizar o resto do dashboard a cada tecla.
   // Os filtros ficam salvos (o app reabre com os últimos usados); a busca por texto não.
@@ -135,6 +135,8 @@ export default function DashboardHistoryScreen() {
           />
         }
         onEditTransaction={handleOpenEditTransaction}
+        onAddTransaction={openNewTransactionModal}
+        onClearFilters={() => setFilters(EMPTY_HISTORY_FILTERS)}
         onDeleteTransaction={handleDeleteTransaction}
         onDeleteAll={handleDeleteAllTransactions}
         onDeleteSeriesFromHere={handleDeleteSeriesFromId}

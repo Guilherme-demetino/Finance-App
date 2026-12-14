@@ -79,7 +79,8 @@ afterEach(() => {
 describe("tela Lixeira", () => {
   it("vazia: mostra o estado sem itens", async () => {
     const tree = await mount();
-    expect(textOf(tree)).toContain("Nenhuma transação excluída no momento.");
+    expect(textOf(tree)).toContain("Lixeira vazia");
+    expect(textOf(tree)).toContain("Transações apagadas ficam aqui por 30 dias, para você poder restaurar.");
   });
 
   it("lista cada transação com valor, categoria, data e prazo restante", async () => {
