@@ -7,7 +7,7 @@ import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionsData } from "../context/TransactionsContext";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction, getAllTransactions } from "../database/transactions";
-import { useDataTransfer } from "../hooks/useDataTransfer";
+import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { enableProtection, getProtectionStatus } from "../services/backupProtection";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { createFakeProtectionDeps } from "../test/fakeBackupProtectionDeps";

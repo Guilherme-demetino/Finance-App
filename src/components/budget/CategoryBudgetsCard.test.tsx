@@ -2,7 +2,7 @@ import React from "react";
 import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
+import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
 import { formatCurrencyInput } from "../../utils/currency";
 import { CategoryBudgetsCard } from "./CategoryBudgetsCard";
 

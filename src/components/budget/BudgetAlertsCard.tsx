@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { AppButton } from "../common/AppButton";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "../settings/Settings";
 
-import { useBudgetAlerts } from "../../hooks/useBudgetAlerts";
+import { useBudgetAlerts } from "../../hooks/budget/useBudgetAlerts";
 import { makeStyles, Text } from "../../theme";
 import { WARNING_THRESHOLD } from "../../utils/alerts";
 

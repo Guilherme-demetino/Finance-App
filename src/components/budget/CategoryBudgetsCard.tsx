@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import type { CategoryBudgetItem } from "../../hooks/useCategoryBudgets";
+import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { CategoryModal } from "../forms/CategoryModal";

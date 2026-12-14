@@ -10,7 +10,7 @@ import { useTransactionsData } from "../context/TransactionsContext";
 import { getMeta } from "../database/appMeta";
 import { resetDatabase } from "../database/sqlite";
 import { createTransfer } from "../database/transfers";
-import { useDataTransfer } from "../hooks/useDataTransfer";
+import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { BUDGET_ALERT_META, enableBudgetAlerts } from "../services/budgetAlerts";
 import { realBudgetAlertDeps } from "../services/budgetAlertsDeps";
 import { createSqlJsDatabase } from "../test/sqliteFake";

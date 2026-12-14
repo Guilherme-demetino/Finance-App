@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
-import { useAlert } from "../../context/AlertContext";
-import { resetDatabase } from "../../database/sqlite";
-import { resetBudgetAlertState } from "../../services/budgetAlerts";
-import { realBudgetAlertDeps } from "../../services/budgetAlertsDeps";
-import { syncDueReminders } from "../../services/dueReminders";
-import { realDueReminderDeps } from "../../services/dueRemindersDeps";
-import { logError } from "../../utils/logger";
-import { clearPin } from "../../utils/security";
+import { useAlert } from "../../../context/AlertContext";
+import { resetDatabase } from "../../../database/sqlite";
+import { resetBudgetAlertState } from "../../../services/budgetAlerts";
+import { realBudgetAlertDeps } from "../../../services/budgetAlertsDeps";
+import { syncDueReminders } from "../../../services/dueReminders";
+import { realDueReminderDeps } from "../../../services/dueRemindersDeps";
+import { logError } from "../../../utils/logger";
+import { clearPin } from "../../../utils/security";
 
 /** Trocar o PIN (vai para a tela de segurança) e zerar o app inteiro, com confirmação. */
 export function useAppReset() {

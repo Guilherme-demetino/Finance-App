@@ -6,10 +6,10 @@ import {
   getProtectionStatus,
   type BackupProtectionDeps,
   type ProtectionStatus,
-} from "../services/backupProtection";
-import { realBackupProtectionDeps } from "../services/backupProtectionDeps";
-import { logError } from "../utils/logger";
-import { yieldToUi } from "../utils/yieldToUi";
+} from "../../services/backupProtection";
+import { realBackupProtectionDeps } from "../../services/backupProtectionDeps";
+import { logError } from "../../utils/logger";
+import { yieldToUi } from "../../utils/yieldToUi";
 
 /** Estado da proteção dos backups por senha para a tela: ligada, desligada ou com problema, e as ações. */
 export function useBackupProtection(deps: BackupProtectionDeps = realBackupProtectionDeps) {

@@ -2,8 +2,8 @@ import React from "react";
 import { Linking } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { ApkUpdateDeps } from "../services/apkUpdate";
-import { createFakeApkDeps, githubRelease } from "../test/fakeApkUpdateDeps";
+import type { ApkUpdateDeps } from "../../services/apkUpdate";
+import { createFakeApkDeps, githubRelease } from "../../test/fakeApkUpdateDeps";
 import { useApkUpdate } from "./useApkUpdate";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

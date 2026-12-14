@@ -17,7 +17,7 @@ import {
   createRemainingInstallments,
 } from "../database/transactions";
 import { getUser, updateUserAvatar } from "../database/users";
-import { markReleaseNotesSeen } from "../hooks/useReleaseNotes";
+import { markReleaseNotesSeen } from "../hooks/updates/useReleaseNotes";
 import { useIndexStyles } from "../styles/indexStyles";
 import type { DebtDraft, InstallmentDraft, RecurringDraft } from "../types";
 import { formatCurrencyInput } from "../utils/currency";

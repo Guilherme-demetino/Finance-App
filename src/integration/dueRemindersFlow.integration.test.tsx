@@ -7,7 +7,7 @@ import { useDebtsContext } from "../context/DebtsContext";
 import { useTransactionActions, useTransactionForm } from "../context/TransactionFormContext";
 import { useTransactionsData } from "../context/TransactionsContext";
 import { resetDatabase } from "../database/sqlite";
-import { useDataTransfer } from "../hooks/useDataTransfer";
+import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { REMINDER_META } from "../services/dueReminders";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { createFakeScheduler } from "../test/fakeReminderScheduler";

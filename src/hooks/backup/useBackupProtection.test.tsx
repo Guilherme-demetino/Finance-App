@@ -1,8 +1,8 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import type { BackupProtectionDeps } from "../services/backupProtection";
-import { createFakeProtectionDeps } from "../test/fakeBackupProtectionDeps";
+import type { BackupProtectionDeps } from "../../services/backupProtection";
+import { createFakeProtectionDeps } from "../../test/fakeBackupProtectionDeps";
 import { useBackupProtection } from "./useBackupProtection";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

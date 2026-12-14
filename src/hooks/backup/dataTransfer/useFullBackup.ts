@@ -1,12 +1,12 @@
-import { useAlert } from "../../context/AlertContext";
-import { readBackupData } from "../../database/backupTables";
-import { recordManualBackup } from "../../services/autoBackup";
-import { realAutoBackupDeps } from "../../services/autoBackupDeps";
-import { BackupProtectionError, protectBackupText } from "../../services/backupProtection";
-import { realBackupProtectionDeps } from "../../services/backupProtectionDeps";
-import { shareFile, writeCacheFile } from "../../services/shareFile";
-import { backupFileName, buildBackupFile, serializeBackup } from "../../utils/backup/backup";
-import { logError } from "../../utils/logger";
+import { useAlert } from "../../../context/AlertContext";
+import { readBackupData } from "../../../database/backupTables";
+import { recordManualBackup } from "../../../services/autoBackup";
+import { realAutoBackupDeps } from "../../../services/autoBackupDeps";
+import { BackupProtectionError, protectBackupText } from "../../../services/backupProtection";
+import { realBackupProtectionDeps } from "../../../services/backupProtectionDeps";
+import { shareFile, writeCacheFile } from "../../../services/shareFile";
+import { backupFileName, buildBackupFile, serializeBackup } from "../../../utils/backup/backup";
+import { logError } from "../../../utils/logger";
 
 /** Gerar o backup completo (com senha, se a proteção estiver ligada) e mandar para o compartilhamento. */
 export function useFullBackup() {

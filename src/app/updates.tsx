@@ -5,7 +5,7 @@ import { AppButton } from "../components/common/AppButton";
 import { SettingsRow, SettingsSection } from "../components/settings/Settings";
 import { SettingsScreen } from "../components/settings/SettingsScreen";
 import { CHANGELOG, type Release } from "../constants/changelog";
-import { useOtaUpdates } from "../hooks/useOtaUpdates";
+import { useOtaUpdates } from "../hooks/updates/useOtaUpdates";
 import { formatDateTime } from "../utils/dates";
 import { formatProgress } from "../utils/updates/otaUpdates";
 import { Text, makeStyles, useTheme } from "../theme";

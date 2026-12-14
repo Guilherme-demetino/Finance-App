@@ -1,7 +1,7 @@
 import { Directory } from "expo-file-system";
 import { useEffect, useState } from "react";
 
-import { useAlert } from "../context/AlertContext";
+import { useAlert } from "../../context/AlertContext";
 import {
   disableAutoBackup,
   getAutoBackupSettings,
@@ -9,9 +9,9 @@ import {
   saveBackupFolder,
   type AutoBackupResult,
   type AutoBackupSettings,
-} from "../services/autoBackup";
-import { realAutoBackupDeps } from "../services/autoBackupDeps";
-import { logError } from "../utils/logger";
+} from "../../services/autoBackup";
+import { realAutoBackupDeps } from "../../services/autoBackupDeps";
+import { logError } from "../../utils/logger";
 
 /** O seletor de pastas do Android avisa que o usuário desistiu lançando este erro. */
 function isPickerCancelled(error: unknown): boolean {

@@ -1,6 +1,6 @@
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
-import { useApkUpdate } from "../hooks/useApkUpdate";
+import { useApkUpdate } from "../hooks/updates/useApkUpdate";
 import { makeStyles, Text, useTheme } from "../theme";
 import { formatBytes } from "../utils/updates/apkUpdates";
 import { formatDateTime } from "../utils/dates";

@@ -4,9 +4,9 @@ import { useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { useProfile } from "../../context/ProfileContext";
-import { useAutoBackup } from "../../hooks/useAutoBackup";
-import { useBackupProtection } from "../../hooks/useBackupProtection";
-import { useDataTransfer } from "../../hooks/useDataTransfer";
+import { useAutoBackup } from "../../hooks/backup/useAutoBackup";
+import { useBackupProtection } from "../../hooks/backup/useBackupProtection";
+import { useDataTransfer } from "../../hooks/backup/useDataTransfer";
 import { describeRestore } from "../../utils/backup/backup";
 import { describeImportPlan } from "../../utils/statements/importSummary";
 import { AutoBackupModal } from "../profile/AutoBackupModal";

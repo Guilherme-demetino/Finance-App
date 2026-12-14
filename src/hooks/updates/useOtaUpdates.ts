@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useState } from "react";
 
-import { CHANGELOG, type Release } from "../constants/changelog";
+import { CHANGELOG, type Release } from "../../constants/changelog";
 import {
   describeRunningUpdate,
   describeUpdateError,
@@ -11,8 +11,8 @@ import {
   newerReleases,
   releaseNotesFromManifest,
   type RunningUpdateInfo,
-} from "../utils/updates/otaUpdates";
-import { logError } from "../utils/logger";
+} from "../../utils/updates/otaUpdates";
+import { logError } from "../../utils/logger";
 
 export type UpdatePhase =
   | "idle"

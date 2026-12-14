@@ -1,8 +1,8 @@
 import { createContext, useMemo, type ReactNode } from "react";
 
 import { useStableCallback } from "../hooks/useStableCallback";
-import { useBudget } from "../hooks/useBudget";
-import { useCategoryBudgets } from "../hooks/useCategoryBudgets";
+import { useBudget } from "../hooks/budget/useBudget";
+import { useCategoryBudgets } from "../hooks/budget/useCategoryBudgets";
 import { useMonthComparison } from "../hooks/useMonthComparison";
 import { logError } from "../utils/logger";
 import { useAccountFilter } from "./AccountFilterContext";

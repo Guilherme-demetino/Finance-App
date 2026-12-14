@@ -21,7 +21,7 @@ import { ReleaseNotesModal } from "../../components/common/ReleaseNotesModal";
 
 import { DashboardProviders } from "../../context/DashboardProviders";
 import { FormSheetHostContext } from "../../context/FormSheetHostContext";
-import { useReleaseNotes } from "../../hooks/useReleaseNotes";
+import { useReleaseNotes } from "../../hooks/updates/useReleaseNotes";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { applyAppFont, useTheme } from "../../theme";
 

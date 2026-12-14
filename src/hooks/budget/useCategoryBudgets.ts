@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { CATEGORY_COLORS } from "../constants/colors";
-import { deleteCategory, getAllCategories } from "../database/categories";
+import { CATEGORY_COLORS } from "../../constants/colors";
+import { deleteCategory, getAllCategories } from "../../database/categories";
 import {
   getCategoryBudgets,
   removeCategoryBudget,
   setCategoryBudget,
-} from "../database/categoryBudgets";
-import type { EnrichedTransaction } from "../types";
-import { getMonthNumber } from "../utils/dates";
-import { DEFAULT_CATEGORY_COLORS } from "./useTransactions";
-import { logError } from "../utils/logger";
+} from "../../database/categoryBudgets";
+import type { EnrichedTransaction } from "../../types";
+import { getMonthNumber } from "../../utils/dates";
+import { DEFAULT_CATEGORY_COLORS } from "../useTransactions";
+import { logError } from "../../utils/logger";
 
 export interface CategoryBudgetItem {
   /** null quando a categoria não existe (mais) na tabela categories — só apareceu por causa de transações/meta antigas. */

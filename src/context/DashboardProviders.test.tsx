@@ -73,8 +73,8 @@ const mockProfileHook = {
 jest.mock("../hooks/useTransactions", () => ({
   useTransactions: () => mockTransactionsHook,
 }));
-jest.mock("../hooks/useBudget", () => ({ useBudget: () => mockBudgetHook }));
-jest.mock("../hooks/useCategoryBudgets", () => ({
+jest.mock("../hooks/budget/useBudget", () => ({ useBudget: () => mockBudgetHook }));
+jest.mock("../hooks/budget/useCategoryBudgets", () => ({
   useCategoryBudgets: () => mockCategoryBudgetsHook,
 }));
 jest.mock("../hooks/useMonthComparison", () => ({

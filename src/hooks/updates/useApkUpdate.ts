@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
 import { Linking } from "react-native";
 
-import { checkApkUpdate, downloadApkUpdate, type ApkUpdateDeps } from "../services/apkUpdate";
-import { realApkUpdateDeps } from "../services/apkUpdateDeps";
+import { checkApkUpdate, downloadApkUpdate, type ApkUpdateDeps } from "../../services/apkUpdate";
+import { realApkUpdateDeps } from "../../services/apkUpdateDeps";
 import {
   describeApkError,
   downloadFraction,
   type ApkRelease,
   type ApkStage,
-} from "../utils/updates/apkUpdates";
-import { logError } from "../utils/logger";
+} from "../../utils/updates/apkUpdates";
+import { logError } from "../../utils/logger";
 
 export type ApkPhase =
   | "idle"

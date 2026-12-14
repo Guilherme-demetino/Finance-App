@@ -7,7 +7,7 @@ import { useTransactionsData } from "../context/TransactionsContext";
 import { readBackupData } from "../database/backupTables";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction, getAllTransactions, importTransactions } from "../database/transactions";
-import { useDataTransfer } from "../hooks/useDataTransfer";
+import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import { buildBackupFile, serializeBackup } from "../utils/backup/backup";
 import { planPdfImport } from "../utils/statements/bankPdf";

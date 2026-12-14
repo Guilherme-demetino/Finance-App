@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { CHANGELOG } from "../constants/changelog";
+import { CHANGELOG } from "../../constants/changelog";
 import { useOtaUpdates } from "./useOtaUpdates";
 
 // Estado do "expo-updates" de mentira. O módulo é um objeto com getters

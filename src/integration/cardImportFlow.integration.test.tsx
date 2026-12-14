@@ -8,7 +8,7 @@ import { getAllCardPayments, getAllCardPurchases } from "../database/creditCards
 import { resetDatabase } from "../database/sqlite";
 import { getAllTransactions } from "../database/transactions";
 import { useCreditCards } from "../hooks/useCreditCards";
-import { useDataTransfer } from "../hooks/useDataTransfer";
+import { useDataTransfer } from "../hooks/backup/useDataTransfer";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import type { CreditCardRow } from "../types";
 import { planCardImport } from "../utils/cardImport";
