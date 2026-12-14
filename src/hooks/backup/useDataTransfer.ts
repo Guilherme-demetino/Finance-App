@@ -6,7 +6,7 @@ import { useStatementImport } from "./dataTransfer/useStatementImport";
 
 /**
  * Exportar (PDF/CSV), backup completo, restaurar, importar extrato, trocar o PIN e zerar o app:
- * tudo que o menu do perfil dispara. Cada ação vive no próprio hook em hooks/dataTransfer;
+ * tudo que o menu do perfil dispara. Cada ação vive no próprio hook em hooks/backup/dataTransfer;
  * este só junta tudo para o menu (fechar o próprio menu é com quem chama).
  */
 export function useDataTransfer() {

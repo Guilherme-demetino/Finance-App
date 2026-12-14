@@ -35,17 +35,22 @@ App de finanças pessoais para Android, feito com [Expo](https://expo.dev). Tudo
 ```
 src/
   app/          rotas (expo-router) — telas e navegação
-  components/   componentes de UI, agrupados por domínio (transactions, overview, forms, profile, onboarding...)
+  components/   componentes de UI por domínio (transactions, overview, budget, debts, creditCards, savings,
+                subscriptions, profile, settings, onboarding...); common/ tem as peças genéricas
+                (AppButton, EmptyState, Skeleton, ConfirmModal...)
   context/      estado global em React Context (por período, contas, transações, dívidas...)
-  hooks/        hooks reutilizáveis por cima do context/database
+  hooks/        hooks reutilizáveis por cima do context/database (updates/, backup/, budget/ por domínio)
   database/     acesso direto ao SQLite (uma função por tabela/consulta)
-  services/     orquestração com efeitos colaterais (notificações, backup, widgets) — a peça "Deps" real
-  utils/        lógica pura, sem I/O — o grosso da cobertura de testes vive aqui
+  services/     orquestração com efeitos colaterais — a peça "Deps" real (updates/, backup/, notifications/)
+  utils/        lógica pura, sem I/O — o grosso da cobertura de testes vive aqui (budget/, creditCards/,
+                history/, savings/, backup/, statements/, updates/ por domínio)
   widgets/      widgets de tela inicial do Android (rodam fora da árvore React)
   theme/        cores, tipografia e o hook useTheme()
   constants/    categorias padrão, changelog do app
   integration/  testes de fluxo ponta a ponta (várias telas/contexts juntos)
 ```
+
+Arquivo novo vai para a pasta do domínio; pasta nova só com 3+ arquivos do mesmo assunto.
 
 Camadas: `utils/` (puro) → `database/` (SQLite) → `context/` (estado React) → `hooks/` → `components/`/`app/`. Um serviço com efeito colateral (notificação, widget, backup) separa a lógica pura (`utils/`) da parte "real" (`services/xDeps.ts`), para poder testar a lógica sem mockar o mundo inteiro.
 
