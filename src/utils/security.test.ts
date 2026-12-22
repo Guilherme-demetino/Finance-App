@@ -7,6 +7,7 @@ import {
 } from "./security";
 
 const mockStore = new Map<string, string>();
+const mockClock = { now: 1000 };
 
 jest.mock("expo-secure-store", () => ({
   getItemAsync: async (key: string) => mockStore.get(key) ?? null,
@@ -17,6 +18,8 @@ jest.mock("expo-secure-store", () => ({
     mockStore.delete(key);
   },
 }));
+
+jest.mock("./monotonicClock", () => ({ monotonicNow: () => mockClock.now }));
 
 describe("contador de tentativas do PIN", () => {
   beforeEach(() => mockStore.clear());
@@ -34,6 +37,13 @@ describe("contador de tentativas do PIN", () => {
       failures: 5,
       lockedUntil: 31_000,
     });
+  });
+
+  it("depois de reiniciar o celular, o bloqueio recomeça e fica gravado", async () => {
+    await saveLockoutState({ failures: 5, lockedUntil: 9_000_000 });
+    const expected = { failures: 5, lockedUntil: 31_000 };
+    await expect(getLockoutState()).resolves.toEqual(expected);
+    expect(JSON.parse(mockStore.get("finance_app_pin_lockout")!)).toEqual(expected);
   });
 
   it("dado corrompido não trava o app: volta para vazio", async () => {

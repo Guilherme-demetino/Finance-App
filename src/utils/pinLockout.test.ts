@@ -6,6 +6,7 @@ import {
   lockDurationMs,
   registerFailure,
   remainingLockMs,
+  resumeLockout,
   type LockoutState,
 } from "./pinLockout";
 
@@ -76,6 +77,30 @@ describe("remainingLockMs", () => {
 
   it("estado sem bloqueio não tem tempo restante", () => {
     expect(remainingLockMs(EMPTY_LOCKOUT, NOW)).toBe(0);
+  });
+});
+
+describe("resumeLockout", () => {
+  it("app reaberto: o bloqueio segue de onde estava, e o já vencido continua vencido", () => {
+    const state = failTimes(5);
+    expect(resumeLockout(state, NOW + 10_000)).toBe(state);
+    expect(resumeLockout(state, NOW + 40_000)).toBe(state);
+  });
+
+  it("celular reiniciado (o relógio volta a zero): o bloqueio recomeça inteiro e termina", () => {
+    const state = resumeLockout(failTimes(9), 5_000);
+    expect(state).toEqual({ failures: 9, lockedUntil: 5_000 + 3_600_000 });
+    expect(remainingLockMs(state, 5_000 + 3_600_000)).toBe(0);
+  });
+
+  it("registro da versão antiga, com a hora do celular: recomeça sem prender por anos", () => {
+    const old = { failures: 5, lockedUntil: 1_790_000_000_000 };
+    expect(resumeLockout(old, NOW).lockedUntil).toBe(NOW + 30_000);
+  });
+
+  it("sem bloqueio não inventa um", () => {
+    expect(resumeLockout(EMPTY_LOCKOUT, 0)).toBe(EMPTY_LOCKOUT);
+    expect(resumeLockout(failTimes(4), 0).lockedUntil).toBe(0);
   });
 });
 

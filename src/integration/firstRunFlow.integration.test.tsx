@@ -5,7 +5,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import SecurityScreen from "../app/security";
 import WelcomeScreen from "../app/index";
 import { getUser } from "../database/users";
-import { resetDatabase } from "../database/sqlite";
+import { getDatabase, resetDatabase } from "../database/sqlite";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 import { clearPin, getStoredPin } from "../utils/security";
 
@@ -189,6 +189,18 @@ describe("primeira abertura: nome, PIN e desbloqueio", () => {
     await mountScreen(WelcomeScreen);
 
     expect(mockReplace).toHaveBeenCalledWith("/security");
+  });
+});
+
+describe("PIN perdido (o banco veio pelo backup do Android, o PIN não)", () => {
+  it.each([
+    ["transactions", "INSERT INTO transactions (amount, date, description, type, category_id) VALUES (1, '01/01/2026', 'x', 'expense', 'x')"],
+    ["debts", "INSERT INTO debts (person, amount, type, date) VALUES ('x', 1, 'x', '01/01/2026')"],
+  ])("com dados em %s, não oferece criar um PIN livremente", async (_table, sql) => {
+    (await getDatabase()).runSync(sql);
+    const tree = await mountScreen(SecurityScreen);
+    expect(texts(tree)).toContain("Seu PIN não está neste celular");
+    expect(texts(tree)).not.toContain("Crie seu PIN");
   });
 });
 

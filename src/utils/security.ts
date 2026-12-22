@@ -1,6 +1,8 @@
 import * as SecureStore from "expo-secure-store";
 
-import { EMPTY_LOCKOUT, type LockoutState } from "./pinLockout";
+import { logError } from "./logger";
+import { monotonicNow } from "./monotonicClock";
+import { EMPTY_LOCKOUT, resumeLockout, type LockoutState } from "./pinLockout";
 
 const PIN_STORAGE_KEY = "finance_app_pin";
 const LOCKOUT_STORAGE_KEY = "finance_app_pin_lockout";
@@ -28,8 +30,10 @@ export async function hasPinConfigured(): Promise<boolean> {
 /**
  * Contador de tentativas erradas do PIN. Fica no SecureStore junto do PIN, então
  * sobrevive a fechar e abrir o app: sem isso, bastaria reiniciar para zerar.
+ * Um bloqueio que precisou recomeçar (ver `resumeLockout`) já volta gravado.
  */
 export async function getLockoutState(): Promise<LockoutState> {
+  let saved: LockoutState;
   try {
     const raw = await SecureStore.getItemAsync(LOCKOUT_STORAGE_KEY);
     if (!raw) return EMPTY_LOCKOUT;
@@ -43,10 +47,16 @@ export async function getLockoutState(): Promise<LockoutState> {
     ) {
       return EMPTY_LOCKOUT;
     }
-    return { failures: parsed.failures, lockedUntil: parsed.lockedUntil };
+    saved = { failures: parsed.failures, lockedUntil: parsed.lockedUntil };
   } catch {
     return EMPTY_LOCKOUT;
   }
+
+  const resumed = resumeLockout(saved, monotonicNow());
+  if (resumed !== saved) {
+    await saveLockoutState(resumed).catch((error) => logError("Erro ao gravar o bloqueio do PIN:", error));
+  }
+  return resumed;
 }
 
 export async function saveLockoutState(state: LockoutState): Promise<void> {

@@ -289,6 +289,8 @@ describe("fluxos normais", () => {
     await openUnlocked();
     await act(async () => reset.handleChangePIN());
     await settle();
+    expect(screenText()).toContain("Digite seu PIN atual");
+    await typePin("1234");
     expect(screenText()).toContain(EXPECT_NEW_PIN);
     await typePin("5678");
     await settle(1100);
@@ -371,8 +373,11 @@ describe("volta ao app", () => {
     await openUnlocked();
     await act(async () => reset.handleChangePIN());
     await settle();
+    await typePin("1234");
+    expect(screenText()).toContain(EXPECT_NEW_PIN);
     await leaveFor(61_000);
     expect(screenText()).toContain(EXPECT_LOCKED);
+    expect(screenText()).not.toContain("PIN atual");
     expect(screenText()).not.toContain(EXPECT_NEW_PIN);
     await typePin("1234");
     expect(screenText()).toContain("tela:dashboard/index");

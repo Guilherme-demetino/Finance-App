@@ -656,5 +656,16 @@
       "Corrigido: a troca de PIN só abre para quem já desbloqueou o app.",
       "Depois de 1 minuto fora, o botão voltar também não mostra mais a tela que estava aberta sem pedir o PIN."
     ]
+  },
+  {
+    "id": 70,
+    "date": "22/12/2026",
+    "title": "PIN mais forte",
+    "items": [
+      "O botão da digital não aceita mais a senha do celular: para entrar, só a biometria ou o PIN do app.",
+      "Trocar o PIN agora pede antes o PIN atual ou a digital.",
+      "Mudar a hora do celular não encurta mais o bloqueio depois de vários PINs errados.",
+      "Se o app for para outro celular e o PIN não vier junto, só dá para criar outro depois de confirmar com a digital ou a senha do celular."
+    ]
   }
 ]

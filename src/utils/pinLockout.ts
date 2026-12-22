@@ -10,7 +10,7 @@
 export interface LockoutState {
   /** Tentativas erradas seguidas desde o último desbloqueio. */
   failures: number;
-  /** Até quando (ms desde 1970) o PIN fica bloqueado; 0 = não está bloqueado. */
+  /** Até quando o PIN fica bloqueado, no relógio de `monotonicNow` (não a hora do celular); 0 = não está bloqueado. */
   lockedUntil: number;
 }
 
@@ -42,9 +42,16 @@ export function registerFailure(state: LockoutState, now: number): LockoutState 
 }
 
 /**
- * Quanto falta de bloqueio. Nunca passa da duração do bloqueio atual: se o
- * relógio do aparelho for atrasado por engano, o app não fica preso por horas.
+ * O estado lido do aparelho, acertado para o relógio de agora. Se o celular reiniciou (o relógio voltou a zero) ou o
+ * registro é de uma versão que usava a hora do celular, não dá para saber quanto passou: o bloqueio recomeça inteiro.
  */
+export function resumeLockout(state: LockoutState, now: number): LockoutState {
+  const duration = lockDurationMs(state.failures);
+  if (state.lockedUntil - now <= duration) return state;
+  return { ...state, lockedUntil: now + duration };
+}
+
+/** Quanto falta de bloqueio. Nunca passa da duração do bloqueio atual. */
 export function remainingLockMs(state: LockoutState, now: number): number {
   if (state.lockedUntil <= 0) return 0;
   const remaining = state.lockedUntil - now;
