@@ -7,6 +7,7 @@ import { resetBudgetAlertState } from "../../../services/notifications/budgetAle
 import { realBudgetAlertDeps } from "../../../services/notifications/budgetAlertsDeps";
 import { syncDueReminders } from "../../../services/notifications/dueReminders";
 import { realDueReminderDeps } from "../../../services/notifications/dueRemindersDeps";
+import { setAppLockStatus } from "../../../services/appLock";
 import { logError } from "../../../utils/logger";
 import { clearPin } from "../../../utils/security";
 
@@ -34,6 +35,7 @@ export function useAppReset() {
       syncDueReminders(realDueReminderDeps).catch((error) =>
         logError("Erro ao cancelar os lembretes de vencimento:", error),
       );
+      setAppLockStatus("locked");
       router.replace("/"); // Volta para a tela de boas-vindas
     } catch (error) {
       logError("Erro ao zerar dados:", error);

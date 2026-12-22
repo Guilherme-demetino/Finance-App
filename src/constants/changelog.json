@@ -646,5 +646,15 @@
       "Corrigido: o botão voltar do Android agora fecha a janela de editar o nome e o panorama do ano.",
       "O comparativo mensal mostra as porcentagens com uma casa decimal, como no resto do app (ex.: \"12,5% a mais\")."
     ]
+  },
+  {
+    "id": 69,
+    "date": "22/12/2026",
+    "title": "PIN vale também para links",
+    "items": [
+      "Corrigido: um link para o app podia abrir suas telas sem pedir o PIN. Agora, sem desbloquear, só abrem as boas-vindas e a tela de PIN.",
+      "Corrigido: a troca de PIN só abre para quem já desbloqueou o app.",
+      "Depois de 1 minuto fora, o botão voltar também não mostra mais a tela que estava aberta sem pedir o PIN."
+    ]
   }
 ]

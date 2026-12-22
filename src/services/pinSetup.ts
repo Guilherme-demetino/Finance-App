@@ -19,7 +19,7 @@ export async function resolvePinState(isChangeFlow: boolean): Promise<PinState> 
     const existingPin = await getStoredPin();
 
     if (isChangeFlow) {
-      // Troca de PIN: o usuário já está autenticado, sempre pede um novo.
+      // Troca de PIN: o usuário já está autenticado (a tela confere), sempre pede um novo.
       return { hadExistingPin: !!existingPin, isSettingUp: true };
     }
 

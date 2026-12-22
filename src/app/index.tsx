@@ -25,7 +25,7 @@ export default function WelcomeScreen() {
     setAlertVisible(true);
   };
 
-  const checkIfUserExists = async () => {
+  const checkIfUserExists = async (isCancelled: () => boolean) => {
     try {
       // Verifica se já existe um PIN salvo (SecureStore, ou um PIN
       // legado ainda não migrado no SQLite). Se sim, vai direto pedir a senha!
@@ -34,11 +34,13 @@ export default function WelcomeScreen() {
         logError("Erro ao verificar PIN:", error);
         return true;
       });
+      if (isCancelled()) return;
       if (hasPin) {
         router.replace("/security");
         return;
       }
       const legacyPin = await getLegacyPin();
+      if (isCancelled()) return;
       if (legacyPin) {
         router.replace("/security");
         return;
@@ -46,6 +48,7 @@ export default function WelcomeScreen() {
 
       // Se não tem PIN, verifica se já tem nome salvo (liberamos o nome Guilherme agora!)
       const user = await getUser();
+      if (isCancelled()) return;
       if (
         user &&
         user.name &&
@@ -60,7 +63,12 @@ export default function WelcomeScreen() {
   };
 
   useEffect(() => {
-    checkIfUserExists();
+    // Se a tela já saiu (ex.: o app travou e foi para o PIN), não navega de novo por cima.
+    let cancelled = false;
+    checkIfUserExists(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- roda só na montagem
   }, []);
 

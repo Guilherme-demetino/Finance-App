@@ -19,6 +19,7 @@ import {
 import { getUser, updateUserAvatar } from "../database/users";
 import { markReleaseNotesSeen } from "../hooks/updates/useReleaseNotes";
 import { useIndexStyles } from "../styles/indexStyles";
+import { setAppLockStatus } from "../services/appLock";
 import type { DebtDraft, InstallmentDraft, RecurringDraft } from "../types";
 import { formatCurrencyInput } from "../utils/currency";
 import { formatDateToString } from "../utils/dates";
@@ -143,7 +144,11 @@ export default function OnboardingScreen() {
     }
   };
 
-  const goToDashboard = () => router.replace("/dashboard");
+  const goToDashboard = () => {
+    // Fim do primeiro acesso: libera o resto do app, e a trava de 1 minuto passa a valer.
+    setAppLockStatus("unlocked");
+    router.replace("/dashboard");
+  };
 
   const handleFinish = async () => {
     setIsSaving(true);

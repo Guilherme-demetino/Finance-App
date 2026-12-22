@@ -6,6 +6,7 @@ import { TouchableOpacity, View } from "react-native";
 import { AppButton } from "../components/common/AppButton";
 import { CustomAlert } from "../components/common/CustomAlert";
 import { PIN_LENGTH, PinDots, PinKeypad } from "../components/security/PinKeypad";
+import { getAppLockStatus, setAppLockStatus, useAppLockStatus } from "../services/appLock";
 import { resolvePinState, type PinState } from "../services/pinSetup";
 import { logError } from "../utils/logger";
 import {
@@ -24,12 +25,23 @@ import { Text, makeStyles, useTheme } from "../theme";
 // Fora do componente: o lint do React Compiler não aceita chamar Date.now() direto dentro dos handlers.
 const nowMs = () => Date.now();
 
+/**
+ * Trocar o PIN só vale para quem já desbloqueou: `mode=change` também chega por link (myapp://security?mode=change).
+ * Decidido ao abrir a tela; se o app travar com a troca aberta, ela volta a pedir o PIN atual.
+ */
 export default function SecurityScreen() {
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const lockStatus = useAppLockStatus();
+  const [isChangeFlow, setIsChangeFlow] = useState(() => mode === "change" && lockStatus === "unlocked");
+  if (isChangeFlow && lockStatus !== "unlocked") setIsChangeFlow(false);
+
+  return <PinScreen key={isChangeFlow ? "change" : "unlock"} isChangeFlow={isChangeFlow} />;
+}
+
+function PinScreen({ isChangeFlow }: { isChangeFlow: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const isChangeFlow = mode === "change";
   const [pin, setPin] = useState("");
   const [storedPin, setStoredPin] = useState<string | null>(null);
   const [isSettingUp, setIsSettingUp] = useState(false);
@@ -68,6 +80,7 @@ export default function SecurityScreen() {
       if (result.success) {
         // A biometria é do sistema (que tem os próprios limites) e vale como desbloqueio.
         await clearLockoutState();
+        setAppLockStatus("unlocked");
         router.replace("/dashboard");
       }
     } catch (error) {
@@ -116,7 +129,7 @@ export default function SecurityScreen() {
     return () => {
       cancelled = true;
     };
-    // isChangeFlow vem da rota e não muda durante a vida da tela: roda só na montagem.
+    // isChangeFlow remonta a tela (key) e não muda durante a vida da tela: roda só na montagem.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -151,6 +164,8 @@ export default function SecurityScreen() {
   const processPin = async (enteredPin: string) => {
     try {
       if (isSettingUp) {
+        // O app pode ter travado depois da última tecla: sem desbloqueio, não troca o PIN.
+        if (isChangeFlow && getAppLockStatus() !== "unlocked") return;
         await savePin(enteredPin);
 
         showAlert("Sucesso", "PIN de segurança cadastrado com sucesso!");
@@ -158,11 +173,13 @@ export default function SecurityScreen() {
         // pelo pré-cadastro antes de cair no dashboard.
         const isFirstTimeSetup = !isChangeFlow && !hadExistingPin;
         setTimeout(() => {
+          if (isFirstTimeSetup) setAppLockStatus("onboarding");
           router.replace(isFirstTimeSetup ? "/onboarding" : "/dashboard");
         }, 1000);
       } else {
         if (enteredPin === storedPin) {
           await clearLockoutState();
+          setAppLockStatus("unlocked");
           router.replace("/dashboard");
         } else {
           const attemptAt = nowMs();
