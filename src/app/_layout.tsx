@@ -115,7 +115,8 @@ export default function RootLayout() {
         )
           return;
 
-        const pinConfigured = await hasPinConfigured();
+        // Na dúvida (falha ao ler), trava: a tela de PIN mostra o erro e deixa tentar de novo.
+        const pinConfigured = await hasPinConfigured().catch(() => true);
         if (pinConfigured) {
           router.replace("/security");
         }

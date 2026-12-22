@@ -636,5 +636,15 @@
       "O botão \"Novo cartão\" ganhou o ícone de cartão, para não parecer o + flutuante, que lança uma transação.",
       "Sem cartões, a tela mostra o mesmo estado vazio do resto do app, com o botão \"Adicionar cartão\"."
     ]
+  },
+  {
+    "id": 68,
+    "date": "22/12/2026",
+    "title": "PIN mais seguro e ajustes",
+    "items": [
+      "Corrigido: se o app não conseguir ler o seu PIN, ele mostra o erro com \"Tentar de novo\", em vez de deixar criar um PIN novo.",
+      "Corrigido: o botão voltar do Android agora fecha a janela de editar o nome e o panorama do ano.",
+      "O comparativo mensal mostra as porcentagens com uma casa decimal, como no resto do app (ex.: \"12,5% a mais\")."
+    ]
   }
 ]

@@ -3,9 +3,10 @@ import * as LocalAuthentication from "expo-local-authentication";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
+import { AppButton } from "../components/common/AppButton";
 import { CustomAlert } from "../components/common/CustomAlert";
 import { PIN_LENGTH, PinDots, PinKeypad } from "../components/security/PinKeypad";
-import { resolvePinState } from "../services/pinSetup";
+import { resolvePinState, type PinState } from "../services/pinSetup";
 import { logError } from "../utils/logger";
 import {
   attemptsBeforeFirstLock,
@@ -37,6 +38,9 @@ export default function SecurityScreen() {
   // um PIN salvo). Usar isso pro botão de voltar em vez do parâmetro de
   // rota evita depender de o "mode=change" sobreviver à navegação.
   const [hadExistingPin, setHadExistingPin] = useState(false);
+  // A leitura do PIN falhou: no lugar do teclado, o erro com "Tentar de novo".
+  const [readFailed, setReadFailed] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
   // Bloqueio progressivo depois de PINs errados seguidos (só vale para digitar o PIN, não para cadastrar).
   const [lockout, setLockout] = useState<LockoutState>(EMPTY_LOCKOUT);
@@ -71,14 +75,29 @@ export default function SecurityScreen() {
     }
   };
 
+  const applyPinState = (state: PinState) => {
+    if (state.hadExistingPin !== undefined) setHadExistingPin(state.hadExistingPin);
+    if (state.storedPin !== undefined) setStoredPin(state.storedPin);
+    setIsSettingUp(state.isSettingUp);
+    setReadFailed(state.readFailed ?? false);
+  };
+
+  const handleRetryRead = async () => {
+    setIsRetrying(true);
+    const state = await resolvePinState(isChangeFlow);
+    // O bloqueio por tentativas também pode ter falhado na abertura: relê antes de liberar o teclado.
+    setLockout(await getLockoutState());
+    setNow(nowMs());
+    applyPinState(state);
+    setPin("");
+    setIsRetrying(false);
+  };
+
   useEffect(() => {
     let cancelled = false;
 
     resolvePinState(isChangeFlow).then((state) => {
-      if (cancelled) return;
-      if (state.hadExistingPin !== undefined) setHadExistingPin(state.hadExistingPin);
-      if (state.storedPin !== undefined) setStoredPin(state.storedPin);
-      setIsSettingUp(state.isSettingUp);
+      if (!cancelled) applyPinState(state);
     });
 
     getLockoutState().then((state) => {
@@ -174,6 +193,31 @@ export default function SecurityScreen() {
       setPin("");
     }
   };
+
+  if (readFailed) {
+    return (
+      <View style={styles.container}>
+        <Ionicons name="alert-circle-outline" size={48} color={colors.expense} style={{ marginBottom: 16 }} />
+        <Text style={styles.title}>Não foi possível ler seu PIN</Text>
+        <Text style={styles.subtitle}>
+          Seus dados continuam salvos. Tente de novo; se o erro continuar, feche o app e abra outra vez.
+        </Text>
+        <View style={styles.readFailedActions}>
+          <AppButton variant="primary" label="Tentar de novo" onPress={handleRetryRead} loading={isRetrying} />
+          {isBiometricSupported ? (
+            <AppButton
+              variant="outline"
+              icon="finger-print-outline"
+              label="Entrar com a digital"
+              onPress={handleBiometricAuth}
+              disabled={isRetrying}
+            />
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {isSettingUp && hadExistingPin && (
@@ -259,6 +303,11 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
     fontSize: 15,
     marginBottom: 32,
     textAlign: "center",
+  },
+  readFailedActions: {
+    width: "100%",
+    maxWidth: 300,
+    gap: 12,
   },
   lockedText: {
     color: colors.expense,

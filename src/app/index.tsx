@@ -29,9 +29,17 @@ export default function WelcomeScreen() {
     try {
       // Verifica se já existe um PIN salvo (SecureStore, ou um PIN
       // legado ainda não migrado no SQLite). Se sim, vai direto pedir a senha!
-      const hasPin = await hasPinConfigured();
+      // Se a leitura falhar, vai para a tela de PIN (que mostra o erro e tenta de novo), e não para o primeiro acesso.
+      const hasPin = await hasPinConfigured().catch((error) => {
+        logError("Erro ao verificar PIN:", error);
+        return true;
+      });
+      if (hasPin) {
+        router.replace("/security");
+        return;
+      }
       const legacyPin = await getLegacyPin();
-      if (hasPin || legacyPin) {
+      if (legacyPin) {
         router.replace("/security");
         return;
       }

@@ -6,6 +6,8 @@ export interface PinState {
   isSettingUp: boolean;
   storedPin?: string;
   hadExistingPin?: boolean;
+  /** Não deu para ler o PIN: a tela mostra o erro e deixa tentar de novo, sem cadastrar outro por cima. */
+  readFailed?: boolean;
 }
 
 /**
@@ -34,7 +36,8 @@ export async function resolvePinState(isChangeFlow: boolean): Promise<PinState> 
     }
     return { isSettingUp: true };
   } catch (error) {
+    // Falha de leitura não é "sem PIN": cadastrar aqui deixaria qualquer um trocar o PIN e entrar.
     logError("Erro ao verificar PIN:", error);
-    return { isSettingUp: true };
+    return { isSettingUp: false, readFailed: true };
   }
 }

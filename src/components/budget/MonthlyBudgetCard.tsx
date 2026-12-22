@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
+import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { Text, TextInput, useTheme } from "../../theme";
 
@@ -51,7 +52,7 @@ export function MonthlyBudgetCard({
   const remaining = hasBudget ? budget - totalExpense : 0;
   const isOverBudget = remaining < 0;
   const barColor =
-    percent < 0.8
+    percent < WARNING_THRESHOLD
       ? colors.income
       : percent < 1
         ? colors.categoryAmber

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import type { MonthComparisonResult } from "../../hooks/useMonthComparison";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
-import { formatCurrency } from "../../utils/currency";
+import { formatCurrency, formatShare } from "../../utils/currency";
 import { Text, useTheme } from "../../theme";
 
 interface MonthComparisonCardProps {
@@ -73,7 +73,7 @@ export function MonthComparisonCard({
                 color={highlightColor}
               />
               <Text style={{ color: highlightColor, fontSize: 20, fontWeight: "bold" }}>
-                {Math.abs(changePercent).toFixed(0)}%{" "}
+                {formatShare(Math.abs(changePercent))}{" "}
                 {isIncrease ? "a mais" : isDecrease ? "a menos" : ""}
               </Text>
             </View>
@@ -166,7 +166,7 @@ export function MonthComparisonCard({
                     : isZeroed
                       ? "Zerou"
                       : item.changePercent !== null
-                        ? `${item.changePercent > 0 ? "▲" : "▼"} ${Math.abs(item.changePercent).toFixed(0)}%`
+                        ? `${item.changePercent > 0 ? "▲" : "▼"} ${formatShare(Math.abs(item.changePercent))}`
                         : "—"}
                 </Text>
               </View>

@@ -16,11 +16,15 @@ import { clearPin, getStoredPin } from "../utils/security";
 const mockState: { db: unknown } = { db: null };
 const mockStore = new Map<string, string>();
 const mockReplace = jest.fn();
+const mockRead = { fails: false };
 const mockAlert: { props: { title: string; message: string } | null } = { props: null };
 
 jest.mock("expo-sqlite", () => ({ openDatabaseSync: () => mockState.db }));
 jest.mock("expo-secure-store", () => ({
-  getItemAsync: async (key: string) => mockStore.get(key) ?? null,
+  getItemAsync: async (key: string) => {
+    if (mockRead.fails) throw new Error("falha ao ler");
+    return mockStore.get(key) ?? null;
+  },
   setItemAsync: async (key: string, value: string) => {
     mockStore.set(key, value);
   },
@@ -105,6 +109,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetDatabase();
   mockStore.clear();
+  mockRead.fails = false;
   mockReplace.mockClear();
   mockAlert.props = null;
   jest.spyOn(console, "error").mockImplementation(() => {});
@@ -171,6 +176,15 @@ describe("primeira abertura: nome, PIN e desbloqueio", () => {
 
   it("com PIN já cadastrado, a boas-vindas manda direto para pedir o PIN", async () => {
     mockStore.set("finance_app_pin", "4321");
+
+    await mountScreen(WelcomeScreen);
+
+    expect(mockReplace).toHaveBeenCalledWith("/security");
+  });
+
+  it("se não der para ler o PIN, vai para a tela de PIN em vez de tratar como primeiro acesso", async () => {
+    mockStore.set("finance_app_pin", "4321");
+    mockRead.fails = true;
 
     await mountScreen(WelcomeScreen);
 

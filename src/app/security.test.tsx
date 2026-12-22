@@ -2,16 +2,22 @@ import React from "react";
 import { Text, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
+import { AppButton } from "../components/common/AppButton";
 import SecurityScreen from "./security";
 
 const mockStore = new Map<string, string>();
 const mockReplace = jest.fn();
+const mockRead = { fails: false };
+const mockBiometric = { supported: false };
 const mockAlert: { props: { title: string; message: string } | null } = {
   props: null,
 };
 
 jest.mock("expo-secure-store", () => ({
-  getItemAsync: async (key: string) => mockStore.get(key) ?? null,
+  getItemAsync: async (key: string) => {
+    if (mockRead.fails) throw new Error("falha ao ler");
+    return mockStore.get(key) ?? null;
+  },
   setItemAsync: async (key: string, value: string) => {
     mockStore.set(key, value);
   },
@@ -24,9 +30,9 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({}),
 }));
 jest.mock("expo-local-authentication", () => ({
-  hasHardwareAsync: async () => false,
-  isEnrolledAsync: async () => false,
-  authenticateAsync: jest.fn(),
+  hasHardwareAsync: async () => mockBiometric.supported,
+  isEnrolledAsync: async () => mockBiometric.supported,
+  authenticateAsync: async () => ({ success: true }),
 }));
 jest.mock("../database/security", () => ({
   getLegacyPin: async () => null,
@@ -188,5 +194,72 @@ describe("tela de PIN: bloqueio por tentativas erradas", () => {
     expect(mockAlert.props?.message).toBe(
       "Por segurança, o PIN ficou bloqueado por 1 minuto.",
     );
+  });
+});
+
+describe("tela de PIN: falha ao ler o PIN salvo", () => {
+  beforeEach(() => {
+    mockStore.clear();
+    mockStore.set(PIN_KEY, "1234");
+    mockReplace.mockClear();
+    mockRead.fails = true;
+    jest.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    act(() => {
+      mounted.splice(0).forEach((tree) => tree.unmount());
+    });
+    mockRead.fails = false;
+    mockBiometric.supported = false;
+    jest.restoreAllMocks();
+  });
+
+  const pressButton = async (tree: ReactTestRenderer, label: string) => {
+    const button = tree.root.findAllByType(AppButton).find((node) => node.props.label === label);
+    if (!button) throw new Error(`botão ${label} não encontrado`);
+    await act(async () => {
+      button.props.onPress();
+    });
+  };
+
+  it("mostra o erro, sem teclado e sem deixar criar outro PIN", async () => {
+    const tree = await mountScreen();
+
+    expect(screenText(tree)).toContain("Não foi possível ler seu PIN");
+    expect(screenText(tree)).not.toContain("Crie seu PIN");
+    await expect(typePin(tree, "9999")).rejects.toThrow("não encontrada");
+    expect(mockStore.get(PIN_KEY)).toBe("1234");
+  });
+
+  it("'Tentar de novo' continua no erro enquanto falha e depois pede o PIN de sempre", async () => {
+    const tree = await mountScreen();
+    await pressButton(tree, "Tentar de novo");
+    expect(screenText(tree)).toContain("Não foi possível ler seu PIN");
+
+    mockRead.fails = false;
+    await pressButton(tree, "Tentar de novo");
+    expect(screenText(tree)).toContain("Digite seu PIN");
+
+    await typePin(tree, "1234");
+    expect(mockReplace).toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("depois de tentar de novo, o bloqueio por tentativas erradas continua valendo", async () => {
+    mockStore.set(LOCKOUT_KEY, JSON.stringify({ failures: 5, lockedUntil: Date.now() + 30_000 }));
+    const tree = await mountScreen();
+    mockRead.fails = false;
+    await pressButton(tree, "Tentar de novo");
+
+    expect(screenText(tree)).toContain("Muitas tentativas incorretas");
+    await typePin(tree, "1234");
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("com digital cadastrada, dá para entrar por ela", async () => {
+    mockBiometric.supported = true;
+    const tree = await mountScreen();
+    await pressButton(tree, "Entrar com a digital");
+    expect(mockReplace).toHaveBeenCalledWith("/dashboard");
   });
 });

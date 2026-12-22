@@ -41,7 +41,7 @@ export function LandscapePanoramaModal({
   const chartHeight = 140; // Altura máxima útil em pixels para as barras
 
   return (
-    <Modal visible={visible} animationType="fade" transparent={false}>
+    <Modal visible={visible} animationType="fade" transparent={false} onRequestClose={onClose}>
       <View style={styles.container}>
         {/* Cabeçalho do Panorama */}
         <View style={styles.header}>
