@@ -1,46 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
-import { Text, TextInput, useTheme } from "../../theme";
-import { formatDateToString, parseDateString } from "../../utils/dates";
-import { CalendarPicker } from "../forms/CalendarPicker";
+import { Text, useTheme } from "../../theme";
 import { SettingsSwitch } from "../settings/Settings";
-
-type TransactionType = "income" | "expense";
-
-/** Abas Receita / Despesa do formulário de transação. */
-export function TransactionTypeTabs({ value, onSelect }: { value: TransactionType; onSelect: (type: TransactionType) => void }) {
-  const { colors } = useTheme();
-  const tabs: { type: TransactionType; label: string; color: string }[] = [
-    { type: "income", label: "Receita", color: colors.income },
-    { type: "expense", label: "Despesa", color: colors.expense },
-  ];
-  return (
-    <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
-      {tabs.map((tab) => {
-        const active = value === tab.type;
-        return (
-          <TouchableOpacity
-            key={tab.type}
-            style={{
-              flex: 1,
-              padding: 12,
-              borderRadius: 16,
-              alignItems: "center",
-              backgroundColor: active ? `${tab.color}26` : colors.surfaceAlt,
-              borderWidth: 1,
-              borderColor: active ? tab.color : colors.surfaceAlt,
-            }}
-            onPress={() => onSelect(tab.type)}
-          >
-            <Text style={{ color: active ? tab.color : colors.textMuted, fontWeight: "bold" }}>{tab.label}</Text>
-          </TouchableOpacity>
-        );
-      })}
-    </View>
-  );
-}
+import { DateField } from "../forms/DateField";
+import { FormField } from "../forms/FormField";
 
 interface ReceiptScanButtonsProps {
   isScanning: boolean;
@@ -146,63 +110,18 @@ export function TransactionMainFields({
   onChangeDate,
   accentColor,
 }: TransactionMainFieldsProps) {
-  const { colors } = useTheme();
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const label = { color: colors.textMuted, fontSize: 13, marginBottom: 8 };
-  const input = { backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 16 };
-
   return (
     <>
-      <View style={{ marginBottom: 16 }}>
-        <Text style={label}>Título</Text>
-        <TextInput
-          style={input}
-          value={title}
-          onChangeText={onChangeTitle}
-          placeholder="Ex: Supermercado"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
-
-      <View style={{ marginBottom: 16 }}>
-        <Text style={label}>Valor (R$)</Text>
-        <TextInput
-          style={[input, { fontSize: 18 }]}
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={(text) => onChangeAmount(formatCurrency(text))}
-          placeholder="0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
-
-      <View style={{ marginBottom: 16 }}>
-        <Text style={label}>Data</Text>
-        <TouchableOpacity
-          onPress={() => setShowDatePicker(true)}
-          style={{
-            backgroundColor: colors.surfaceAlt,
-            padding: 16,
-            borderRadius: 16,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text style={{ color: colors.textPrimary }}>{date || "DD/MM/AAAA"}</Text>
-          <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-        </TouchableOpacity>
-        <CalendarPicker
-          visible={showDatePicker}
-          value={parseDateString(date)}
-          accentColor={accentColor}
-          onClose={() => setShowDatePicker(false)}
-          onSelect={(selectedDate) => {
-            setShowDatePicker(false);
-            onChangeDate(formatDateToString(selectedDate));
-          }}
-        />
-      </View>
+      <FormField label="Título" value={title} onChangeText={onChangeTitle} placeholder="Ex: Supermercado" />
+      <FormField
+        label="Valor (R$)"
+        keyboardType="numeric"
+        value={amount}
+        onChangeText={(text) => onChangeAmount(formatCurrency(text))}
+        placeholder="0,00"
+        inputStyle={{ fontSize: 18 }}
+      />
+      <DateField label="Data" value={date} onChange={onChangeDate} accentColor={accentColor} />
     </>
   );
 }

@@ -17,8 +17,9 @@ import { AppButton } from "../common/AppButton";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
 import { ChipPicker } from "../forms/ChipPicker";
-import { PaidSwitch, ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
+import { PaidSwitch, ReceiptScanButtons, TransactionMainFields } from "./TransactionFormParts";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
+import { TypeTabs } from "../forms/ChoiceTabs";
 
 interface TransactionModalProps {
   visible: boolean;
@@ -211,14 +212,14 @@ export function TransactionModal({
               <Text
                 style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold" }}
               >
-                Nova Transação
+                {isEditing ? "Editar transação" : "Nova transação"}
               </Text>
               <TouchableOpacity onPress={onClose}>
                 <Ionicons name="close" size={24} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
-            <TransactionTypeTabs value={transactionType} onSelect={selectType} />
+            <TypeTabs value={transactionType} onSelect={selectType} />
 
             {!isEditing && (
               <ReceiptScanButtons
@@ -293,7 +294,7 @@ export function TransactionModal({
               repeats={!isEditing && (isRecurring || installmentCount > 1)}
             />
 
-            <AppButton label="Salvar Transação" onPress={onSave} />
+            <AppButton label="Salvar transação" onPress={onSave} />
           </Animated.ScrollView>
         </KeyboardAvoidingView>
       </Animated.View>

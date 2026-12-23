@@ -4,13 +4,14 @@ import { View } from "react-native";
 import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
 import type { CreditCardInput } from "../../database/creditCards";
 import { useAccounts } from "../../hooks/useAccounts";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { Text, makeStyles } from "../../theme";
 import type { CreditCardRow } from "../../types";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
 import { validateCard } from "../../utils/creditCards/creditCards";
 import { AppButton } from "../common/AppButton";
 import { AccountPicker } from "../forms/AccountPicker";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { FormError, FormField } from "../forms/FormField";
 
 interface CardFormModalProps {
   visible: boolean;
@@ -23,17 +24,8 @@ interface CardFormModalProps {
 }
 
 const useFieldStyles = makeStyles(({ colors }) => ({
-  input: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    padding: 16,
-    borderRadius: 16,
-  },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginBottom: 16 },
-  error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
   row: { flexDirection: "row", gap: 12, marginBottom: 8 },
-  half: { flex: 1 },
   field: { marginBottom: 16 },
 }));
 
@@ -41,7 +33,6 @@ const toDayNumber = (text: string) => (text.trim() === "" ? NaN : Number(text));
 
 /** Formulário do cartão: nome, dia de fechamento, dia de vencimento e limite (opcional). */
 export function CardFormModal({ visible, card = null, onClose, onSave, errorMessage = null }: CardFormModalProps) {
-  const { colors } = useTheme();
   const styles = useFieldStyles();
   const [name, setName] = useState("");
   const [closingDay, setClosingDay] = useState("");
@@ -88,45 +79,25 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
 
   return (
     <TopFormSheet visible={visible} onClose={onClose} title={isEditing ? "Editar cartão" : "Novo cartão"}>
-      <View style={styles.field}>
-        <Text style={styles.label}>Nome do cartão</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          accessibilityLabel="Nome do cartão"
-          placeholder="Ex: Nubank, Inter"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField label="Nome do cartão" value={name} onChangeText={setName} placeholder="Ex: Nubank, Inter" />
 
       <View style={styles.row}>
-        <View style={styles.half}>
-          <Text style={styles.label}>Dia do fechamento</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            maxLength={2}
-            value={closingDay}
-            onChangeText={(text) => setClosingDay(text.replace(/\D/g, ""))}
-            accessibilityLabel="Dia do fechamento"
-            placeholder="Ex: 28"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
-        <View style={styles.half}>
-          <Text style={styles.label}>Dia do vencimento</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            maxLength={2}
-            value={dueDay}
-            onChangeText={(text) => setDueDay(text.replace(/\D/g, ""))}
-            accessibilityLabel="Dia do vencimento"
-            placeholder="Ex: 5"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
+        <FormField
+          label="Dia do fechamento"
+          digits
+          value={closingDay}
+          onChangeText={setClosingDay}
+          placeholder="Ex: 28"
+          style={{ flex: 1, marginBottom: 0 }}
+        />
+        <FormField
+          label="Dia do vencimento"
+          digits
+          value={dueDay}
+          onChangeText={setDueDay}
+          placeholder="Ex: 5"
+          style={{ flex: 1, marginBottom: 0 }}
+        />
       </View>
       <Text style={styles.hint}>
         Compras feitas até o dia do fechamento entram na fatura que fecha naquele mês; as seguintes, na fatura do mês
@@ -134,18 +105,14 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
         {isEditing ? " Mudar os dias vale só para compras novas: as já lançadas ficam nas faturas em que estão." : ""}
       </Text>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Limite (opcional)</Text>
-        <TextInput
-          style={styles.input}
-          keyboardType="numeric"
-          value={limit}
-          onChangeText={(text) => setLimit(formatCurrencyInput(text))}
-          accessibilityLabel="Limite do cartão"
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Limite (opcional)"
+        keyboardType="numeric"
+        value={limit}
+        onChangeText={(text) => setLimit(formatCurrencyInput(text))}
+        accessibilityLabel="Limite do cartão"
+        placeholder="R$ 0,00"
+      />
 
       <View style={styles.field}>
         <AccountPicker
@@ -161,7 +128,7 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
         )}
       </View>
 
-      {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
+      <FormError message={shownError} />
 
       <AppButton label={isEditing ? "Salvar alterações" : "Criar cartão"} onPress={handleSave} />
     </TopFormSheet>

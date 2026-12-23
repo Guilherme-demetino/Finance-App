@@ -1,14 +1,14 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { DEFAULT_EXPENSE_CATEGORIES } from "../../constants/categories";
 import type { InstallmentDraft } from "../../types";
-import { formatDateToString, parseDateString } from "../../utils/dates";
+import { formatDateToString } from "../../utils/dates";
 import { AppButton } from "../common/AppButton";
-import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { Text, useTheme } from "../../theme";
+import { DateField } from "../forms/DateField";
+import { FormError, FormField, FormGroup } from "../forms/FormField";
 
 interface OnboardingInstallmentModalProps {
   visible: boolean;
@@ -19,16 +19,6 @@ interface OnboardingInstallmentModalProps {
 
 const MAX_INSTALLMENTS = 60;
 
-const useFieldStyles = makeStyles(({ colors }) => ({
-  input: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    padding: 16,
-    borderRadius: 16,
-  },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
-}));
-
 export function OnboardingInstallmentModal({
   visible,
   onClose,
@@ -36,14 +26,12 @@ export function OnboardingInstallmentModal({
   formatCurrency,
 }: OnboardingInstallmentModalProps) {
   const { colors } = useTheme();
-  const { input: inputStyle, label: labelStyle } = useFieldStyles();
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [current, setCurrent] = useState("");
   const [total, setTotal] = useState("");
   const [firstDate, setFirstDate] = useState("");
   const [category, setCategory] = useState(DEFAULT_EXPENSE_CATEGORIES[0]);
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Reseta o formulário quando o modal abre (durante a renderização, sem setState no effect).
@@ -97,94 +85,46 @@ export function OnboardingInstallmentModal({
 
   return (
     <TopFormSheet visible={visible} onClose={onClose} title="Compra parcelada">
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Título</Text>
-        <TextInput
-          style={inputStyle}
-          value={title}
-          onChangeText={setTitle}
-          placeholder="Ex: Celular"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField label="Título" value={title} onChangeText={setTitle} placeholder="Ex: Celular" />
 
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Valor de cada parcela (R$)</Text>
-        <TextInput
-          style={inputStyle}
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={(text) => setAmount(formatCurrency(text))}
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Valor de cada parcela (R$)"
+        keyboardType="numeric"
+        value={amount}
+        onChangeText={(text) => setAmount(formatCurrency(text))}
+        placeholder="R$ 0,00"
+      />
 
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={labelStyle}>Próxima parcela</Text>
-          <TextInput
-            style={inputStyle}
-            keyboardType="number-pad"
-            maxLength={2}
-            value={current}
-            onChangeText={(text) => setCurrent(text.replace(/\D/g, ""))}
-            placeholder="Ex: 3"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
+        <FormField
+          label="Próxima parcela"
+          digits
+          value={current}
+          onChangeText={setCurrent}
+          placeholder="Ex: 3"
+          style={{ flex: 1, marginBottom: 0 }}
+        />
 
-        <View style={{ flex: 1 }}>
-          <Text style={labelStyle}>Total de parcelas</Text>
-          <TextInput
-            style={inputStyle}
-            keyboardType="number-pad"
-            maxLength={2}
-            value={total}
-            onChangeText={(text) => setTotal(text.replace(/\D/g, ""))}
-            placeholder="Ex: 10"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
-      </View>
-
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Data da próxima parcela</Text>
-        <TouchableOpacity
-          onPress={() => setShowDatePicker(true)}
-          style={{
-            ...inputStyle,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text style={{ color: colors.textPrimary }}>
-            {firstDate || "DD/MM/AAAA"}
-          </Text>
-          <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-        </TouchableOpacity>
-        <CalendarPicker
-          visible={showDatePicker}
-          value={parseDateString(firstDate)}
-          accentColor={colors.expense}
-          onClose={() => setShowDatePicker(false)}
-          onSelect={(selectedDate) => {
-            setShowDatePicker(false);
-            setFirstDate(formatDateToString(selectedDate));
-          }}
+        <FormField
+          label="Total de parcelas"
+          digits
+          value={total}
+          onChangeText={setTotal}
+          placeholder="Ex: 10"
+          style={{ flex: 1, marginBottom: 0 }}
         />
       </View>
 
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Categoria</Text>
+      <DateField label="Data da próxima parcela" value={firstDate} onChange={setFirstDate} accentColor={colors.expense} />
+
+      <FormGroup label="Categoria">
         <CategoryChips
           options={DEFAULT_EXPENSE_CATEGORIES}
           selected={category}
           onSelect={setCategory}
           accentColor={colors.expense}
         />
-      </View>
+      </FormGroup>
 
       {hasValidCounts ? (
         <Text
@@ -203,11 +143,7 @@ export function OnboardingInstallmentModal({
         <View style={{ height: 4 }} />
       )}
 
-      {error ? (
-        <Text style={{ color: colors.expense, fontSize: 13, marginBottom: 12 }}>
-          {error}
-        </Text>
-      ) : null}
+      <FormError message={error} />
 
       <AppButton label="Adicionar" onPress={handleSave} />
     </TopFormSheet>

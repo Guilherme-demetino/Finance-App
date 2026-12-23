@@ -1,17 +1,17 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 
 import type { PurchaseFormData } from "../../hooks/useCreditCards";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
 import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import { invoiceDates, invoiceRefFor, formatRef, MAX_INSTALLMENTS, validatePurchase } from "../../utils/creditCards/creditCards";
 import { formatCurrency, formatCurrencyInput, parseCurrencyInput, splitAmountIntoInstallments } from "../../utils/currency";
 import { formatDateToString, parseDateString } from "../../utils/dates";
 import { AppButton } from "../common/AppButton";
-import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { DateField } from "../forms/DateField";
+import { FormError, FormField, FormGroup } from "../forms/FormField";
 
 interface PurchaseFormModalProps {
   visible: boolean;
@@ -26,15 +26,6 @@ interface PurchaseFormModalProps {
 }
 
 const useFieldStyles = makeStyles(({ colors }) => ({
-  input: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    padding: 16,
-    borderRadius: 16,
-  },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
-  field: { marginBottom: 16 },
-  dateButton: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   preview: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: 16,
@@ -42,7 +33,6 @@ const useFieldStyles = makeStyles(({ colors }) => ({
     marginBottom: 16,
   },
   previewText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
 }));
 
 const toInstallments = (text: string) => (text.trim() === "" ? 1 : Number(text));
@@ -64,7 +54,6 @@ export function PurchaseFormModal({
   const [date, setDate] = useState(() => new Date());
   const [category, setCategory] = useState("Outros");
   const [installments, setInstallments] = useState("1");
-  const [showPicker, setShowPicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isEditing = purchase !== null;
@@ -116,75 +105,40 @@ export function PurchaseFormModal({
 
   return (
     <TopFormSheet visible={visible} onClose={onClose} title={title}>
-      <View style={styles.field}>
-        <Text style={styles.label}>Descrição</Text>
-        <TextInput
-          style={styles.input}
-          value={description}
-          onChangeText={setDescription}
-          accessibilityLabel="Descrição da compra"
-          placeholder="Ex: Mercado, Notebook"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Descrição"
+        value={description}
+        onChangeText={setDescription}
+        accessibilityLabel="Descrição da compra"
+        placeholder="Ex: Mercado, Notebook"
+      />
 
-      <View style={styles.field}>
-        <Text style={styles.label}>{isEditing || count <= 1 ? "Valor (R$)" : "Valor total (R$)"}</Text>
-        <TextInput
-          style={styles.input}
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={(text) => setAmount(formatCurrencyInput(text))}
-          accessibilityLabel="Valor da compra"
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label={isEditing || count <= 1 ? "Valor (R$)" : "Valor total (R$)"}
+        keyboardType="numeric"
+        value={amount}
+        onChangeText={(text) => setAmount(formatCurrencyInput(text))}
+        accessibilityLabel="Valor da compra"
+        placeholder="R$ 0,00"
+      />
 
       {!isInstallment ? (
-        <View style={styles.field}>
-          <Text style={styles.label}>Data da compra</Text>
-          <TouchableOpacity
-            onPress={() => setShowPicker(true)}
-            accessibilityRole="button"
-            accessibilityLabel={`Data da compra: ${formatDateToString(date)}`}
-            style={[styles.input, styles.dateButton]}
-          >
-            <Text style={{ color: colors.textPrimary }}>{formatDateToString(date)}</Text>
-            <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
-          <CalendarPicker
-            visible={showPicker}
-            value={date}
-            accentColor={colors.accent}
-            onClose={() => setShowPicker(false)}
-            onSelect={(selected) => {
-              setShowPicker(false);
-              setDate(selected);
-            }}
-          />
-        </View>
+        <DateField label="Data da compra" value={formatDateToString(date)} onChange={(text) => setDate(parseDateString(text))} />
       ) : null}
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Categoria</Text>
+      <FormGroup label="Categoria">
         <CategoryChips options={categoryOptions} selected={category} onSelect={setCategory} accentColor={colors.accent} />
-      </View>
+      </FormGroup>
 
       {!isEditing ? (
-        <View style={styles.field}>
-          <Text style={styles.label}>Parcelas (1 = à vista)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            maxLength={2}
-            value={installments}
-            onChangeText={(text) => setInstallments(text.replace(/\D/g, ""))}
-            accessibilityLabel="Número de parcelas"
-            placeholder="1"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
+        <FormField
+          label="Parcelas (1 = à vista)"
+          digits
+          value={installments}
+          onChangeText={setInstallments}
+          accessibilityLabel="Número de parcelas"
+          placeholder="1"
+        />
       ) : null}
 
       {preview ? (
@@ -193,7 +147,7 @@ export function PurchaseFormModal({
         </View>
       ) : null}
 
-      {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
+      <FormError message={shownError} />
 
       <AppButton label={isEditing ? "Salvar alterações" : "Lançar compra"} onPress={handleSave} />
     </TopFormSheet>

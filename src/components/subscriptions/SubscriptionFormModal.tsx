@@ -2,13 +2,14 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 import { DEFAULT_EXPENSE_CATEGORIES, PIX_CATEGORY } from "../../constants/categories";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
 import type { SubscriptionRow } from "../../types";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
 import { CYCLE_LABELS, validateSubscription, type SubscriptionInput } from "../../utils/subscriptions";
 import { AppButton } from "../common/AppButton";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { FormError, FormField, FormGroup } from "../forms/FormField";
 
 interface SubscriptionFormModalProps {
   visible: boolean;
@@ -23,12 +24,7 @@ interface SubscriptionFormModalProps {
 const CATEGORY_OPTIONS = [...DEFAULT_EXPENSE_CATEGORIES.filter((name) => name !== PIX_CATEGORY), "Outros"];
 
 const useFieldStyles = makeStyles(({ colors }) => ({
-  input: { backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 16 },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 6 },
-  field: { marginBottom: 16 },
-  row: { flexDirection: "row", gap: 12 },
-  half: { flex: 1 },
+  row: { flexDirection: "row", gap: 12, marginBottom: 16 },
   chipRow: { flexDirection: "row", gap: 8 },
   chip: {
     backgroundColor: colors.surfaceAlt,
@@ -42,7 +38,6 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   },
   chipSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   chipText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
-  error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
 }));
 
 const toNumber = (text: string) => (text.trim() === "" ? NaN : Number(text));
@@ -101,34 +96,25 @@ export function SubscriptionFormModal({ visible, subscription = null, onClose, o
 
   return (
     <TopFormSheet visible={visible} onClose={onClose} title={isEditing ? "Editar assinatura" : "Nova assinatura"}>
-      <View style={styles.field}>
-        <Text style={styles.label}>Nome</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          accessibilityLabel="Nome da assinatura"
-          placeholder="Ex: Netflix, Spotify, Academia"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Nome"
+        value={name}
+        onChangeText={setName}
+        accessibilityLabel="Nome da assinatura"
+        placeholder="Ex: Netflix, Spotify, Academia"
+      />
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Valor (R$)</Text>
-        <TextInput
-          style={styles.input}
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={(text) => setAmount(formatCurrencyInput(text))}
-          accessibilityLabel="Valor da assinatura"
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-        {isEditing ? <Text style={styles.hint}>Mudar o valor registra um reajuste no histórico da assinatura.</Text> : null}
-      </View>
+      <FormField
+        label="Valor (R$)"
+        keyboardType="numeric"
+        value={amount}
+        onChangeText={(text) => setAmount(formatCurrencyInput(text))}
+        accessibilityLabel="Valor da assinatura"
+        placeholder="R$ 0,00"
+        hint={isEditing ? "Mudar o valor registra um reajuste no histórico da assinatura." : null}
+      />
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Cobrança</Text>
+      <FormGroup label="Cobrança">
         <View style={styles.chipRow}>
           {(["monthly", "yearly"] as const).map((option) => {
             const selected = cycle === option;
@@ -146,60 +132,44 @@ export function SubscriptionFormModal({ visible, subscription = null, onClose, o
             );
           })}
         </View>
-      </View>
+      </FormGroup>
 
-      <View style={[styles.row, styles.field]}>
-        <View style={styles.half}>
-          <Text style={styles.label}>Dia da cobrança</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            maxLength={2}
-            value={billingDay}
-            onChangeText={(text) => setBillingDay(text.replace(/\D/g, ""))}
-            accessibilityLabel="Dia da cobrança"
-            placeholder="Ex: 5"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
+      <View style={styles.row}>
+        <FormField
+          label="Dia da cobrança"
+          digits
+          value={billingDay}
+          onChangeText={setBillingDay}
+          placeholder="Ex: 5"
+          style={{ flex: 1, marginBottom: 0 }}
+        />
         {cycle === "yearly" ? (
-          <View style={styles.half}>
-            <Text style={styles.label}>Mês (1 a 12)</Text>
-            <TextInput
-              style={styles.input}
-              keyboardType="numeric"
-              maxLength={2}
-              value={billingMonth}
-              onChangeText={(text) => setBillingMonth(text.replace(/\D/g, ""))}
-              accessibilityLabel="Mês da cobrança"
-              placeholder="Ex: 8"
-              placeholderTextColor={colors.textPlaceholder}
-            />
-          </View>
+          <FormField
+            label="Mês (1 a 12)"
+            digits
+            value={billingMonth}
+            onChangeText={setBillingMonth}
+            accessibilityLabel="Mês da cobrança"
+            placeholder="Ex: 8"
+            style={{ flex: 1, marginBottom: 0 }}
+          />
         ) : null}
       </View>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Categoria</Text>
+      <FormGroup label="Categoria">
         <CategoryChips options={CATEGORY_OPTIONS} selected={category} onSelect={setCategory} accentColor={colors.accent} />
-      </View>
+      </FormGroup>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Como aparece na cobrança (opcional)</Text>
-        <TextInput
-          style={styles.input}
-          value={matchText}
-          onChangeText={setMatchText}
-          accessibilityLabel="Texto da cobrança"
-          placeholder="Ex: NETFLIX.COM"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-        <Text style={styles.hint}>
-          O app compara o valor com as suas despesas que tenham esse texto (ou o nome) para avisar de reajuste.
-        </Text>
-      </View>
+      <FormField
+        label="Como aparece na cobrança (opcional)"
+        value={matchText}
+        onChangeText={setMatchText}
+        accessibilityLabel="Texto da cobrança"
+        placeholder="Ex: NETFLIX.COM"
+        hint="O app compara o valor com as suas despesas que tenham esse texto (ou o nome) para avisar de reajuste."
+      />
 
-      {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
+      <FormError message={shownError} />
 
       <AppButton label={isEditing ? "Salvar alterações" : "Criar assinatura"} onPress={handleSave} />
     </TopFormSheet>

@@ -1,12 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
 import type { SavingsGoalRow } from "../../types";
-import { formatDateToString, parseDateString } from "../../utils/dates";
 import { AppButton } from "../common/AppButton";
-import { CalendarPicker } from "../forms/CalendarPicker";
 import { TopFormSheet } from "../forms/TopFormSheet";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { DateField } from "../forms/DateField";
+import { FormError, FormField } from "../forms/FormField";
 
 interface SavingsGoalModalProps {
   visible: boolean;
@@ -22,16 +19,6 @@ interface SavingsGoalModalProps {
   formatCurrency: (val: string) => string;
 }
 
-const useFieldStyles = makeStyles(({ colors }) => ({
-  input: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    padding: 16,
-    borderRadius: 16,
-  },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
-}));
-
 const toNumber = (value: string) =>
   Number(value.replace(/\./g, "").replace(",", "."));
 
@@ -42,13 +29,10 @@ export function SavingsGoalModal({
   onSave,
   formatCurrency,
 }: SavingsGoalModalProps) {
-  const { colors } = useTheme();
-  const { input: inputStyle, label: labelStyle } = useFieldStyles();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [saved, setSaved] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [showPicker, setShowPicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isEditing = goal !== null;
@@ -95,92 +79,41 @@ export function SavingsGoalModal({
       onClose={onClose}
       title={isEditing ? "Editar meta de economia" : "Nova meta de economia"}
     >
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Nome da meta</Text>
-        <TextInput
-          style={inputStyle}
-          value={name}
-          onChangeText={setName}
-          accessibilityLabel="Nome da meta"
-          placeholder="Ex: Viagem, Reserva de emergência"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Nome da meta"
+        value={name}
+        onChangeText={setName}
+        placeholder="Ex: Viagem, Reserva de emergência"
+      />
 
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Quanto quer juntar (R$)</Text>
-        <TextInput
-          style={inputStyle}
-          keyboardType="numeric"
-          value={target}
-          onChangeText={(text) => setTarget(formatCurrency(text))}
-          accessibilityLabel="Valor da meta"
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label="Quanto quer juntar (R$)"
+        keyboardType="numeric"
+        value={target}
+        onChangeText={(text) => setTarget(formatCurrency(text))}
+        accessibilityLabel="Valor da meta"
+        placeholder="R$ 0,00"
+      />
 
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>
-          {isEditing ? "Quanto já está guardado (R$)" : "Já tem guardado? (opcional)"}
-        </Text>
-        <TextInput
-          style={inputStyle}
-          keyboardType="numeric"
-          value={saved}
-          onChangeText={(text) => setSaved(formatCurrency(text))}
-          accessibilityLabel="Valor já guardado"
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
+      <FormField
+        label={isEditing ? "Quanto já está guardado (R$)" : "Já tem guardado? (opcional)"}
+        keyboardType="numeric"
+        value={saved}
+        onChangeText={(text) => setSaved(formatCurrency(text))}
+        accessibilityLabel="Valor já guardado"
+        placeholder="R$ 0,00"
+      />
 
-      <View style={{ marginBottom: 20 }}>
-        <Text style={labelStyle}>Até quando? (opcional)</Text>
-        <TouchableOpacity
-          onPress={() => setShowPicker(true)}
-          accessibilityRole="button"
-          accessibilityLabel={deadline ? `Prazo: ${deadline}` : "Escolher prazo"}
-          style={{
-            ...inputStyle,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text style={{ color: deadline ? colors.textPrimary : colors.textPlaceholder }}>
-            {deadline || "DD/MM/AAAA"}
-          </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            {deadline ? (
-              <TouchableOpacity
-                onPress={() => setDeadline("")}
-                accessibilityRole="button"
-                accessibilityLabel="Remover prazo"
-              >
-                <Ionicons name="close-circle-outline" size={18} color={colors.textMuted} />
-              </TouchableOpacity>
-            ) : null}
-            <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-          </View>
-        </TouchableOpacity>
-        <CalendarPicker
-          visible={showPicker}
-          value={parseDateString(deadline)}
-          accentColor={colors.accent}
-          onClose={() => setShowPicker(false)}
-          onSelect={(selectedDate) => {
-            setShowPicker(false);
-            setDeadline(formatDateToString(selectedDate));
-          }}
-        />
-      </View>
+      <DateField
+        label="Até quando? (opcional)"
+        name="Prazo"
+        value={deadline}
+        onChange={setDeadline}
+        optional
+        style={{ marginBottom: 20 }}
+      />
 
-      {error ? (
-        <Text style={{ color: colors.expense, fontSize: 13, marginBottom: 12 }}>
-          {error}
-        </Text>
-      ) : null}
+      <FormError message={error} />
 
       <AppButton label={isEditing ? "Salvar alterações" : "Criar meta"} onPress={handleSave} />
     </TopFormSheet>

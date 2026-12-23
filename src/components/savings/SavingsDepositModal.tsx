@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
 import type { SavingsGoalRow } from "../../types";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { AppButton } from "../common/AppButton";
 import { TopFormSheet } from "../forms/TopFormSheet";
-import { Text, TextInput, useTheme } from "../../theme";
+import { Text, useTheme } from "../../theme";
+import { ChoiceTabs } from "../forms/ChoiceTabs";
+import { FormError, FormField } from "../forms/FormField";
 
 interface SavingsDepositModalProps {
   goal: SavingsGoalRow | null;
@@ -75,84 +76,28 @@ export function SavingsDepositModal({
         </Text>
       ) : null}
 
-      <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 16,
-            alignItems: "center",
-            backgroundColor:
-              mode === "deposit" ? `${colors.income}26` : colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: mode === "deposit" ? colors.income : colors.surfaceAlt,
-          }}
-          onPress={() => {
-            setMode("deposit");
-            setError(null);
-          }}
-        >
-          <Text
-            style={{
-              color: mode === "deposit" ? colors.income : colors.textMuted,
-              fontWeight: "bold",
-            }}
-          >
-            Guardar
-          </Text>
-        </TouchableOpacity>
+      <ChoiceTabs
+        value={mode}
+        onSelect={(next) => {
+          setMode(next);
+          setError(null);
+        }}
+        options={[
+          { key: "deposit", label: "Guardar", color: colors.income },
+          { key: "withdraw", label: "Retirar", color: colors.expense },
+        ]}
+      />
 
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 16,
-            alignItems: "center",
-            backgroundColor:
-              mode === "withdraw" ? `${colors.expense}26` : colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: mode === "withdraw" ? colors.expense : colors.surfaceAlt,
-          }}
-          onPress={() => {
-            setMode("withdraw");
-            setError(null);
-          }}
-        >
-          <Text
-            style={{
-              color: mode === "withdraw" ? colors.expense : colors.textMuted,
-              fontWeight: "bold",
-            }}
-          >
-            Retirar
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <FormField
+        label="Valor (R$)"
+        keyboardType="numeric"
+        value={amount}
+        onChangeText={(text) => setAmount(formatCurrency(text))}
+        placeholder="R$ 0,00"
+        style={{ marginBottom: 20 }}
+      />
 
-      <View style={{ marginBottom: 20 }}>
-        <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>
-          Valor (R$)
-        </Text>
-        <TextInput
-          style={{
-            backgroundColor: colors.surfaceAlt,
-            color: colors.textPrimary,
-            padding: 16,
-            borderRadius: 16,
-          }}
-          keyboardType="numeric"
-          value={amount}
-          onChangeText={(text) => setAmount(formatCurrency(text))}
-          placeholder="R$ 0,00"
-          placeholderTextColor={colors.textPlaceholder}
-        />
-      </View>
-
-      {error ? (
-        <Text style={{ color: colors.expense, fontSize: 13, marginBottom: 12 }}>
-          {error}
-        </Text>
-      ) : null}
+      <FormError message={error} />
 
       <AppButton label={mode === "deposit" ? "Guardar valor" : "Retirar valor"} color={accent} onPress={handleSave} />
     </TopFormSheet>

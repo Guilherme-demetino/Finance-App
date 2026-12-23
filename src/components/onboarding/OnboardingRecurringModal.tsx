@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import {
   DEFAULT_EXPENSE_CATEGORIES,
   DEFAULT_INCOME_CATEGORIES,
@@ -8,7 +8,9 @@ import type { RecurringDraft, TransactionType } from "../../types";
 import { AppButton } from "../common/AppButton";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
-import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { Text, useTheme } from "../../theme";
+import { TypeTabs } from "../forms/ChoiceTabs";
+import { FormError, FormField, FormGroup } from "../forms/FormField";
 
 interface OnboardingRecurringModalProps {
   visible: boolean;
@@ -18,16 +20,6 @@ interface OnboardingRecurringModalProps {
   months: number;
 }
 
-const useFieldStyles = makeStyles(({ colors }) => ({
-  input: {
-    backgroundColor: colors.surfaceAlt,
-    color: colors.textPrimary,
-    padding: 16,
-    borderRadius: 16,
-  },
-  label: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
-}));
-
 export function OnboardingRecurringModal({
   visible,
   onClose,
@@ -36,7 +28,6 @@ export function OnboardingRecurringModal({
   months,
 }: OnboardingRecurringModalProps) {
   const { colors } = useTheme();
-  const { input: inputStyle, label: labelStyle } = useFieldStyles();
   const [type, setType] = useState<TransactionType>("income");
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -97,101 +88,43 @@ export function OnboardingRecurringModal({
 
   return (
     <TopFormSheet visible={visible} onClose={onClose} title="Receita/Despesa fixa">
-      <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 16,
-            alignItems: "center",
-            backgroundColor:
-              type === "income" ? `${colors.income}26` : colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: type === "income" ? colors.income : colors.surfaceAlt,
-          }}
-          onPress={() => handleTypeChange("income")}
-        >
-          <Text
-            style={{
-              color: type === "income" ? colors.income : colors.textMuted,
-              fontWeight: "bold",
-            }}
-          >
-            Receita
-          </Text>
-        </TouchableOpacity>
+      <TypeTabs value={type} onSelect={handleTypeChange} />
 
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 16,
-            alignItems: "center",
-            backgroundColor:
-              type === "expense" ? `${colors.expense}26` : colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: type === "expense" ? colors.expense : colors.surfaceAlt,
-          }}
-          onPress={() => handleTypeChange("expense")}
-        >
-          <Text
-            style={{
-              color: type === "expense" ? colors.expense : colors.textMuted,
-              fontWeight: "bold",
-            }}
-          >
-            Despesa
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <FormField
+        label="Título"
+        value={title}
+        onChangeText={setTitle}
+        placeholder={type === "income" ? "Ex: Salário" : "Ex: Aluguel"}
+      />
 
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Título</Text>
-        <TextInput
-          style={inputStyle}
-          value={title}
-          onChangeText={setTitle}
-          placeholder={type === "income" ? "Ex: Salário" : "Ex: Aluguel"}
-          placeholderTextColor={colors.textPlaceholder}
+      <View style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
+        <FormField
+          label="Valor (R$)"
+          keyboardType="numeric"
+          value={amount}
+          onChangeText={(text) => setAmount(formatCurrency(text))}
+          placeholder="R$ 0,00"
+          style={{ flex: 2, marginBottom: 0 }}
+        />
+
+        <FormField
+          label="Todo dia"
+          digits
+          value={day}
+          onChangeText={setDay}
+          placeholder="5"
+          style={{ flex: 1, marginBottom: 0 }}
         />
       </View>
 
-      <View style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
-        <View style={{ flex: 2 }}>
-          <Text style={labelStyle}>Valor (R$)</Text>
-          <TextInput
-            style={inputStyle}
-            keyboardType="numeric"
-            value={amount}
-            onChangeText={(text) => setAmount(formatCurrency(text))}
-            placeholder="R$ 0,00"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
-
-        <View style={{ flex: 1 }}>
-          <Text style={labelStyle}>Todo dia</Text>
-          <TextInput
-            style={inputStyle}
-            keyboardType="number-pad"
-            maxLength={2}
-            value={day}
-            onChangeText={(text) => setDay(text.replace(/\D/g, ""))}
-            placeholder="5"
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
-      </View>
-
-      <View style={{ marginBottom: 16 }}>
-        <Text style={labelStyle}>Categoria</Text>
+      <FormGroup label="Categoria">
         <CategoryChips
           options={categories}
           selected={category}
           onSelect={setCategory}
           accentColor={accentColor}
         />
-      </View>
+      </FormGroup>
 
       <Text
         style={{
@@ -205,11 +138,7 @@ export function OnboardingRecurringModal({
         mês.
       </Text>
 
-      {error ? (
-        <Text style={{ color: colors.expense, fontSize: 13, marginBottom: 12 }}>
-          {error}
-        </Text>
-      ) : null}
+      <FormError message={error} />
 
       <AppButton label="Adicionar" onPress={handleSave} />
     </TopFormSheet>

@@ -723,5 +723,15 @@
     "items": [
       "Agora dá para ver só as receitas ou só as despesas, na lista e no calendário. O filtro funciona junto com Pendentes e Concluídas."
     ]
+  },
+  {
+    "id": 77,
+    "date": "23/12/2026",
+    "title": "Campos dos formulários iguais",
+    "items": [
+      "Campos de texto, de data e avisos de erro agora são os mesmos em quase todos os formulários.",
+      "Ao abrir uma transação para mudar, o título diz \"Editar transação\".",
+      "O leitor de tela agora lê o nome dos campos, das datas e das cores."
+    ]
   }
 ]

@@ -1,14 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { createTransfer } from "../database/transfers";
 import { useAccounts } from "../hooks/useAccounts";
-import { Text, TextInput, modalCard, modalScrim, useTheme } from "../theme";
 import { formatCurrencyInput, parseCurrencyInput } from "../utils/currency";
-import { formatDateToString, parseDateString } from "../utils/dates";
+import { formatDateToString } from "../utils/dates";
 import { AppButton } from "./common/AppButton";
-import { CalendarPicker } from "./forms/CalendarPicker";
 import { AccountPicker } from "./forms/AccountPicker";
+import { DateField } from "./forms/DateField";
+import { FormError, FormField } from "./forms/FormField";
+import { ModalFormCard } from "./forms/ModalFormCard";
 
 interface TransferModalProps {
   visible: boolean;
@@ -19,14 +18,11 @@ interface TransferModalProps {
 
 /** Move dinheiro entre duas contas: vira uma saída numa e uma entrada na outra, sem contar como receita ou despesa. */
 export function TransferModal({ visible, onClose, onDone }: TransferModalProps) {
-  const theme = useTheme();
-  const { colors } = theme;
   const { options, refresh } = useAccounts();
   const [amountText, setAmountText] = useState("");
   const [date, setDate] = useState(() => formatDateToString(new Date()));
   const [fromAccount, setFromAccount] = useState<string | null>(null);
   const [toAccount, setToAccount] = useState<string | null>(null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -72,85 +68,40 @@ export function TransferModal({ visible, onClose, onDone }: TransferModalProps) 
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: modalScrim(theme, 0.6), justifyContent: "flex-start", paddingTop: 60 }}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          style={{ flexGrow: 0 }}
-          contentContainerStyle={{ ...modalCard(theme), borderRadius: 24, marginHorizontal: 16, padding: 24 }}
-        >
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-            <Text style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold" }}>Transferir entre contas</Text>
-            <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={{ marginBottom: 20 }}>
-            <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>Valor (R$)</Text>
-            <TextInput
-              style={{ backgroundColor: colors.surfaceAlt, color: colors.textPrimary, padding: 16, borderRadius: 16, fontSize: 18 }}
-              keyboardType="numeric"
-              value={amountText}
-              onChangeText={(text) => setAmountText(formatCurrencyInput(text))}
-              placeholder="0,00"
-              placeholderTextColor={colors.textPlaceholder}
-            />
-          </View>
-
-          <View style={{ marginBottom: 20 }}>
-            <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>Data</Text>
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(true)}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                padding: 16,
-                borderRadius: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <Text style={{ color: colors.textPrimary }}>{date}</Text>
-              <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
-
-          <AccountPicker
-            label="De"
-            options={options}
-            selected={fromAccount}
-            onSelect={setFromAccount}
-            onCreated={refresh}
-            style={{ marginBottom: 20 }}
-          />
-
-          <AccountPicker
-            label="Para"
-            options={options}
-            selected={toAccount}
-            onSelect={setToAccount}
-            onCreated={refresh}
-            style={{ marginBottom: 20 }}
-          />
-
-          {error ? <Text style={{ color: colors.expense, fontSize: 13, marginBottom: 12 }}>{error}</Text> : null}
-
-          <AppButton label="Transferir" onPress={handleSave} disabled={isSaving} />
-        </ScrollView>
-      </View>
-
-      <CalendarPicker
-        visible={showDatePicker}
-        value={parseDateString(date)}
-        accentColor={colors.accent}
-        onClose={() => setShowDatePicker(false)}
-        onSelect={(selectedDate) => {
-          setShowDatePicker(false);
-          setDate(formatDateToString(selectedDate));
-        }}
+    <ModalFormCard visible={visible} onClose={onClose} title="Transferir entre contas">
+      <FormField
+        label="Valor (R$)"
+        keyboardType="numeric"
+        value={amountText}
+        onChangeText={(text) => setAmountText(formatCurrencyInput(text))}
+        placeholder="0,00"
+        inputStyle={{ fontSize: 18 }}
+        style={{ marginBottom: 20 }}
       />
-    </Modal>
+
+      <DateField label="Data" value={date} onChange={setDate} style={{ marginBottom: 20 }} />
+
+      <AccountPicker
+        label="De"
+        options={options}
+        selected={fromAccount}
+        onSelect={setFromAccount}
+        onCreated={refresh}
+        style={{ marginBottom: 20 }}
+      />
+
+      <AccountPicker
+        label="Para"
+        options={options}
+        selected={toAccount}
+        onSelect={setToAccount}
+        onCreated={refresh}
+        style={{ marginBottom: 20 }}
+      />
+
+      <FormError message={error} />
+
+      <AppButton label="Transferir" onPress={handleSave} disabled={isSaving} />
+    </ModalFormCard>
   );
 }

@@ -109,7 +109,7 @@ describe("quitar dívida", () => {
     mount(<SettleDebtModal debt={DEBT} onCancel={jest.fn()} onConfirm={onConfirm} />);
     await press("Nova");
     type("Ex: Carteira, Nubank, Poupança", "Inter");
-    await press("Salvar Conta");
+    await press("Salvar conta");
     expect(mockRefresh).toHaveBeenCalled();
     await press("Confirmar");
     expect(onConfirm).toHaveBeenLastCalledWith("Inter");
@@ -220,11 +220,11 @@ it("pré-cadastro, compra parcelada: avisa e salva", async () => {
 it("nova conta: sem nome não grava; com nome grava e avisa quem abriu", async () => {
   const onSave = jest.fn();
   mount(<AccountModal visible onClose={jest.fn()} onSave={onSave} />);
-  await press("Salvar Conta");
+  await press("Salvar conta");
   expect(mockCreateAccount).not.toHaveBeenCalled();
 
   type("Ex: Carteira, Nubank, Poupança", " Inter ");
-  await press("Salvar Conta");
+  await press("Salvar conta");
   expect(mockCreateAccount).toHaveBeenCalledWith("Inter", expect.any(String));
   expect(onSave).toHaveBeenCalledWith("Inter");
 });
@@ -232,11 +232,30 @@ it("nova conta: sem nome não grava; com nome grava e avisa quem abriu", async (
 it("nova categoria: sem nome não grava; com nome grava e avisa quem abriu", async () => {
   const onSave = jest.fn();
   mount(<CategoryModal visible transactionType="expense" onClose={jest.fn()} onSave={onSave} />);
-  await press("Salvar Categoria");
+  await press("Salvar categoria");
   expect(mockCreateCategory).not.toHaveBeenCalled();
 
   type("Ex: Assinaturas", "Pets");
-  await press("Salvar Categoria");
+  await press("Salvar categoria");
   expect(mockCreateCategory).toHaveBeenCalledWith("Pets", expect.any(String), "expense");
   expect(onSave).toHaveBeenCalledWith("Pets", "expense");
+});
+
+it("nova categoria: dá para trocar o tipo; com o tipo travado, a escolha não aparece", async () => {
+  const onSave = jest.fn();
+  mount(<CategoryModal visible transactionType="expense" onClose={jest.fn()} onSave={onSave} />);
+  await press("Receita");
+  type("Ex: Assinaturas", "Freelas");
+  await press("Salvar categoria");
+  expect(onSave).toHaveBeenCalledWith("Freelas", "income");
+
+  act(() => tree.update(<CategoryModal visible lockType transactionType="expense" onClose={jest.fn()} onSave={onSave} />));
+  expect(screenText()).not.toContain("Receita");
+});
+
+it("assinatura: editar avisa do reajuste e a anual pede o mês", async () => {
+  mount(<SubscriptionFormModal visible onClose={jest.fn()} onSave={jest.fn()} />);
+  expect(screenText()).not.toContain("Mês (1 a 12)");
+  await press("Anual");
+  expect(screenText()).toContain("Mês (1 a 12)");
 });

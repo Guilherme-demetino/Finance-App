@@ -1,11 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { ACCENT_COLORS, CATEGORY_COLORS } from "../../constants/colors";
 import { createAccount } from "../../database/accounts";
 import { AppButton } from "../common/AppButton";
 import { logError } from "../../utils/logger";
-import { Text, TextInput, modalCard, modalScrim, useTheme } from "../../theme";
+import { ColorPicker } from "./ColorPicker";
+import { FormField } from "./FormField";
+import { ModalFormCard } from "./ModalFormCard";
 
 // Cores fixas (ficam salvas na conta): iguais em todos os temas.
 const COLORS = [
@@ -28,8 +28,6 @@ interface AccountModalProps {
 
 /** Criar uma conta/carteira nova (nome + cor), a partir do seletor de contas de qualquer formulário. */
 export function AccountModal({ visible, onClose, onSave }: AccountModalProps) {
-  const theme = useTheme();
-  const { colors } = theme;
   const [name, setName] = useState("");
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
 
@@ -56,83 +54,16 @@ export function AccountModal({ visible, onClose, onSave }: AccountModalProps) {
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: modalScrim(theme, 0.6),
-          justifyContent: "flex-start",
-          paddingTop: 60,
-        }}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          style={{ flexGrow: 0 }}
-          contentContainerStyle={{
-            ...modalCard(theme),
-            borderRadius: 24,
-            marginHorizontal: 16,
-            padding: 24,
-          }}
-        >
-          <View>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 24,
-              }}
-            >
-              <Text style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold" }}>Nova Conta</Text>
-              <TouchableOpacity onPress={onClose}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ marginBottom: 24 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 8 }}>Nome da Conta</Text>
-              <TextInput
-                style={{
-                  backgroundColor: colors.surfaceAlt,
-                  color: colors.textPrimary,
-                  padding: 16,
-                  borderRadius: 16,
-                }}
-                value={name}
-                onChangeText={setName}
-                placeholder="Ex: Carteira, Nubank, Poupança"
-                placeholderTextColor={colors.textPlaceholder}
-              />
-            </View>
-
-            <View style={{ marginBottom: 24 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13, marginBottom: 12 }}>Cor</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={{ flexDirection: "row", gap: 12 }}>
-                  {COLORS.map((color) => (
-                    <TouchableOpacity
-                      key={color}
-                      onPress={() => setSelectedColor(color)}
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 20,
-                        backgroundColor: color,
-                        borderWidth: 3,
-                        borderColor: selectedColor === color ? colors.textPrimary : "transparent",
-                      }}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-            </View>
-
-            <AppButton label="Salvar Conta" onPress={handleSave} />
-          </View>
-        </ScrollView>
-      </View>
-    </Modal>
+    <ModalFormCard visible={visible} onClose={onClose} title="Nova conta">
+      <FormField
+        label="Nome da conta"
+        value={name}
+        onChangeText={setName}
+        placeholder="Ex: Carteira, Nubank, Poupança"
+        style={{ marginBottom: 24 }}
+      />
+      <ColorPicker options={COLORS} selected={selectedColor} onSelect={setSelectedColor} />
+      <AppButton label="Salvar conta" onPress={handleSave} />
+    </ModalFormCard>
   );
 }
