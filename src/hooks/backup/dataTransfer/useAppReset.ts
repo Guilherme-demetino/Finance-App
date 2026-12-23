@@ -8,6 +8,7 @@ import { realBudgetAlertDeps } from "../../../services/notifications/budgetAlert
 import { syncDueReminders } from "../../../services/notifications/dueReminders";
 import { realDueReminderDeps } from "../../../services/notifications/dueRemindersDeps";
 import { setAppLockStatus } from "../../../services/appLock";
+import { deleteAvatars } from "../../../services/photos";
 import { logError } from "../../../utils/logger";
 import { clearPin } from "../../../utils/security";
 
@@ -28,6 +29,7 @@ export function useAppReset() {
     try {
       await resetDatabase();
       await clearPin();
+      deleteAvatars();
       await resetBudgetAlertState(realBudgetAlertDeps).catch((error) =>
         logError("Erro ao reiniciar os alertas de orçamento:", error),
       );

@@ -16,10 +16,11 @@ import {
   createRecurringOnDay,
   createRemainingInstallments,
 } from "../database/transactions";
-import { getUser, updateUserAvatar } from "../database/users";
+import { getUser } from "../database/users";
 import { markReleaseNotesSeen } from "../hooks/updates/useReleaseNotes";
 import { useIndexStyles } from "../styles/indexStyles";
 import { setAppLockStatus } from "../services/appLock";
+import { saveAvatar } from "../services/photos";
 import type { DebtDraft, InstallmentDraft, RecurringDraft } from "../types";
 import { formatCurrencyInput } from "../utils/currency";
 import { formatDateToString } from "../utils/dates";
@@ -154,7 +155,10 @@ export default function OnboardingScreen() {
     setIsSaving(true);
     try {
       if (avatarUri) {
-        await updateUserAvatar(avatarUri, userName || "Meu Finanças");
+        // Sem a foto dá para seguir (ela se troca depois no menu); os lançamentos abaixo não podem se perder por ela.
+        await saveAvatar(avatarUri, userName || "Meu Finanças").catch((error) =>
+          logError("Erro ao salvar a foto do perfil:", error),
+        );
       }
 
       for (const item of recurring) {

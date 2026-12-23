@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { initDatabase } from "../database/sqlite";
 import { cleanOldExports } from "../services/backup/cleanExports";
+import { tidyPhotos } from "../services/photos";
 import {
   getAppLockStatus,
   LOCK_AFTER_BACKGROUND_MS,
@@ -88,6 +89,8 @@ export default function RootLayout() {
     async function setup() {
       // Chama a função que cria as tabelas e espera ela terminar
       await initDatabase();
+      // Antes das telas: a foto do perfil pode mudar de endereço aqui.
+      await tidyPhotos();
       // As preferências de tema ficam no banco: lê já para o primeiro desenho sair certo.
       setPreferences(await loadPreferences());
     }

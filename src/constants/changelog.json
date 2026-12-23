@@ -685,5 +685,14 @@
       "Corrigido: um símbolo como < na descrição podia estragar o relatório em PDF.",
       "No CSV, descrições que começam com =, +, - ou @ ganham um apóstrofo na frente, para o Excel não tratar como fórmula. Ao importar de volta, ele sai."
     ]
+  },
+  {
+    "id": 73,
+    "date": "22/12/2026",
+    "title": "Fotos no lugar certo",
+    "items": [
+      "A foto do perfil agora fica guardada de vez no app: ela podia sumir quando o Android limpava o cache.",
+      "A cópia da foto do recibo é apagada logo depois da leitura. A foto da sua galeria não é tocada."
+    ]
   }
 ]

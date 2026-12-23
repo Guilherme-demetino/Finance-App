@@ -1,8 +1,11 @@
 import * as ImagePicker from "expo-image-picker";
 import { isSupported, recognizeText } from "expo-mlkit-ocr";
 
+import { deletePickedPhoto } from "./photos";
+
 /**
- * Foto → texto (OCR no aparelho, via ML Kit). Sem rede: a foto nunca sai do aparelho. O texto lido
+ * Foto → texto (OCR no aparelho, via ML Kit). Sem rede: a foto nunca sai do aparelho, e a cópia do app é apagada
+ * depois da leitura (a da galeria fica). O texto lido
  * vira uma transação pré-preenchida com utils/statements/receiptOcr.ts (o usuário sempre confere e
  * pode editar antes de salvar).
  */
@@ -21,6 +24,8 @@ async function recognizeFromUri(uri: string): Promise<ReceiptScanResult> {
     return { status: "ok", text: result.text };
   } catch {
     return { status: "error" };
+  } finally {
+    deletePickedPhoto(uri);
   }
 }
 
