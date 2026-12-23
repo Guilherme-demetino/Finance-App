@@ -11,6 +11,7 @@ import * as SystemUI from "expo-system-ui";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { initDatabase } from "../database/sqlite";
+import { cleanOldExports } from "../services/backup/cleanExports";
 import {
   getAppLockStatus,
   LOCK_AFTER_BACKGROUND_MS,
@@ -92,6 +93,15 @@ export default function RootLayout() {
     }
 
     setup();
+  }, []);
+
+  // Ao abrir e a cada volta (o app pode ficar dias aberto em segundo plano).
+  useEffect(() => {
+    cleanOldExports();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") cleanOldExports();
+    });
+    return () => subscription.remove();
   }, []);
 
   // Re-bloqueia o app (pede PIN/biometria de novo) quando ele volta do

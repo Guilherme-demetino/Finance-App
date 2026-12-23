@@ -75,6 +75,23 @@ describe("planCsvImport", () => {
     expect(result.plan.invalid).toBe(0);
   });
 
+  it.each(["=1+1", "+ juros", "- ajuste", "@loja", "'=já tinha", "''-dois", "'aspas normais", "D'Ávila"])(
+    "o título %s volta igual ao exportado, e é reconhecido como repetido",
+    (description) => {
+      const transaction = makeTransaction({ description, category_id: description });
+      const csv = buildTransactionsCsv([transaction]);
+      const fresh = planCsvImport(csv, []);
+      expect(fresh.ok && fresh.plan.toImport[0]).toMatchObject({ description, category: description });
+      const again = planCsvImport(csv, [transaction]);
+      expect(again.ok && again.plan.duplicates).toBe(1);
+    },
+  );
+
+  it("CSV de antes do apóstrofo continua sendo lido igual", () => {
+    const result = planCsvImport([HEADER, "10/03/2026;=1+1;Geral;Despesa;10,00"].join("\n"), []);
+    expect(result.ok && result.plan.toImport[0].description).toBe("=1+1");
+  });
+
   it("pula o que já existe no app", () => {
     const csv = buildTransactionsCsv([makeTransaction()]);
     const result = planCsvImport(csv, [makeTransaction({ id: 99 })]);

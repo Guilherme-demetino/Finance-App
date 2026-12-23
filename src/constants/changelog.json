@@ -675,5 +675,15 @@
     "items": [
       "Corrigido: ao sair e entrar de novo pelo widget, o app podia mostrar a tela de colocar o nome, como se fosse o primeiro acesso."
     ]
+  },
+  {
+    "id": 72,
+    "date": "22/12/2026",
+    "title": "Exportações mais seguras",
+    "items": [
+      "As cópias do CSV, do backup e do relatório que ficavam guardadas no app depois de compartilhar agora são apagadas (as com mais de 1 hora).",
+      "Corrigido: um símbolo como < na descrição podia estragar o relatório em PDF.",
+      "No CSV, descrições que começam com =, +, - ou @ ganham um apóstrofo na frente, para o Excel não tratar como fórmula. Ao importar de volta, ele sai."
+    ]
   }
 ]

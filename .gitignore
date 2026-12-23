@@ -30,8 +30,16 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# segredos: nunca no repositório (é público)
+.env*
+!.env.example
+*.keystore
+credentials.json
+
+# dados pessoais exportados pelo app
+meu-financeiro-backup-*.json
+financas-backup-*.csv
+meufinanceiro.db*
 
 # typescript
 *.tsbuildinfo
