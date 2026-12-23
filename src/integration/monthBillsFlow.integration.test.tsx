@@ -127,6 +127,38 @@ describe("Contas do mês", () => {
     expect(textOf(tree)).toContain("Internet");
   });
 
+  it("filtra só receitas ou só despesas, junto com Pendentes e também no calendário", async () => {
+    await add("Luz", 10, "expense", false);
+    await add("Internet", 20, "expense", true);
+    await add("Freela", 900, "income", false);
+    const tree = await mount(<MonthBillsScreen />);
+
+    await press(tree, "Despesas");
+    expect(textOf(tree)).toContain("Luz");
+    expect(textOf(tree)).toContain("Internet");
+    expect(textOf(tree)).not.toContain("Freela");
+    // O resumo do topo continua sendo do mês inteiro.
+    expect(textOf(tree)).toContain(money(900));
+
+    await press(tree, "Pendentes");
+    expect(textOf(tree)).toContain("Luz");
+    expect(textOf(tree)).not.toContain("Internet");
+
+    await press(tree, "Receitas");
+    await press(tree, "Calendário");
+    expect(textOf(tree)).toContain("Freela");
+    expect(textOf(tree)).not.toContain("Luz");
+  });
+
+  it("sem nada do tipo escolhido, avisa e oferece voltar para tudo", async () => {
+    await add("Luz", 10, "expense", false);
+    const tree = await mount(<MonthBillsScreen />);
+    await press(tree, "Receitas");
+    expect(textOf(tree)).toContain("Nenhuma receita neste mês");
+    await press(tree, "Ver tudo");
+    expect(textOf(tree)).toContain("Luz");
+  });
+
   it("no calendário, o dia de hoje já vem aberto e Paguei / Desfazer marcam a conta", async () => {
     await add("Luz", 10, "expense", false);
     const tree = await mount(<MonthBillsScreen />);

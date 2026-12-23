@@ -16,7 +16,16 @@ import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
 import { makeStyles, Text, useTheme } from "../../theme";
 import { getMonthNumber } from "../../utils/dates";
-import { filterBills, shiftMonth, summarizeBills, toMonthBills, type BillFilter, type MonthBill } from "../../utils/monthBills";
+import {
+  filterBills,
+  filterBillsByType,
+  shiftMonth,
+  summarizeBills,
+  toMonthBills,
+  type BillFilter,
+  type BillTypeFilter,
+  type MonthBill,
+} from "../../utils/monthBills";
 
 // Fora do componente: o lint do React Compiler não aceita `new Date()` direto na renderização.
 const now = () => new Date();
@@ -34,6 +43,36 @@ const FILTERS: { key: BillFilter; label: string }[] = [
   { key: "done", label: "Concluídas" },
 ];
 
+const TYPE_FILTERS: { key: BillTypeFilter; label: string }[] = [
+  { key: "all", label: "Tudo" },
+  { key: "income", label: "Receitas" },
+  { key: "expense", label: "Despesas" },
+];
+
+/** Linha de filtros em pílula: um escolhido por vez. */
+function FilterPills<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (key: T) => void }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.filters}>
+      {options.map(({ key, label }) => {
+        const active = value === key;
+        return (
+          <TouchableOpacity
+            key={key}
+            onPress={() => onChange(key)}
+            style={[styles.filter, active && styles.filterActive]}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+          >
+            <Text style={[styles.filterText, active && styles.filterTextActive]}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
 /** Contas do mês: o que entra e o que vence em cada dia, para marcar o que já foi recebido ou pago. */
 export default function MonthBillsScreen() {
   const router = useRouter();
@@ -46,6 +85,7 @@ export default function MonthBillsScreen() {
 
   const [mode, setMode] = useState<ViewMode>("list");
   const [filter, setFilter] = useState<BillFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<BillTypeFilter>("all");
   // O dia tocado vale só para o mês em que foi tocado.
   const [picked, setPicked] = useState<{ period: string; day: number } | null>(null);
 
@@ -55,7 +95,9 @@ export default function MonthBillsScreen() {
   const isCurrentMonth = Number(monthNumber) === today.getMonth() + 1 && Number(selectedYear) === today.getFullYear();
 
   const bills = toMonthBills(transactions, today);
-  const visible = filterBills(bills, filter);
+  // O resumo do topo é sempre do mês inteiro; o tipo vale na lista e no calendário.
+  const billsOfType = filterBillsByType(bills, typeFilter);
+  const visible = filterBills(billsOfType, filter);
   const selectedDay = picked?.period === period ? picked.day : isCurrentMonth ? today.getDate() : (bills[0]?.day ?? 1);
 
   const goBack = () => {
@@ -87,6 +129,16 @@ export default function MonthBillsScreen() {
         />
       );
     }
+    if (billsOfType.length === 0) {
+      return (
+        <EmptyState
+          icon="calendar-outline"
+          title={typeFilter === "income" ? "Nenhuma receita neste mês" : "Nenhuma despesa neste mês"}
+          actionLabel="Ver tudo"
+          onAction={() => setTypeFilter("all")}
+        />
+      );
+    }
     if (visible.length === 0) {
       return (
         <EmptyState
@@ -94,7 +146,11 @@ export default function MonthBillsScreen() {
           title={filter === "pending" ? "Nada pendente" : "Nada concluído ainda"}
           message={
             filter === "pending"
-              ? "Tudo deste mês já foi pago e recebido."
+              ? typeFilter === "income"
+                ? "Todas as receitas deste mês já foram recebidas."
+                : typeFilter === "expense"
+                  ? "Todas as despesas deste mês já foram pagas."
+                  : "Tudo deste mês já foi pago e recebido."
               : "Toque na bolinha de uma conta para marcar como paga ou recebida."
           }
         />
@@ -155,30 +211,16 @@ export default function MonthBillsScreen() {
             })}
           </View>
 
+          <FilterPills options={TYPE_FILTERS} value={typeFilter} onChange={setTypeFilter} />
+
           {mode === "list" ? (
             <>
-              <View style={styles.filters}>
-                {FILTERS.map(({ key, label }) => {
-                  const active = filter === key;
-                  return (
-                    <TouchableOpacity
-                      key={key}
-                      onPress={() => setFilter(key)}
-                      style={[styles.filter, active && styles.filterActive]}
-                      hitSlop={6}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={[styles.filterText, active && styles.filterTextActive]}>{label}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <FilterPills options={FILTERS} value={filter} onChange={setFilter} />
               {renderList()}
             </>
           ) : (
             <BillsCalendar
-              bills={bills}
+              bills={billsOfType}
               monthNumber={monthNumber}
               year={selectedYear}
               today={today}

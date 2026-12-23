@@ -715,5 +715,13 @@
       "O que você já tinha lançado até hoje começa como pago; o que tem data para frente, como pendente.",
       "Uma conta marcada como paga antes do dia não gera mais lembrete de vencimento."
     ]
+  },
+  {
+    "id": 76,
+    "date": "23/12/2026",
+    "title": "Contas do mês por tipo",
+    "items": [
+      "Agora dá para ver só as receitas ou só as despesas, na lista e no calendário. O filtro funciona junto com Pendentes e Concluídas."
+    ]
   }
 ]

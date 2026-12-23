@@ -14,6 +14,7 @@ export interface MonthBill {
 }
 
 export type BillFilter = "all" | "pending" | "done";
+export type BillTypeFilter = "all" | TransactionType;
 export type BillStatus = "done" | "late" | "today" | "upcoming";
 
 /** Já paga/recebida. Linha ainda sem a marca vale pela data, como na migração do banco. */
@@ -111,6 +112,10 @@ export function describeBill(bill: MonthBill, today: Date): string {
 export function filterBills(bills: MonthBill[], filter: BillFilter): MonthBill[] {
   if (filter === "all") return bills;
   return bills.filter((bill) => bill.paid === (filter === "done"));
+}
+
+export function filterBillsByType(bills: MonthBill[], type: BillTypeFilter): MonthBill[] {
+  return type === "all" ? bills : bills.filter((bill) => bill.type === type);
 }
 
 const WEEKDAYS_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
