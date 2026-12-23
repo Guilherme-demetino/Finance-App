@@ -1,5 +1,13 @@
 import type { TransactionRow } from "../types";
+import { escapeFormula } from "./csvFormula";
 import { formatCurrency } from "./currency";
+
+const HTML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+/** Texto digitado ou importado, para entrar no HTML como texto e nunca como marcação. */
+function escapeHtml(value: string): string {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]);
+}
 
 /**
  * Gera o HTML do relatório em PDF. As cores aqui são fixas (tema claro
@@ -29,9 +37,9 @@ export function buildTransactionsHtmlReport(params: {
     .map(
       (t) => `
         <tr>
-          <td>${t.date}</td>
-          <td>${t.description}</td>
-          <td>${t.category_id || "Geral"}</td>
+          <td>${escapeHtml(t.date)}</td>
+          <td>${escapeHtml(t.description)}</td>
+          <td>${escapeHtml(t.category_id || "Geral")}</td>
           <td>${t.type === "income" ? "Receita" : "Despesa"}</td>
           <td class="${t.type === "income" ? "income" : "expense"}">
             ${formatCurrency(t.amount, { forceSign: t.type === "income" ? "+" : "-" })}
@@ -61,7 +69,7 @@ export function buildTransactionsHtmlReport(params: {
       <body>
         <h1>Relatório Financeiro — ${selectedMonth} de ${selectedYear}</h1>
         <div class="info">
-          <p><strong>Usuário:</strong> ${userName}</p>
+          <p><strong>Usuário:</strong> ${escapeHtml(userName)}</p>
           <p><strong>Data de geração:</strong> ${new Date().toLocaleDateString("pt-BR")}</p>
         </div>
 
@@ -92,7 +100,7 @@ export function buildTransactionsHtmlReport(params: {
 
 function csvEscape(value: string): string {
   const safeValue = String(value ?? "");
-  if (/[;"\n]/.test(safeValue)) {
+  if (/[;"\n\r]/.test(safeValue)) {
     return `"${safeValue.replace(/"/g, '""')}"`;
   }
   return safeValue;
@@ -106,8 +114,8 @@ export function buildTransactionsCsv(transactions: TransactionRow[]): string {
     const valor = Number(t.amount).toFixed(2).replace(".", ",");
     return [
       csvEscape(t.date),
-      csvEscape(t.description || "Sem descrição"),
-      csvEscape(t.category_id || "Geral"),
+      csvEscape(escapeFormula(t.description || "Sem descrição")),
+      csvEscape(escapeFormula(t.category_id || "Geral")),
       csvEscape(tipo),
       csvEscape(valor),
     ].join(";");

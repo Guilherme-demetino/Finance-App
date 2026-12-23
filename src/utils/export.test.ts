@@ -65,6 +65,16 @@ describe("buildTransactionsCsv", () => {
     expect(lines[2]).toContain("Segunda");
   });
 
+  it("texto que viraria fórmula no Excel sai como texto; o normal não muda", () => {
+    const csv = buildTransactionsCsv([
+      makeTransaction({ description: '=HYPERLINK("http://x";"y")', category_id: "@cat" }),
+      makeTransaction({ description: "Mercado = barato", category_id: "D'Ávila" }),
+    ]);
+    const [, formula, normal] = csv.split("\n");
+    expect(formula).toBe(`15/03/2026;"'=HYPERLINK(""http://x"";""y"")";'@cat;Despesa;150,50`);
+    expect(normal).toBe("15/03/2026;Mercado = barato;D'Ávila;Despesa;150,50");
+  });
+
   it("retorna só o cabeçalho quando não há transações", () => {
     const csv = buildTransactionsCsv([]);
     expect(csv).toBe("﻿Data;Descrição;Categoria;Tipo;Valor");
@@ -88,6 +98,22 @@ describe("buildTransactionsHtmlReport", () => {
     expect(html).toContain("R$ 5.000,00");
     expect(html).toContain("R$ 1.200,50");
     expect(html).toContain("Supermercado");
+  });
+
+  it("nome, descrição e categoria entram como texto, nunca como HTML", () => {
+    const html = buildTransactionsHtmlReport({
+      userName: "<b>Ana</b>",
+      selectedMonth: "Março",
+      selectedYear: "2026",
+      totalIncome: 0,
+      totalExpense: 0,
+      totalBalance: 0,
+      transactions: [makeTransaction({ description: '<img src="http://x">', category_id: "Casa & Cia" })],
+    });
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<b>");
+    expect(html).toContain("&lt;img src=&quot;http://x&quot;&gt;");
+    expect(html).toContain("Casa &amp; Cia");
   });
 
   it("não quebra ao gerar o relatório sem nenhuma transação", () => {

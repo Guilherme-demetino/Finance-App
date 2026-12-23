@@ -1,27 +1,28 @@
-import { clearLegacyPin, getLegacyPin } from "../database/security";
+import { clearLegacyPin, getLegacyPin, hasFinancialData } from "../database/security";
 import { logError } from "../utils/logger";
 import { getStoredPin, savePin } from "../utils/security";
 
-export interface PinState {
-  isSettingUp: boolean;
-  storedPin?: string;
-  hadExistingPin?: boolean;
-}
+/**
+ * - `ask`: há um PIN salvo, pede ele.
+ * - `create`: primeiro acesso, cadastra um.
+ * - `missing`: não há PIN, mas há dados (ex.: o backup do Android trouxe o banco para outro celular, e o cofre do PIN
+ *   não vai junto). Criar outro exige antes a prova de quem é o dono do celular.
+ * - `read-failed`: não deu para ler; mostra o erro e deixa tentar de novo, sem cadastrar outro por cima.
+ */
+export type PinState =
+  | { status: "ask"; storedPin: string }
+  | { status: "create" }
+  | { status: "missing" }
+  | { status: "read-failed" };
 
 /**
- * Decide se a tela de PIN cadastra um PIN novo ou pede o já existente (migrando o PIN legado,
- * se houver). Separado da tela: é o fluxo de criar/trocar/conferir, sem nada de desenho.
+ * Decide o que a tela de PIN faz ao abrir (migrando o PIN legado, se houver). Separado da tela: é só a
+ * decisão, sem nada de desenho.
  */
-export async function resolvePinState(isChangeFlow: boolean): Promise<PinState> {
+export async function resolvePinState(): Promise<PinState> {
   try {
     const existingPin = await getStoredPin();
-
-    if (isChangeFlow) {
-      // Troca de PIN: o usuário já está autenticado, sempre pede um novo.
-      return { hadExistingPin: !!existingPin, isSettingUp: true };
-    }
-
-    if (existingPin) return { storedPin: existingPin, isSettingUp: false };
+    if (existingPin) return { status: "ask", storedPin: existingPin };
 
     // Migração: PIN antigo pode existir em texto puro no SQLite
     // (versão anterior, antes do expo-secure-store). Move para o
@@ -30,11 +31,12 @@ export async function resolvePinState(isChangeFlow: boolean): Promise<PinState> 
     if (legacyPin) {
       await savePin(legacyPin);
       await clearLegacyPin();
-      return { storedPin: legacyPin, isSettingUp: false };
+      return { status: "ask", storedPin: legacyPin };
     }
-    return { isSettingUp: true };
+    return { status: (await hasFinancialData()) ? "missing" : "create" };
   } catch (error) {
+    // Falha de leitura não é "sem PIN": cadastrar aqui deixaria qualquer um trocar o PIN e entrar.
     logError("Erro ao verificar PIN:", error);
-    return { isSettingUp: true };
+    return { status: "read-failed" };
   }
 }

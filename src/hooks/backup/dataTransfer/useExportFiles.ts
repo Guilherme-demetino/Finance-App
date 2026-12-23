@@ -5,7 +5,7 @@ import { usePeriod } from "../../../context/PeriodContext";
 import { useProfile } from "../../../context/ProfileContext";
 import { useTransactionsData } from "../../../context/TransactionsContext";
 import { getAllTransactions } from "../../../database/transactions";
-import { shareFile, writeCacheFile } from "../../../services/backup/shareFile";
+import { CSV_FILE_PREFIX, shareFile, writeCacheFile } from "../../../services/backup/shareFile";
 import { buildTransactionsCsv, buildTransactionsHtmlReport } from "../../../utils/export";
 import { logError } from "../../../utils/logger";
 
@@ -51,7 +51,7 @@ export function useExportFiles() {
 
       const csvContent = buildTransactionsCsv(allTransactions);
 
-      const file = writeCacheFile(`financas-backup-${Date.now()}.csv`, csvContent);
+      const file = writeCacheFile(`${CSV_FILE_PREFIX}${Date.now()}.csv`, csvContent);
       const shared = await shareFile(file, {
         mimeType: "text/csv",
         dialogTitle: "Exportar backup em CSV",

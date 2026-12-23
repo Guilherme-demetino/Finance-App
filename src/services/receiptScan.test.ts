@@ -1,3 +1,4 @@
+import { deletePickedPhoto } from "./photos";
 import { scanReceiptFromCamera, scanReceiptFromLibrary } from "./receiptScan";
 
 const mockImagePicker = {
@@ -17,6 +18,7 @@ jest.mock("expo-image-picker", () => ({
   launchCameraAsync: (...args: unknown[]) => mockImagePicker.launchCameraAsync(...args),
   launchImageLibraryAsync: (...args: unknown[]) => mockImagePicker.launchImageLibraryAsync(...args),
 }));
+jest.mock("./photos", () => ({ deletePickedPhoto: jest.fn() }));
 jest.mock("expo-mlkit-ocr", () => ({
   isSupported: (...args: unknown[]) => mockOcr.isSupported(...args),
   recognizeText: (...args: unknown[]) => mockOcr.recognizeText(...args),
@@ -63,6 +65,7 @@ describe("scanReceiptFromCamera", () => {
 
     expect(mockOcr.recognizeText).toHaveBeenCalledWith("file://foto.jpg");
     expect(result).toEqual({ status: "ok", text: "LOJA X\nTOTAL 10,00" });
+    expect(deletePickedPhoto).toHaveBeenCalledWith("file://foto.jpg");
   });
 
   it("OCR não acha texto nenhum na foto", async () => {
@@ -83,6 +86,7 @@ describe("scanReceiptFromCamera", () => {
     const result = await scanReceiptFromCamera();
 
     expect(result).toEqual({ status: "error" });
+    expect(deletePickedPhoto).toHaveBeenCalledWith("file://foto.jpg");
   });
 });
 
@@ -96,6 +100,7 @@ describe("scanReceiptFromLibrary", () => {
 
     expect(mockImagePicker.requestCameraPermissionsAsync).not.toHaveBeenCalled();
     expect(result).toEqual({ status: "ok", text: "LOJA Y\nTOTAL 20,00" });
+    expect(deletePickedPhoto).toHaveBeenCalledWith("file://foto.jpg");
   });
 
   it("permissão da galeria negada", async () => {

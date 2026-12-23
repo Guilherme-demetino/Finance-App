@@ -1,4 +1,5 @@
 import type { TransactionRow, TransactionType } from "../../types";
+import { unescapeFormula } from "../csvFormula";
 
 export interface ImportedTransaction {
   amount: number;
@@ -225,8 +226,8 @@ export function planBackupRowsImport(
       return;
     }
 
-    const description = (cols[1] ?? "").trim() || "Sem título";
-    const category = (cols[2] ?? "").trim() || "Geral";
+    const description = unescapeFormula(cols[1] ?? "").trim() || "Sem título";
+    const category = unescapeFormula(cols[2] ?? "").trim() || "Geral";
     candidates.push({ amount, date, description, type, category });
   });
 

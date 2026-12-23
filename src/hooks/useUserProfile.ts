@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getUser, updateUserAvatar, updateUserName } from "../database/users";
+import { getUser, updateUserName } from "../database/users";
+import { saveAvatar } from "../services/photos";
 import { logError } from "../utils/logger";
 
 export function useUserProfile() {
@@ -40,8 +41,7 @@ export function useUserProfile() {
   };
 
   const updateAvatar = async (uri: string) => {
-    setUserImage(uri);
-    await updateUserAvatar(uri, userName);
+    setUserImage(await saveAvatar(uri, userName));
   };
 
   return { userName, userImage, updateName, updateAvatar, refresh };

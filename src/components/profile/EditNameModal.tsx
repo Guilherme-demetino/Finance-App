@@ -22,7 +22,7 @@ export function EditNameModal({
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.topOverlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.modalTitle}>Como devemos te chamar?</Text>

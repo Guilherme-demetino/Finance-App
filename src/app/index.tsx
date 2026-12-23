@@ -1,19 +1,36 @@
-import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { CustomAlert } from "../components/common/CustomAlert";
 import { getLegacyPin } from "../database/security";
 import { getUser, upsertUserName } from "../database/users";
+import { useReplaceRoute } from "../hooks/useReplaceRoute";
 import { useIndexStyles } from "../styles/indexStyles";
 import { hasPinConfigured } from "../utils/security";
 import { logError } from "../utils/logger";
 import { Text, TextInput, useTheme } from "../theme";
 
+/** Sem PIN e sem nome salvos. Na dúvida (falha ao ler) não é: a tela de PIN mostra o erro e deixa tentar de novo. */
+async function checkFirstAccess(): Promise<boolean> {
+  try {
+    // PIN no SecureStore, ou um legado ainda não migrado no SQLite.
+    if ((await hasPinConfigured()) || (await getLegacyPin())) return false;
+
+    // Se não tem PIN, verifica se já tem nome salvo (liberamos o nome Guilherme agora!)
+    const name = (await getUser())?.name?.trim();
+    return !name || name === "Meu Finanças";
+  } catch (error) {
+    logError("Erro ao verificar usuário/PIN:", error);
+    return false;
+  }
+}
+
 export default function WelcomeScreen() {
   const { colors } = useTheme();
   const styles = useIndexStyles();
   const [name, setName] = useState("");
-  const router = useRouter();
+  const replaceRoute = useReplaceRoute();
+  // Só mostra o cadastro do nome depois de confirmar que é mesmo o primeiro acesso.
+  const [isFirstAccess, setIsFirstAccess] = useState(false);
 
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertTitle, setAlertTitle] = useState("");
@@ -25,36 +42,18 @@ export default function WelcomeScreen() {
     setAlertVisible(true);
   };
 
-  const checkIfUserExists = async () => {
-    try {
-      // Verifica se já existe um PIN salvo (SecureStore, ou um PIN
-      // legado ainda não migrado no SQLite). Se sim, vai direto pedir a senha!
-      const hasPin = await hasPinConfigured();
-      const legacyPin = await getLegacyPin();
-      if (hasPin || legacyPin) {
-        router.replace("/security");
-        return;
-      }
-
-      // Se não tem PIN, verifica se já tem nome salvo (liberamos o nome Guilherme agora!)
-      const user = await getUser();
-      if (
-        user &&
-        user.name &&
-        user.name.trim() !== "" &&
-        user.name !== "Meu Finanças"
-      ) {
-        router.replace("/security");
-      }
-    } catch (error) {
-      logError("Erro ao verificar usuário/PIN:", error);
-    }
-  };
-
   useEffect(() => {
-    checkIfUserExists();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- roda só na montagem
-  }, []);
+    // Se a tela já saiu (ex.: o app travou e foi para o PIN), não navega de novo por cima.
+    let cancelled = false;
+    checkFirstAccess().then((firstAccess) => {
+      if (cancelled) return;
+      if (firstAccess) setIsFirstAccess(true);
+      else replaceRoute("/security");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [replaceRoute]);
 
   const handleSaveName = async () => {
     if (name.trim() === "") {
@@ -65,12 +64,14 @@ export default function WelcomeScreen() {
     try {
       await upsertUserName(name.trim());
       showAlert("Sucesso!", `Bem-vindo(a), ${name}!`);
-      router.replace("/security");
+      replaceRoute("/security");
     } catch (error) {
       logError("Erro ao salvar o nome:", error);
       showAlert("Erro", "Ocorreu um problema ao salvar seu nome.");
     }
   };
+
+  if (!isFirstAccess) return <View style={styles.container} />;
 
   return (
     <View style={styles.container}>

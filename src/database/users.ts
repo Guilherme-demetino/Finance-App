@@ -39,3 +39,9 @@ export async function updateUserAvatar(
   db.runSync("INSERT OR IGNORE INTO users (id, name) VALUES (1, ?)", fallbackName);
   db.runSync("UPDATE users SET avatar = ? WHERE id = 1", avatarUri);
 }
+
+/** Volta para o ícone padrão (a foto não existe mais). */
+export async function clearUserAvatar(): Promise<void> {
+  const db = await getDatabase();
+  db.runSync("UPDATE users SET avatar = NULL WHERE id = 1");
+}
