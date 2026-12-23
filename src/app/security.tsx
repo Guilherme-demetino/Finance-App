@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as LocalAuthentication from "expo-local-authentication";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { AppState, TouchableOpacity, View } from "react-native";
 import { AppButton } from "../components/common/AppButton";
 import { CustomAlert } from "../components/common/CustomAlert";
 import { PIN_LENGTH, PinDots, PinKeypad } from "../components/security/PinKeypad";
 import { PinNotice } from "../components/security/PinNotice";
+import { useReplaceRoute } from "../hooks/useReplaceRoute";
 import { getAppLockStatus, setAppLockStatus, useAppLockStatus } from "../services/appLock";
 import { resolvePinState, type PinState } from "../services/pinSetup";
 import { logError } from "../utils/logger";
@@ -44,7 +45,7 @@ export default function SecurityScreen() {
 function PinScreen({ isChangeFlow }: { isChangeFlow: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const router = useRouter();
+  const replaceRoute = useReplaceRoute();
   const [pin, setPin] = useState("");
   const [storedPin, setStoredPin] = useState<string | null>(null);
   const [step, setStep] = useState<PinStep>("ask");
@@ -78,7 +79,7 @@ function PinScreen({ isChangeFlow }: { isChangeFlow: boolean }) {
       return;
     }
     setAppLockStatus("unlocked");
-    router.replace("/dashboard");
+    replaceRoute("/dashboard");
   };
 
   const handleBiometricAuth = async () => {
@@ -216,7 +217,7 @@ function PinScreen({ isChangeFlow }: { isChangeFlow: boolean }) {
         setTimeout(() => {
           if (isFirstTimeSetup) setAppLockStatus("onboarding");
           else if (isRecovering) setAppLockStatus("unlocked");
-          router.replace(isFirstTimeSetup ? "/onboarding" : "/dashboard");
+          replaceRoute(isFirstTimeSetup ? "/onboarding" : "/dashboard");
         }, 1000);
       } else {
         if (enteredPin === storedPin) {
@@ -258,7 +259,7 @@ function PinScreen({ isChangeFlow }: { isChangeFlow: boolean }) {
       {isChangeFlow && (
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => router.replace("/dashboard")}
+          onPress={() => replaceRoute("/dashboard")}
           accessibilityRole="button"
           accessibilityLabel="Voltar"
         >

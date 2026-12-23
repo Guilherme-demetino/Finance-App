@@ -667,5 +667,13 @@
       "Mudar a hora do celular não encurta mais o bloqueio depois de vários PINs errados.",
       "Se o app for para outro celular e o PIN não vier junto, só dá para criar outro depois de confirmar com a digital ou a senha do celular."
     ]
+  },
+  {
+    "id": 71,
+    "date": "22/12/2026",
+    "title": "Widget abre direto no PIN",
+    "items": [
+      "Corrigido: ao sair e entrar de novo pelo widget, o app podia mostrar a tela de colocar o nome, como se fosse o primeiro acesso."
+    ]
   }
 ]

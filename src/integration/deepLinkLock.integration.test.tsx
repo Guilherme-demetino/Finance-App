@@ -333,6 +333,53 @@ describe("fluxos normais", () => {
   });
 });
 
+/**
+ * No Android, sair com o "voltar" fecha a tela mas não o processo, e abrir de novo logo em seguida monta o app antes de a
+ * tela antiga sair. A fila do `router` é uma só: a antiga pode consumir (e descartar) a navegação da nova.
+ */
+describe("app aberto de novo pelo widget antes de a tela antiga sair", () => {
+  const env = process.env as { NODE_ENV?: string };
+  const originalEnv = env.NODE_ENV;
+  // Em desenvolvimento o Expo Router lança um erro ao descartar a navegação; no app instalado, descarta calado.
+  beforeEach(() => {
+    env.NODE_ENV = "production";
+  });
+  afterEach(() => {
+    env.NODE_ENV = originalEnv;
+  });
+
+  it("pede o PIN, e não o nome como se fosse o primeiro acesso", async () => {
+    await openApp("myapp:///");
+    await typePin("1234");
+    const old = tree!;
+
+    await openApp("myapp:///");
+    expect(screenText()).not.toContain("Como devemos te chamar?");
+    act(() => old.unmount());
+    await settle(700);
+
+    expect(screenText()).toContain(EXPECT_LOCKED);
+    await typePin("1234");
+    expect(screenText()).toContain("tela:dashboard/index");
+  });
+
+  it("desbloquear antes de a antiga sair também chega ao dashboard", async () => {
+    mockBiometric.supported = true;
+    await openApp("myapp:///");
+    await typePin("1234");
+    const old = tree!;
+
+    await openApp("myapp://security");
+    await act(async () => {
+      tree!.root.findByType(PinKeypad).props.onBiometric();
+    });
+    await settle();
+    act(() => old.unmount());
+    await settle(700);
+    expect(screenText()).toContain("tela:dashboard/index");
+  });
+});
+
 describe("volta ao app", () => {
   it("menos de 1 minuto fora não trava", async () => {
     await openUnlocked();
