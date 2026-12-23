@@ -3,6 +3,7 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import type { SavingsGoalRow } from "../../types";
 import { formatDateToString, parseDateString } from "../../utils/dates";
+import { AppButton } from "../common/AppButton";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { TopFormSheet } from "../forms/TopFormSheet";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
@@ -181,21 +182,7 @@ export function SavingsGoalModal({
         </Text>
       ) : null}
 
-      <TouchableOpacity
-        onPress={handleSave}
-        style={{
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: 1,
-          borderColor: colors.border,
-          padding: 16,
-          borderRadius: 16,
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}>
-          {isEditing ? "Salvar alterações" : "Criar meta"}
-        </Text>
-      </TouchableOpacity>
+      <AppButton label={isEditing ? "Salvar alterações" : "Criar meta"} onPress={handleSave} />
     </TopFormSheet>
   );
 }

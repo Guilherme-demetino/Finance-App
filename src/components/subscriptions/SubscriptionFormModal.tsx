@@ -6,6 +6,7 @@ import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 import type { SubscriptionRow } from "../../types";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
 import { CYCLE_LABELS, validateSubscription, type SubscriptionInput } from "../../utils/subscriptions";
+import { AppButton } from "../common/AppButton";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
 
@@ -42,15 +43,6 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   chipSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   chipText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
-  saveButton: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    borderRadius: 16,
-    alignItems: "center",
-  },
-  saveText: { color: colors.textPrimary, fontWeight: "bold", fontSize: 16 },
 }));
 
 const toNumber = (text: string) => (text.trim() === "" ? NaN : Number(text));
@@ -209,9 +201,7 @@ export function SubscriptionFormModal({ visible, subscription = null, onClose, o
 
       {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
-      <TouchableOpacity onPress={handleSave} style={styles.saveButton} accessibilityRole="button">
-        <Text style={styles.saveText}>{isEditing ? "Salvar alterações" : "Criar assinatura"}</Text>
-      </TouchableOpacity>
+      <AppButton label={isEditing ? "Salvar alterações" : "Criar assinatura"} onPress={handleSave} />
     </TopFormSheet>
   );
 }

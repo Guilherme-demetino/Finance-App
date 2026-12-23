@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 
 import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
 import type { CreditCardInput } from "../../database/creditCards";
@@ -8,7 +8,8 @@ import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 import type { CreditCardRow } from "../../types";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
 import { validateCard } from "../../utils/creditCards/creditCards";
-import { AccountModal } from "../forms/AccountModal";
+import { AppButton } from "../common/AppButton";
+import { AccountPicker } from "../forms/AccountPicker";
 import { TopFormSheet } from "../forms/TopFormSheet";
 
 interface CardFormModalProps {
@@ -34,15 +35,6 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   row: { flexDirection: "row", gap: 12, marginBottom: 8 },
   half: { flex: 1 },
   field: { marginBottom: 16 },
-  saveButton: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    borderRadius: 16,
-    alignItems: "center",
-  },
-  saveText: { color: colors.textPrimary, fontWeight: "bold", fontSize: 16 },
 }));
 
 const toDayNumber = (text: string) => (text.trim() === "" ? NaN : Number(text));
@@ -56,7 +48,6 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
   const [dueDay, setDueDay] = useState("");
   const [limit, setLimit] = useState("");
   const [account, setAccount] = useState(DEFAULT_ACCOUNT_NAME);
-  const [isAccountModalVisible, setIsAccountModalVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { options: accountOptions, refresh: refreshAccounts } = useAccounts();
 
@@ -157,53 +148,14 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
       </View>
 
       <View style={styles.field}>
-        <Text style={styles.label}>Conta que paga a fatura</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity
-              onPress={() => setIsAccountModalVisible(true)}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor: colors.border,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                borderRadius: 8,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-              }}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 12 }}>+ Nova</Text>
-            </TouchableOpacity>
-            {accountOptions.map((option) => {
-              const isSelected = account === option.name;
-              return (
-                <TouchableOpacity
-                  key={option.name}
-                  onPress={() => setAccount(option.name)}
-                  style={{
-                    backgroundColor: colors.surfaceAlt,
-                    borderWidth: 1,
-                    borderColor: option.color,
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                    borderRadius: 8,
-                    opacity: isSelected ? 1 : 0.5,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 6,
-                  }}
-                  accessibilityRole="button"
-                >
-                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: option.color }} />
-                  <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: "bold" }}>{option.name}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ScrollView>
+        <AccountPicker
+          label="Conta que paga a fatura"
+          options={accountOptions}
+          selected={account}
+          onSelect={setAccount}
+          onCreated={refreshAccounts}
+          style={{ marginBottom: 0 }}
+        />
         {isEditing && (
           <Text style={styles.hint}>Mudar a conta vale só para compras novas: as já lançadas não mudam.</Text>
         )}
@@ -211,19 +163,7 @@ export function CardFormModal({ visible, card = null, onClose, onSave, errorMess
 
       {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
-      <TouchableOpacity onPress={handleSave} style={styles.saveButton} accessibilityRole="button">
-        <Text style={styles.saveText}>{isEditing ? "Salvar alterações" : "Criar cartão"}</Text>
-      </TouchableOpacity>
-
-      <AccountModal
-        visible={isAccountModalVisible}
-        onClose={() => setIsAccountModalVisible(false)}
-        onSave={(novaConta) => {
-          setIsAccountModalVisible(false);
-          setAccount(novaConta);
-          refreshAccounts();
-        }}
-      />
+      <AppButton label={isEditing ? "Salvar alterações" : "Criar cartão"} onPress={handleSave} />
     </TopFormSheet>
   );
 }

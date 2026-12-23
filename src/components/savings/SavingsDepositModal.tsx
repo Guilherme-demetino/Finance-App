@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import type { SavingsGoalRow } from "../../types";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
+import { AppButton } from "../common/AppButton";
 import { TopFormSheet } from "../forms/TopFormSheet";
 import { Text, TextInput, useTheme } from "../../theme";
 
@@ -153,21 +154,7 @@ export function SavingsDepositModal({
         </Text>
       ) : null}
 
-      <TouchableOpacity
-        onPress={handleSave}
-        style={{
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: 1,
-          borderColor: accent,
-          padding: 16,
-          borderRadius: 16,
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ color: accent, fontWeight: "bold", fontSize: 16 }}>
-          {mode === "deposit" ? "Guardar valor" : "Retirar valor"}
-        </Text>
-      </TouchableOpacity>
+      <AppButton label={mode === "deposit" ? "Guardar valor" : "Retirar valor"} color={accent} onPress={handleSave} />
     </TopFormSheet>
   );
 }

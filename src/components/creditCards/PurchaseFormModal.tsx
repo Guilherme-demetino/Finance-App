@@ -8,6 +8,7 @@ import type { CardPurchaseRow, CreditCardRow } from "../../types";
 import { invoiceDates, invoiceRefFor, formatRef, MAX_INSTALLMENTS, validatePurchase } from "../../utils/creditCards/creditCards";
 import { formatCurrency, formatCurrencyInput, parseCurrencyInput, splitAmountIntoInstallments } from "../../utils/currency";
 import { formatDateToString, parseDateString } from "../../utils/dates";
+import { AppButton } from "../common/AppButton";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
@@ -42,15 +43,6 @@ const useFieldStyles = makeStyles(({ colors }) => ({
   },
   previewText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
   error: { color: colors.expense, fontSize: 13, marginBottom: 12 },
-  saveButton: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    borderRadius: 16,
-    alignItems: "center",
-  },
-  saveText: { color: colors.textPrimary, fontWeight: "bold", fontSize: 16 },
 }));
 
 const toInstallments = (text: string) => (text.trim() === "" ? 1 : Number(text));
@@ -203,9 +195,7 @@ export function PurchaseFormModal({
 
       {shownError ? <Text style={styles.error}>{shownError}</Text> : null}
 
-      <TouchableOpacity onPress={handleSave} style={styles.saveButton} accessibilityRole="button">
-        <Text style={styles.saveText}>{isEditing ? "Salvar alterações" : "Lançar compra"}</Text>
-      </TouchableOpacity>
+      <AppButton label={isEditing ? "Salvar alterações" : "Lançar compra"} onPress={handleSave} />
     </TopFormSheet>
   );
 }

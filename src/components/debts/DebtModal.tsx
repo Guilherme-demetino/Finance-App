@@ -3,6 +3,7 @@ import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import type { DebtType } from "../../types";
 import { formatDateToString, parseDateString } from "../../utils/dates";
+import { AppButton } from "../common/AppButton";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { TopFormSheet } from "../forms/TopFormSheet";
 import { Text, TextInput, useTheme } from "../../theme";
@@ -211,23 +212,7 @@ export function DebtModal({
         />
       </View>
 
-      <TouchableOpacity
-        onPress={handleSave}
-        style={{
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: 1,
-          borderColor: colors.border,
-          padding: 16,
-          borderRadius: 16,
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}
-        >
-          Salvar
-        </Text>
-      </TouchableOpacity>
+      <AppButton label="Salvar" onPress={handleSave} />
     </TopFormSheet>
   );
 }

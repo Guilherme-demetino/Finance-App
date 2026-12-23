@@ -16,7 +16,8 @@ import { CategoryModal } from "../forms/CategoryModal";
 import { AppButton } from "../common/AppButton";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
-import { ChipPicker, ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
+import { ChipPicker } from "../forms/ChipPicker";
+import { ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 
 interface TransactionModalProps {

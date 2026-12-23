@@ -4,6 +4,7 @@ import { TouchableOpacity, View } from "react-native";
 import { DEFAULT_EXPENSE_CATEGORIES } from "../../constants/categories";
 import type { InstallmentDraft } from "../../types";
 import { formatDateToString, parseDateString } from "../../utils/dates";
+import { AppButton } from "../common/AppButton";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
@@ -208,23 +209,7 @@ export function OnboardingInstallmentModal({
         </Text>
       ) : null}
 
-      <TouchableOpacity
-        onPress={handleSave}
-        style={{
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: 1,
-          borderColor: colors.border,
-          padding: 16,
-          borderRadius: 16,
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}
-        >
-          Adicionar
-        </Text>
-      </TouchableOpacity>
+      <AppButton label="Adicionar" onPress={handleSave} />
     </TopFormSheet>
   );
 }

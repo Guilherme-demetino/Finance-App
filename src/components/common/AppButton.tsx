@@ -26,6 +26,8 @@ interface AppButtonProps {
   loading?: boolean;
   /** "sm": mais baixo, para dentro de linhas e cartões. */
   size?: "md" | "sm";
+  /** Cor do texto e do contorno, quando ela tem significado (ex.: verde para guardar, vermelho para retirar). */
+  color?: string;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
@@ -42,12 +44,13 @@ export function AppButton({
   disabled = false,
   loading = false,
   size = "md",
+  color,
   accessibilityLabel,
   style,
 }: AppButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const textColor =
+  const variantColor =
     variant === "primary"
       ? colors.textOnColor
       : variant === "danger"
@@ -55,11 +58,12 @@ export function AppButton({
         : variant === "ghost"
           ? colors.textMuted
           : colors.textPrimary;
+  const textColor = color ?? variantColor;
   const inactive = disabled || loading;
 
   return (
     <ScalePressable
-      style={[styles.base, size === "sm" && styles.small, styles[variant], inactive && styles.disabled, style]}
+      style={[styles.base, size === "sm" && styles.small, styles[variant], color ? { borderColor: color } : null, inactive && styles.disabled, style]}
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"

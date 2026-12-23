@@ -694,5 +694,14 @@
       "A foto do perfil agora fica guardada de vez no app: ela podia sumir quando o Android limpava o cache.",
       "A cópia da foto do recibo é apagada logo depois da leitura. A foto da sua galeria não é tocada."
     ]
+  },
+  {
+    "id": 74,
+    "date": "23/12/2026",
+    "title": "Formulários mais parecidos",
+    "items": [
+      "Os botões de salvar dos formulários agora têm o mesmo formato arredondado do resto do app.",
+      "Ao quitar uma dívida ou importar um extrato, a conta criada na hora já aparece na lista."
+    ]
   }
 ]

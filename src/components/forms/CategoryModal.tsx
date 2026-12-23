@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { ACCENT_COLORS, CATEGORY_COLORS } from "../../constants/colors";
 import { createCategory } from "../../database/categories";
+import { AppButton } from "../common/AppButton";
 import { logError } from "../../utils/logger";
 import { Text, TextInput, modalCard, modalScrim, useTheme } from "../../theme";
 
@@ -219,23 +220,7 @@ export function CategoryModal({
               </ScrollView>
             </View>
 
-            <TouchableOpacity
-              onPress={handleSave}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor: colors.border,
-                padding: 16,
-                borderRadius: 16,
-                alignItems: "center",
-              }}
-            >
-              <Text
-                style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}
-              >
-                Salvar Categoria
-              </Text>
-            </TouchableOpacity>
+            <AppButton label="Salvar Categoria" onPress={handleSave} />
           </View>
         </ScrollView>
       </View>

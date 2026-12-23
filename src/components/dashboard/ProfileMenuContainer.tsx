@@ -13,7 +13,7 @@ import { AutoBackupModal } from "../profile/AutoBackupModal";
 import { BackupProtectionModal } from "../profile/BackupProtectionModal";
 import { RestorePasswordModal } from "../profile/RestorePasswordModal";
 import { ConfirmModal } from "../common/ConfirmModal";
-import { ImportAccountModal } from "../ImportAccountModal";
+import { AccountChoiceModal } from "../forms/AccountChoiceModal";
 import { EditNameModal } from "../profile/EditNameModal";
 import { ProfileMenuModal } from "../profile/ProfileMenuModals";
 import { Text, useTheme } from "../../theme";
@@ -188,12 +188,15 @@ export function ProfileMenuContainer({
         onCancel={cancelRestorePassword}
       />
 
-      <ImportAccountModal
-        visible={pendingImport !== null}
-        message={pendingImport ? describeImportPlan(pendingImport) : ""}
-        onCancel={() => setPendingImport(null)}
-        onConfirm={confirmImport}
-      />
+      {pendingImport && (
+        <AccountChoiceModal
+          title="Importar transações"
+          message={describeImportPlan(pendingImport)}
+          confirmLabel="Importar"
+          onCancel={() => setPendingImport(null)}
+          onConfirm={confirmImport}
+        />
+      )}
 
       <ConfirmModal
         visible={pendingRestore !== null}

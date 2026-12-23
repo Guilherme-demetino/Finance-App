@@ -5,6 +5,7 @@ import {
   DEFAULT_INCOME_CATEGORIES,
 } from "../../constants/categories";
 import type { RecurringDraft, TransactionType } from "../../types";
+import { AppButton } from "../common/AppButton";
 import { CategoryChips } from "../forms/CategoryChips";
 import { TopFormSheet } from "../forms/TopFormSheet";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
@@ -210,23 +211,7 @@ export function OnboardingRecurringModal({
         </Text>
       ) : null}
 
-      <TouchableOpacity
-        onPress={handleSave}
-        style={{
-          backgroundColor: colors.surfaceAlt,
-          borderWidth: 1,
-          borderColor: colors.border,
-          padding: 16,
-          borderRadius: 16,
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: 16 }}
-        >
-          Adicionar
-        </Text>
-      </TouchableOpacity>
+      <AppButton label="Adicionar" onPress={handleSave} />
     </TopFormSheet>
   );
 }
