@@ -226,6 +226,9 @@ function createTables(db: SQLite.SQLiteDatabase) {
     // das análises por categoria/orçamento/comparativo (não é receita nem despesa de verdade) — ver
     // database/transfers.ts. Nula em toda transação comum.
     { table: "transactions", column: "transfer_group_id TEXT" },
+    // Conta paga (despesa) ou recebida (receita): 1 = sim, 0 = pendente. Cada mês de uma recorrente é uma
+    // linha, então a marca já é por mês. Nula = gravada sem a marca (preenchida logo abaixo).
+    { table: "transactions", column: "paid INTEGER" },
   ];
   for (const { table, column } of columnsToMigrate) {
     try {
@@ -234,6 +237,15 @@ function createTables(db: SQLite.SQLiteDatabase) {
       // coluna já existe — instalação recente, nada a fazer
     }
   }
+
+  // Quem está sem a marca (lançada antes de ela existir) ganha uma pela data: até hoje, já aconteceu; depois, pendente.
+  // As datas são texto DD/MM/AAAA: viram AAAAMMDD para comparar.
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
+  db.runSync(
+    "UPDATE transactions SET paid = CASE WHEN substr(date, 7, 4) || substr(date, 4, 2) || substr(date, 1, 2) <= ? THEN 1 ELSE 0 END WHERE paid IS NULL",
+    todayKey,
+  );
 
   // Buscar, apagar tudo e apagar "daqui pra frente" numa série recorrente ou
   // parcelada filtram por recurrence_group_id. Parcial: as transações avulsas

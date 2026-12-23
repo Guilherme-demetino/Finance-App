@@ -21,6 +21,8 @@ export function TransactionModalContainer() {
     setTransactionCategory,
     transactionAccount,
     setTransactionAccount,
+    transactionPaid,
+    setTransactionPaid,
     isRecurring,
     setIsRecurring,
     recurringMonths,
@@ -51,6 +53,8 @@ export function TransactionModalContainer() {
       setTransactionCategory={setTransactionCategory}
       transactionAccount={transactionAccount}
       setTransactionAccount={setTransactionAccount}
+      transactionPaid={transactionPaid}
+      setTransactionPaid={setTransactionPaid}
       isRecurring={isRecurring}
       setIsRecurring={setIsRecurring}
       recurringMonths={recurringMonths}

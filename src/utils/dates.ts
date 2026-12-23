@@ -105,6 +105,12 @@ export function parseDateString(value: string): Date {
   return new Date();
 }
 
+/** A data (DD/MM/AAAA) é hoje ou já passou? */
+export function isUntilToday(value: string, today: Date = new Date()): boolean {
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return parseDateString(value).getTime() <= todayStart.getTime();
+}
+
 /** Converte um Date em string DD/MM/AAAA. */
 export function formatDateToString(date: Date): string {
   const day = String(date.getDate()).padStart(2, "0");

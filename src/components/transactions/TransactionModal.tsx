@@ -17,7 +17,7 @@ import { AppButton } from "../common/AppButton";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
 import { ChipPicker } from "../forms/ChipPicker";
-import { ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
+import { PaidSwitch, ReceiptScanButtons, TransactionMainFields, TransactionTypeTabs } from "./TransactionFormParts";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 
 interface TransactionModalProps {
@@ -35,6 +35,8 @@ interface TransactionModalProps {
   setTransactionCategory: (category: string) => void;
   transactionAccount: string;
   setTransactionAccount: (account: string) => void;
+  transactionPaid: boolean;
+  setTransactionPaid: (value: boolean) => void;
   isRecurring: boolean;
   setIsRecurring: (value: boolean) => void;
   recurringMonths: number;
@@ -63,6 +65,8 @@ export function TransactionModal({
   setTransactionCategory,
   transactionAccount,
   setTransactionAccount,
+  transactionPaid,
+  setTransactionPaid,
   isRecurring,
   setIsRecurring,
   recurringMonths,
@@ -281,6 +285,13 @@ export function TransactionModal({
                 hasValidAmount={hasValidAmount}
               />
             )}
+
+            <PaidSwitch
+              type={transactionType}
+              value={transactionPaid}
+              onChange={setTransactionPaid}
+              repeats={!isEditing && (isRecurring || installmentCount > 1)}
+            />
 
             <AppButton label="Salvar Transação" onPress={onSave} />
           </Animated.ScrollView>

@@ -119,6 +119,12 @@ describe("collectDueItems", () => {
     expect(items.map((i) => i.id)).toEqual(["debt-5"]);
   });
 
+  it("conta já marcada como paga antes do dia não gera lembrete", () => {
+    const items = collect([], [expense({ id: 1, paid: 1 }), expense({ id: 2, paid: 0 }), expense({ id: 3, paid: null })]);
+
+    expect(items.map((i) => i.id)).toEqual(["transaction-2", "transaction-3"]);
+  });
+
   it("parcela mostra o número; recorrente usa só o nome; sem descrição usa a categoria", () => {
     const items = collect(
       [],

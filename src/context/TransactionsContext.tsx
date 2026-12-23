@@ -24,6 +24,8 @@ interface TransactionsData {
   monthsData: TransactionsHook["monthsData"];
   formattedTransactions: DisplayTransaction[];
   handleDeleteTransaction: (id: string) => Promise<void>;
+  /** Marca ou desmarca como paga/recebida. */
+  handleMarkPaid: (id: number, paid: boolean) => Promise<void>;
   handleDeleteAllTransactions: () => Promise<void>;
   handleDeleteSeriesFromId: (groupId: string, fromId: number) => Promise<void>;
   handleDeleteSeries: (groupId: string) => Promise<void>;
@@ -56,6 +58,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     totalExpense,
     monthsData,
     saveTransaction,
+    markPaid,
     removeTransaction,
     removeAllForCurrentPeriod,
     removeSeries,
@@ -97,6 +100,15 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       logError("Erro ao excluir transação:", error);
       showAlert("Erro", "Não foi possível excluir a transação.");
+    }
+  };
+
+  const handleMarkPaid = async (id: number, paid: boolean) => {
+    try {
+      await markPaid(id, paid);
+    } catch (error) {
+      logError("Erro ao marcar a conta:", error);
+      showAlert("Erro", "Não foi possível marcar a conta.");
     }
   };
 
@@ -156,6 +168,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     monthsData,
     formattedTransactions,
     handleDeleteTransaction,
+    handleMarkPaid,
     handleDeleteAllTransactions,
     handleDeleteSeriesFromId,
     handleDeleteSeries,

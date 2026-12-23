@@ -1,5 +1,6 @@
 import { CATEGORY_COLORS } from "../constants/colors";
 import type { DisplayTransaction, EnrichedTransaction } from "../types";
+import { isPaid } from "./monthBills";
 
 /** O formato que as listas mostram (id como texto, cor e ícone já resolvidos). */
 export function toDisplayTransaction(item: EnrichedTransaction): DisplayTransaction {
@@ -18,5 +19,6 @@ export function toDisplayTransaction(item: EnrichedTransaction): DisplayTransact
     installmentTotal: item.installment_total,
     account: item.account,
     transferGroupId: item.transfer_group_id,
+    paid: isPaid(item),
   };
 }

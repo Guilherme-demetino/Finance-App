@@ -703,5 +703,17 @@
       "Os botões de salvar dos formulários agora têm o mesmo formato arredondado do resto do app.",
       "Ao quitar uma dívida ou importar um extrato, a conta criada na hora já aparece na lista."
     ]
+  },
+  {
+    "id": 75,
+    "date": "23/12/2026",
+    "title": "Contas do mês",
+    "items": [
+      "Tela nova, aberta por um cartão no Início: mostra o que vence e o que entra em cada dia do mês, em lista ou em calendário.",
+      "Toque na bolinha para marcar uma despesa como paga ou uma receita como recebida. No topo aparece quanto falta pagar e quanto falta entrar.",
+      "O formulário de transação ganhou a chave \"Já paguei\" / \"Já recebi\". Nas recorrentes e parceladas, cada mês é marcado separado.",
+      "O que você já tinha lançado até hoje começa como pago; o que tem data para frente, como pendente.",
+      "Uma conta marcada como paga antes do dia não gera mais lembrete de vencimento."
+    ]
   }
 ]

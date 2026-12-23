@@ -21,6 +21,10 @@ export interface TransactionRow {
   account?: string;
   /** As duas pontas (saída e entrada) de uma transferência entre contas compartilham este id. Null = transação comum (ver database/transfers). */
   transfer_group_id?: string | null;
+  /** 1 = já paga (despesa) ou recebida (receita); 0 = pendente. Null = gravada sem a marca (vale a data, ver initDatabase). */
+  paid?: number | null;
+  /** 1 = despesa criada por uma compra no cartão (só em getTransactionsByYear; não é coluna da tabela). */
+  is_card_purchase?: number;
 }
 
 /** Linha crua da tabela `accounts` — uma conta/carteira (para separar o saldo). */
@@ -225,4 +229,5 @@ export interface DisplayTransaction {
   installmentTotal?: number | null;
   account?: string;
   transferGroupId?: string | null;
+  paid?: boolean;
 }

@@ -5,6 +5,7 @@ import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Text, TextInput, useTheme } from "../../theme";
 import { formatDateToString, parseDateString } from "../../utils/dates";
 import { CalendarPicker } from "../forms/CalendarPicker";
+import { SettingsSwitch } from "../settings/Settings";
 
 type TransactionType = "income" | "expense";
 
@@ -89,6 +90,34 @@ export function ReceiptScanButtons({ isScanning, error, onCamera, onLibrary }: R
         salvar.
       </Text>
       {error && <Text style={{ color: colors.expense, fontSize: 12, marginTop: 6 }}>{error}</Text>}
+    </View>
+  );
+}
+
+interface PaidSwitchProps {
+  type: "income" | "expense";
+  value: boolean;
+  onChange: (value: boolean) => void;
+  /** Recorrente ou parcelada: a chave só fala do primeiro mês. */
+  repeats: boolean;
+}
+
+/** Chave "Já paguei" / "Já recebi": é o que a tela Contas do mês mostra como concluído ou pendente. */
+export function PaidSwitch({ type, value, onChange, repeats }: PaidSwitchProps) {
+  const { colors } = useTheme();
+  const label = type === "income" ? "Já recebi" : "Já paguei";
+  const hint = repeats
+    ? "Vale para o primeiro mês. Os próximos ficam pendentes até você marcar."
+    : value
+      ? null
+      : "Fica pendente em Contas do mês até você marcar.";
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.textPrimary, fontSize: 15, fontWeight: "600" }}>{label}</Text>
+        {hint ? <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{hint}</Text> : null}
+      </View>
+      <SettingsSwitch value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }

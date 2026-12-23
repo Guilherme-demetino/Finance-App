@@ -39,6 +39,7 @@ const SAMPLE: BackupData = {
       installment_total: null,
       account: "Conta principal",
       transfer_group_id: null,
+      paid: 1,
     },
     {
       id: 11,
@@ -53,6 +54,8 @@ const SAMPLE: BackupData = {
       installment_total: 3,
       account: "Poupança",
       transfer_group_id: null,
+      // Atrasada: a data já passou, mas a marca do backup é que vale.
+      paid: 0,
     },
   ],
   budgets: [{ id: 1, month: "09", year: "2026", amount: 3000 }],
@@ -124,6 +127,23 @@ describe("backup do banco", () => {
     await backup.replaceAllData(SAMPLE);
 
     await expect(backup.readBackupData()).resolves.toEqual(SAMPLE);
+  });
+
+  it("backup antigo, sem a marca de paga: vale a data de cada transação", async () => {
+    const { backup, sqlite } = await loadModules();
+    await sqlite.getDatabase();
+    const [old] = SAMPLE.transactions;
+
+    await backup.replaceAllData({
+      ...SAMPLE,
+      transactions: [
+        { ...old, id: 1, date: "01/01/2020", paid: undefined },
+        { ...old, id: 2, date: "01/01/2099", paid: undefined },
+      ],
+    });
+
+    const data = await backup.readBackupData();
+    expect(data.transactions.map((t) => t.paid)).toEqual([1, 0]);
   });
 
   it("substitui os dados que já estavam no app (não junta)", async () => {

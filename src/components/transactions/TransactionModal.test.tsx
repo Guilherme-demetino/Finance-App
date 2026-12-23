@@ -53,6 +53,8 @@ function baseProps(over: Partial<React.ComponentProps<typeof TransactionModal>> 
     setTransactionCategory: jest.fn(),
     transactionAccount: "Conta principal",
     setTransactionAccount: jest.fn(),
+    transactionPaid: true,
+    setTransactionPaid: jest.fn(),
     isRecurring: false,
     setIsRecurring: jest.fn(),
     recurringMonths: 12,

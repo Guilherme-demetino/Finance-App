@@ -11,6 +11,7 @@ import { MonthComparisonCard } from "../../components/overview/MonthComparisonCa
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
 import { SkeletonCard } from "../../components/common/Skeleton";
+import { MonthBillsCard } from "../../components/monthBills/MonthBillsCard";
 import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
 import { useBudgetData } from "../../context/BudgetContext";
@@ -84,6 +85,8 @@ export default function DashboardHomeScreen() {
         budget={budget}
         isLoading={showPlaceholder}
       />
+
+      <MonthBillsCard />
 
       <AccountBalancesCard transactions={transactions} />
 

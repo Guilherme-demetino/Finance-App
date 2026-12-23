@@ -1,7 +1,7 @@
 import { getDatabase } from "./sqlite";
 import { DEFAULT_ACCOUNT_NAME } from "./accounts";
 import type { TransactionRow, TransactionType } from "../types";
-import { addMonthsToDateString, getMonthlyDates } from "../utils/dates";
+import { addMonthsToDateString, getMonthlyDates, isUntilToday } from "../utils/dates";
 import { splitAmountIntoInstallments } from "../utils/currency";
 import { planRemainingInstallments } from "../utils/installments";
 import { isDateInRange, yearsInRange, type DateRange } from "../utils/history/historyFilters";
@@ -11,6 +11,19 @@ import { TRASH_RETENTION_DAYS } from "../utils/trash";
 function resolveAccount(account: string | undefined): string {
   const trimmed = (account || "").trim();
   return trimmed || DEFAULT_ACCOUNT_NAME;
+}
+
+/**
+ * A marca de paga/recebida que vai para o banco. Sem escolha de quem chama, vale a data: até hoje, já aconteceu.
+ * Na série, `data.paid` é só da primeira ocorrência (ver paidInSeries).
+ */
+function resolvePaid(paid: boolean | undefined, date: string): number {
+  return (paid ?? isUntilToday(date)) ? 1 : 0;
+}
+
+/** As ocorrências seguintes de uma série: pendentes, menos as que já passaram quando a primeira já foi paga. */
+function paidInSeries(data: TransactionInput, index: number, date: string): number {
+  return resolvePaid(index === 0 || data.paid === false ? data.paid : undefined, date);
 }
 
 // Menor número de meses aceito para uma recorrência — abaixo disso não
@@ -63,7 +76,9 @@ export async function getTransactionsByYear(
 ): Promise<TransactionRow[]> {
   const db = await getDatabase();
   return db.getAllAsync<TransactionRow>(
-    "SELECT * FROM transactions WHERE date LIKE ? AND deleted_at IS NULL ORDER BY id DESC",
+    // is_card_purchase: as compras no cartão ficam fora das Contas do mês (quem vence é a fatura).
+    `SELECT *, id IN (SELECT transaction_id FROM card_purchases WHERE transaction_id IS NOT NULL) AS is_card_purchase
+     FROM transactions WHERE date LIKE ? AND deleted_at IS NULL ORDER BY id DESC`,
     `%/${year}`,
   );
 }
@@ -100,6 +115,8 @@ export interface TransactionInput {
   category: string;
   /** Conta/carteira dona da transação. Sem escolha explícita, cai na conta padrão (ver resolveAccount). */
   account?: string;
+  /** Já paga/recebida. Sem escolha: ao criar, vale a data (até hoje = sim); ao editar, fica como estava. */
+  paid?: boolean;
 }
 
 export async function createTransaction(
@@ -107,14 +124,21 @@ export async function createTransaction(
 ): Promise<void> {
   const db = await getDatabase();
   db.runSync(
-    "INSERT INTO transactions (amount, date, description, type, category_id, account) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO transactions (amount, date, description, type, category_id, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?)",
     data.amount,
     data.date,
     data.description,
     data.type,
     data.category,
     resolveAccount(data.account),
+    resolvePaid(data.paid, data.date),
   );
+}
+
+/** Marca (ou desmarca) uma transação como paga/recebida. */
+export async function setTransactionPaid(id: number, paid: boolean): Promise<void> {
+  const db = await getDatabase();
+  db.runSync("UPDATE transactions SET paid = ? WHERE id = ?", paid ? 1 : 0, id);
 }
 
 export async function updateTransaction(
@@ -123,13 +147,14 @@ export async function updateTransaction(
 ): Promise<void> {
   const db = await getDatabase();
   db.runSync(
-    "UPDATE transactions SET amount = ?, date = ?, description = ?, type = ?, category_id = ?, account = ? WHERE id = ?",
+    "UPDATE transactions SET amount = ?, date = ?, description = ?, type = ?, category_id = ?, account = ?, paid = COALESCE(?, paid) WHERE id = ?",
     data.amount,
     data.date,
     data.description,
     data.type,
     data.category,
     resolveAccount(data.account),
+    data.paid === undefined ? null : data.paid ? 1 : 0,
     id,
   );
   // Se a despesa é uma compra de cartão, a compra acompanha (valor, data, descrição e categoria).
@@ -273,7 +298,7 @@ export async function createRecurringTransactions(
     for (let i = 0; i < totalMonths; i++) {
       const date = i === 0 ? data.date : addMonthsToDateString(data.date, i);
       db.runSync(
-        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         data.amount,
         date,
         data.description,
@@ -282,6 +307,7 @@ export async function createRecurringTransactions(
         groupId,
         "recurring",
         resolveAccount(data.account),
+        paidInSeries(data, i, date),
       );
     }
   });
@@ -295,13 +321,14 @@ export async function importTransactions(
   db.withTransactionSync(() => {
     for (const row of rows) {
       db.runSync(
-        "INSERT INTO transactions (amount, date, description, type, category_id, account) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO transactions (amount, date, description, type, category_id, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?)",
         row.amount,
         row.date,
         row.description,
         row.type,
         row.category,
         resolveAccount(row.account),
+        resolvePaid(row.paid, row.date),
       );
     }
   });
@@ -326,7 +353,7 @@ export async function createRecurringOnDay(
   db.withTransactionSync(() => {
     for (const date of dates) {
       db.runSync(
-        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         data.amount,
         date,
         data.description,
@@ -335,6 +362,7 @@ export async function createRecurringOnDay(
         groupId,
         "recurring",
         resolveAccount(data.account),
+        resolvePaid(data.paid, date),
       );
     }
   });
@@ -362,7 +390,7 @@ export async function createRemainingInstallments(
   db.withTransactionSync(() => {
     for (const item of plan) {
       db.runSync(
-        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, installment_number, installment_total, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, installment_number, installment_total, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         data.amount,
         item.date,
         item.description,
@@ -373,6 +401,7 @@ export async function createRemainingInstallments(
         item.number,
         total,
         resolveAccount(data.account),
+        resolvePaid(data.paid, item.date),
       );
     }
   });
@@ -396,7 +425,7 @@ export async function createInstallmentTransactions(
       const date = i === 0 ? data.date : addMonthsToDateString(data.date, i);
       const description = `${data.description} (${i + 1}/${installmentCount})`;
       db.runSync(
-        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, installment_number, installment_total, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO transactions (amount, date, description, type, category_id, recurrence_group_id, recurrence_type, installment_number, installment_total, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         amounts[i],
         date,
         description,
@@ -407,6 +436,7 @@ export async function createInstallmentTransactions(
         i + 1,
         installmentCount,
         resolveAccount(data.account),
+        paidInSeries(data, i, date),
       );
     }
   });

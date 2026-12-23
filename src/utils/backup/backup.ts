@@ -181,6 +181,8 @@ function readData(raw: unknown): BackupData {
     if (r.account != null && (!isString(r.account) || r.account.trim() === "")) return "conta";
     // Backups antigos não têm transferência entre contas.
     if (r.transfer_group_id != null && (!isString(r.transfer_group_id) || r.transfer_group_id.trim() === "")) return "transferência";
+    // Backups antigos não têm a marca de paga/recebida.
+    if (r.paid != null && r.paid !== 0 && r.paid !== 1) return "paga";
     return null;
   });
 

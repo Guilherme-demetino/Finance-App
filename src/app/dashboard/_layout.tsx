@@ -182,6 +182,8 @@ function DashboardChrome() {
         />
         {/* Aberta pelo cartão "Assinaturas" do Início: fica fora da barra de baixo. */}
         <Tabs.Screen name="subscriptions" options={{ href: null }} />
+        {/* Aberta pelo cartão "Contas do mês" do Início. */}
+        <Tabs.Screen name="bills" options={{ href: null }} />
         <Tabs.Screen
           name="history"
           options={{

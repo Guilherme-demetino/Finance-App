@@ -11,6 +11,7 @@ import {
   deleteTransactionsFromIdInGroup,
   getTransactionsByYear,
   restoreTransaction,
+  setTransactionPaid,
   TransactionInput,
   updateTransaction,
 } from "../database/transactions";
@@ -255,6 +256,14 @@ export function useTransactions(
     setPendingUndo(target ? { id, description: target.description } : null);
   };
 
+  // Só a marca muda (os totais do mês contam tudo o que foi lançado): atualiza a linha sem reler o ano.
+  const markPaid = async (id: number, paid: boolean) => {
+    await setTransactionPaid(id, paid);
+    setTransactions((current) =>
+      current.map((item) => (item.id === id ? { ...item, paid: paid ? 1 : 0 } : item)),
+    );
+  };
+
   const undoDelete = async () => {
     if (!pendingUndo) return;
     const { id } = pendingUndo;
@@ -292,6 +301,7 @@ export function useTransactions(
     monthsData,
     refresh,
     saveTransaction,
+    markPaid,
     removeTransaction,
     removeAllForCurrentPeriod,
     removeSeries,

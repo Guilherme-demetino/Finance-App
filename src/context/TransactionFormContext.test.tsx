@@ -132,11 +132,36 @@ describe("TransactionFormProvider", () => {
         type: "income",
         category: "Salário",
         account: "Conta principal",
+        paid: true,
       },
       { kind: "single" },
     );
     expect(seen.form!.transactionTitle).toBe("");
     expect(seen.form!.isTransactionModalOpen).toBe(false);
+  });
+
+  it("a chave de paga acompanha a data até a pessoa mexer nela", () => {
+    const { seen } = setup();
+    act(() => seen.actions!.openNewTransactionModal());
+    expect(seen.form!.transactionPaid).toBe(true);
+
+    act(() => seen.form!.setTransactionDate("20/09/2026"));
+    expect(seen.form!.transactionPaid).toBe(false);
+
+    act(() => seen.form!.setTransactionPaid(true));
+    act(() => seen.form!.setTransactionDate("25/09/2026"));
+    expect(seen.form!.transactionPaid).toBe(true);
+
+    // Um lançamento novo não herda a escolha do anterior.
+    act(() => seen.actions!.openNewTransactionModal());
+    act(() => seen.form!.setTransactionDate("25/09/2026"));
+    expect(seen.form!.transactionPaid).toBe(false);
+  });
+
+  it("editar mostra a marca que a transação já tem, mesmo com a data no passado", () => {
+    const { seen } = setup();
+    act(() => seen.actions!.handleOpenEditTransaction({ ...item, paid: false }));
+    expect(seen.form!.transactionPaid).toBe(false);
   });
 
   it("não salva sem título ou valor", async () => {

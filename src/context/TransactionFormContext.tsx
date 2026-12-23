@@ -14,7 +14,7 @@ import type {
   TransactionType,
 } from "../types";
 import { formatCurrencyInput } from "../utils/currency";
-import { getMonthNumber } from "../utils/dates";
+import { getMonthNumber, isUntilToday, parseDateString } from "../utils/dates";
 import { useAlert } from "./AlertContext";
 import { usePeriod, useToday } from "./PeriodContext";
 import { useTransactionsMutations } from "./TransactionsContext";
@@ -41,6 +41,9 @@ interface TransactionFormContextValue {
   setTransactionCategory: (value: string) => void;
   transactionAccount: string;
   setTransactionAccount: (value: string) => void;
+  /** Já paga/recebida. Acompanha a data (até hoje = sim) até a pessoa mexer na chave. */
+  transactionPaid: boolean;
+  setTransactionPaid: (value: boolean) => void;
   isRecurring: boolean;
   setIsRecurring: (value: boolean) => void;
   recurringMonths: number;
@@ -80,6 +83,11 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   );
   const [transactionCategory, setTransactionCategory] = useState("Salário");
   const [transactionAccount, setTransactionAccount] = useState(DEFAULT_ACCOUNT_NAME);
+  // null = a pessoa ainda não mexeu na chave: vale a data.
+  const [paidChoice, setPaidChoice] = useState<boolean | null>(null);
+  const transactionPaid =
+    paidChoice ??
+    isUntilToday(transactionDate, parseDateString(`${currentDay}/${currentMonthNum}/${currentYearStr}`));
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringMonths, setRecurringMonths] = useState(12);
   const [installmentCount, setInstallmentCount] = useState(1);
@@ -97,6 +105,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
       item.category || (item.type === "income" ? "Salário" : "Alimentação"),
     );
     setTransactionAccount(item.account || DEFAULT_ACCOUNT_NAME);
+    setPaidChoice(item.paid ?? null);
     // Editar sempre mexe só nessa ocorrência — nunca reabre como
     // recorrente/parcelada, mesmo se a transação original era uma delas.
     setIsRecurring(false);
@@ -152,6 +161,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
           type: safeType,
           category: safeCategory,
           account: transactionAccount,
+          paid: transactionPaid,
         },
         repeatMode,
       );
@@ -172,6 +182,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
       setRecurringMonths(12);
       setInstallmentCount(1);
       setTransactionAccount(DEFAULT_ACCOUNT_NAME);
+      setPaidChoice(null);
       setIsTransactionModalOpen(false);
     } catch (error) {
       logError("Erro ao salvar transação:", error);
@@ -186,6 +197,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     setTransactionAmount("");
     setTransactionCategory("Salário");
     setTransactionAccount(DEFAULT_ACCOUNT_NAME);
+    setPaidChoice(null);
     setIsRecurring(false);
     setRecurringMonths(12);
     setInstallmentCount(1);
@@ -228,6 +240,8 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     setTransactionCategory,
     transactionAccount,
     setTransactionAccount,
+    transactionPaid,
+    setTransactionPaid: setPaidChoice,
     isRecurring,
     setIsRecurring,
     recurringMonths,

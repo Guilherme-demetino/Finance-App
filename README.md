@@ -11,6 +11,7 @@ App de finanças pessoais para Android, feito com [Expo](https://expo.dev). Tudo
 - **Orçamento**: meta por categoria (com opção de repetir todo mês), alerta quando bate 80%/100%, comparação com o mês anterior e projeção de fechamento do mês.
 - **Cartões de crédito**: compras parceladas, faturas calculadas automaticamente, importação de fatura em PDF/CSV com dedupe.
 - **Dívidas e empréstimos**: quem te deve e a quem você deve, com data de vencimento.
+- **Contas do mês**: o que vence e o que entra em cada dia, em lista ou calendário, para marcar o que já foi pago ou recebido.
 - **Assinaturas recorrentes**: controle do que você paga todo mês/ano, com alerta de reajuste comparando com a cobrança real.
 - **Metas de economia**: ritmo atual, projeção de quando a meta é atingida.
 - **Histórico**: busca, filtros avançados (categoria, conta, tipo, período) e ordenação.

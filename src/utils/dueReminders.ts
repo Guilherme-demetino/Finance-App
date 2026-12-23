@@ -143,6 +143,8 @@ export function collectDueItems(params: {
 
   for (const row of params.transactions) {
     if (row.type !== "expense" || !row.recurrence_type) continue;
+    // Paga antes do dia: não há o que lembrar.
+    if (row.paid === 1) continue;
     const due = parseDueDate(row.date);
     if (!due || due < today) continue;
     const name = row.description?.trim() || row.category_id || "Despesa";
