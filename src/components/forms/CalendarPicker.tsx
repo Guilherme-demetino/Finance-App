@@ -4,6 +4,7 @@ import { Modal, TouchableOpacity, View } from "react-native";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
+const COLUMN_WIDTH = `${100 / 7}%` as const;
 const MONTHS = [
   "Janeiro",
   "Fevereiro",
@@ -73,6 +74,8 @@ export function CalendarPicker({
     setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1));
   };
 
+  const arrowStyle = { backgroundColor: colors.surfaceAlt, borderRadius: 8, padding: 8 };
+
   return (
     <Modal
       visible={visible}
@@ -96,65 +99,50 @@ export function CalendarPicker({
             width: "88%",
           }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 20,
-            }}
-          >
-            <Text
-              style={{ color: colors.textPrimary, fontSize: 16, fontWeight: "bold" }}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 }}>
+            <TouchableOpacity
+              onPress={goToPreviousMonth}
+              style={arrowStyle}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Mês anterior"
             >
-              {MONTHS[viewDate.getMonth()]} {viewDate.getFullYear()}
+              <Ionicons name="chevron-back" size={18} color={colors.textPrimary} />
+            </TouchableOpacity>
+            <Text
+              style={{ flex: 1, textAlign: "center", color: colors.textPrimary, fontSize: 16, fontWeight: "bold" }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {`${MONTHS[viewDate.getMonth()]} ${viewDate.getFullYear()}`}
             </Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              onPress={goToNextMonth}
+              style={arrowStyle}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Próximo mês"
+            >
+              <Ionicons name="chevron-forward" size={18} color={colors.textPrimary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={onClose}
+              style={{ padding: 6 }}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar calendário"
+            >
               <Ionicons name="close" size={22} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
 
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 16,
-            }}
-          >
-            <TouchableOpacity
-              onPress={goToPreviousMonth}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderRadius: 8,
-                padding: 8,
-              }}
-            >
-              <Ionicons name="chevron-back" size={18} color={colors.textPrimary} />
-            </TouchableOpacity>
-
-            <View style={{ flexDirection: "row", flex: 1 }}>
-              {WEEKDAYS.map((label, index) => (
-                <View key={index} style={{ flex: 1, alignItems: "center" }}>
-                  <Text
-                    style={{ color: colors.textMuted, fontSize: 12, fontWeight: "bold" }}
-                  >
-                    {label}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            <TouchableOpacity
-              onPress={goToNextMonth}
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderRadius: 8,
-                padding: 8,
-              }}
-            >
-              <Ionicons name="chevron-forward" size={18} color={colors.textPrimary} />
-            </TouchableOpacity>
+          {/* Linha própria, com a mesma largura de coluna dos dias: cada letra fica em cima do seu dia. */}
+          <View style={{ flexDirection: "row", marginBottom: 4 }}>
+            {WEEKDAYS.map((label, index) => (
+              <View key={index} style={{ width: COLUMN_WIDTH, alignItems: "center" }}>
+                <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: "bold" }}>{label}</Text>
+              </View>
+            ))}
           </View>
 
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -163,7 +151,7 @@ export function CalendarPicker({
                 return (
                   <View
                     key={index}
-                    style={{ width: `${100 / 7}%`, aspectRatio: 1 }}
+                    style={{ width: COLUMN_WIDTH, aspectRatio: 1 }}
                   />
                 );
               }
@@ -175,7 +163,7 @@ export function CalendarPicker({
                 <View
                   key={index}
                   style={{
-                    width: `${100 / 7}%`,
+                    width: COLUMN_WIDTH,
                     aspectRatio: 1,
                     alignItems: "center",
                     justifyContent: "center",

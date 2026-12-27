@@ -755,5 +755,14 @@
       "Restaurar uma transferência pela Lixeira traz os dois lados de volta.",
       "O botão voltar do celular fecha o formulário de transação em vez de sair da tela."
     ]
+  },
+  {
+    "id": 80,
+    "date": "27/12/2026",
+    "title": "Calendário alinhado",
+    "items": [
+      "No calendário dos formulários, cada dia da semana agora fica bem em cima da sua coluna.",
+      "As setas para trocar de mês passaram para o lado do nome do mês."
+    ]
   }
 ]
