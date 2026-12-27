@@ -5,25 +5,39 @@ import { Text, makeStyles, useTheme } from "../../theme";
 import type { EnrichedTransaction } from "../../types";
 import { groupBalancesByAccount } from "../../utils/accountBalances";
 import { formatCurrency } from "../../utils/currency";
+import { AppButton } from "../common/AppButton";
 
 interface AccountBalancesCardProps {
   transactions: EnrichedTransaction[];
+  /** Abre a transferência entre contas. */
+  onTransfer: () => void;
 }
 
-/** Saldo do mês por conta — só aparece quando há mais de uma conta em uso (com uma só, o "Saldo Atual" já basta). */
-export function AccountBalancesCard({ transactions }: AccountBalancesCardProps) {
+/** Saldo do mês por conta e o atalho para transferir. Só aparece com mais de uma conta (com uma só, o saldo do mês já basta). */
+export function AccountBalancesCard({ transactions, onTransfer }: AccountBalancesCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { options } = useAccounts();
   const balances = groupBalancesByAccount(transactions);
 
-  if (balances.length < 2) return null;
+  if (balances.length < 2 && options.length < 2) return null;
 
   const colorFor = (name: string) => options.find((option) => option.name === name)?.color ?? CATEGORY_COLORS.categoryNeutral;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Saldo por conta</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Saldo por conta</Text>
+        <AppButton
+          size="sm"
+          variant="outline"
+          icon="swap-horizontal-outline"
+          label="Transferir"
+          onPress={onTransfer}
+          accessibilityLabel="Transferir entre contas"
+        />
+      </View>
+      {balances.length === 0 ? <Text style={styles.empty}>Nenhum lançamento neste mês.</Text> : null}
       {balances.map((item) => (
         <View key={item.account} style={styles.row}>
           <View style={styles.nameGroup}>
@@ -51,7 +65,9 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.surfaceAlt,
   },
-  title: { color: colors.textMuted, fontSize: 13, marginBottom: 12 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 },
+  title: { color: colors.textMuted, fontSize: 13, flexShrink: 1 },
+  empty: { color: colors.textMuted, fontSize: 13 },
   row: {
     flexDirection: "row",
     alignItems: "center",

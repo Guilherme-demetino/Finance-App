@@ -157,4 +157,18 @@ describe("TransactionHistoryRow", () => {
 
     expect(onOpenSeries).toHaveBeenCalledWith(item);
   });
+
+  it("tocar na linha edita; numa transferência a linha não responde", () => {
+    // O Pressable é memo: acha pela linha fora do leitor de tela com toque próprio.
+    const rowOf = (from: ReactTestRenderer) =>
+      from.root.findAll((node) => node.props.accessible === false && typeof node.props.onPress === "function")[0];
+    const onEdit = jest.fn();
+    const actions = { onEdit, onDelete: jest.fn(), onDeleteTransferGroup: jest.fn(), onOpenSeries: jest.fn() };
+    const { tree, item } = mount(actions);
+    act(() => rowOf(tree).props.onPress());
+    expect(onEdit).toHaveBeenCalledWith(item);
+
+    const transfer = mount({ ...actions, item: baseItem({ transferGroupId: "tr-1" }) }).tree;
+    expect(rowOf(transfer).props.disabled).toBe(true);
+  });
 });

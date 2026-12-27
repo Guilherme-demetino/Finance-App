@@ -15,11 +15,10 @@ import { useTransactionsData } from "../../context/TransactionsContext";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { DASHBOARD_BOTTOM_SPACE } from "../../styles/dashboardStyles";
 import { makeStyles, Text, useTheme } from "../../theme";
-import { getMonthNumber } from "../../utils/dates";
+import { getMonthNumber, shiftMonth } from "../../utils/dates";
 import {
   filterBills,
   filterBillsByType,
-  shiftMonth,
   summarizeBills,
   toMonthBills,
   type BillFilter,

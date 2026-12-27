@@ -190,15 +190,3 @@ export function describeDay(day: number, monthNumber: string, year: string, toda
   const isToday = formatDateToString(date) === formatDateToString(today);
   return `${isToday ? "Hoje · " : ""}${day} de ${MONTH_NAMES[date.getMonth()].toLowerCase()}, ${WEEKDAYS[date.getDay()]}`;
 }
-
-/** O mês vizinho (delta -1 ou 1), ou null quando o ano sai da lista de anos do app. */
-export function shiftMonth(
-  monthName: string,
-  year: string,
-  delta: 1 | -1,
-  years: string[],
-): { month: string; year: string } | null {
-  const total = Number(year) * 12 + MONTH_NAMES.indexOf(monthName) + delta;
-  const nextYear = String(Math.floor(total / 12));
-  return years.includes(nextYear) ? { month: MONTH_NAMES[total % 12], year: nextYear } : null;
-}

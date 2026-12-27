@@ -733,5 +733,16 @@
       "Ao abrir uma transação para mudar, o título diz \"Editar transação\".",
       "O leitor de tela agora lê o nome dos campos, das datas e das cores."
     ]
+  },
+  {
+    "id": 78,
+    "date": "27/12/2026",
+    "title": "Menos toques",
+    "items": [
+      "Setas ao lado do mês, no topo, passam para o mês anterior ou o próximo. Fora do mês atual, o botão \"Hoje\" leva de volta.",
+      "Os avisos do Início agora abrem a tela certa: Orçamento, Dívidas ou Cartões.",
+      "No Histórico, tocar em qualquer parte da transação abre a edição.",
+      "Com mais de uma conta, dá para transferir entre elas direto do Início."
+    ]
   }
 ]

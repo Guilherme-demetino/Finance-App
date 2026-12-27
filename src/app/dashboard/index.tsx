@@ -1,3 +1,5 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
@@ -9,6 +11,7 @@ import { BalanceCard } from "../../components/overview/BalanceCard";
 import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard";
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
+import { TransferModal } from "../../components/TransferModal";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
 import { SkeletonCard } from "../../components/common/Skeleton";
 import { MonthBillsCard } from "../../components/monthBills/MonthBillsCard";
@@ -19,7 +22,7 @@ import { useCardsContext } from "../../context/CardsContext";
 import { useDebtsContext } from "../../context/DebtsContext";
 import { usePanorama, useScrollY } from "../../context/DashboardUiContext";
 import { usePeriod } from "../../context/PeriodContext";
-import { useTransactionsData } from "../../context/TransactionsContext";
+import { useTransactionsData, useTransactionsMutations } from "../../context/TransactionsContext";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { buildAlerts } from "../../utils/budget/alerts";
@@ -42,7 +45,10 @@ export default function DashboardHomeScreen() {
   const { pendingDebts } = useDebtsContext();
   const { invoiceDues } = useCardsContext();
   const { openLandscapePanorama } = usePanorama();
+  const { refreshTransactions } = useTransactionsMutations();
+  const router = useRouter();
   const scrollY = useScrollY();
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
 
   // Blocos cinza só na primeira leitura ou quando a troca de mês demora; salvar um lançamento não pisca.
   const showPlaceholder = useLoadingPlaceholder(isLoadingTransactions, transactions.length > 0);
@@ -76,7 +82,7 @@ export default function DashboardHomeScreen() {
       scrollEventThrottle={16}
       contentContainerStyle={[styles.scrollContent, { paddingTop: 10 }]}
     >
-      <AlertsCard alerts={alerts} />
+      <AlertsCard alerts={alerts} onOpen={(screen) => router.navigate(`/dashboard/${screen}`)} />
 
       <BalanceCard
         totalBalance={totalBalance}
@@ -88,7 +94,7 @@ export default function DashboardHomeScreen() {
 
       <MonthBillsCard />
 
-      <AccountBalancesCard transactions={transactions} />
+      <AccountBalancesCard transactions={transactions} onTransfer={() => setIsTransferOpen(true)} />
 
       <FinancialHealthContainer />
 
@@ -113,6 +119,15 @@ export default function DashboardHomeScreen() {
       />
 
       <AnnualPanoramaCard onPress={openLandscapePanorama} />
+
+      <TransferModal
+        visible={isTransferOpen}
+        onClose={() => setIsTransferOpen(false)}
+        onDone={() => {
+          setIsTransferOpen(false);
+          void refreshTransactions();
+        }}
+      />
     </Animated.ScrollView>
   );
 }

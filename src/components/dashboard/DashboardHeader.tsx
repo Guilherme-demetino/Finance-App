@@ -2,10 +2,10 @@ import { useState } from "react";
 
 import { useAccountFilter } from "../../context/AccountFilterContext";
 import { useScrollY } from "../../context/DashboardUiContext";
-import { usePeriod, YEARS_LIST } from "../../context/PeriodContext";
+import { usePeriod, useToday, YEARS_LIST } from "../../context/PeriodContext";
 import { useProfile } from "../../context/ProfileContext";
 import { useAccounts } from "../../hooks/useAccounts";
-import { MONTH_NAMES } from "../../utils/dates";
+import { MONTH_NAMES, shiftMonth } from "../../utils/dates";
 import { AccountSwitchModal, MonthModal, YearModal } from "../transactions/FilterModals";
 import { UserProfileHeader } from "../profile/UserProfileHeader";
 
@@ -14,6 +14,7 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { userName, userImage } = useProfile();
   const { selectedMonth, setSelectedMonth, selectedYear, setSelectedYear } =
     usePeriod();
+  const { currentMonthNum, currentYearStr } = useToday();
   const { selectedAccount, setSelectedAccount } = useAccountFilter();
   const { options: accountOptions } = useAccounts();
   const scrollY = useScrollY();
@@ -24,6 +25,16 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
   // Só oferece o seletor quando há mais de uma conta: com uma só, não há entre o quê alternar.
   const showAccountSwitch = accountOptions.length > 1;
 
+  const currentMonth = MONTH_NAMES[Number(currentMonthNum) - 1];
+  const isCurrentPeriod = selectedMonth === currentMonth && selectedYear === currentYearStr;
+  const goTo = (month: string, year: string) => {
+    setSelectedMonth(month);
+    setSelectedYear(year);
+  };
+  // Sem mês vizinho (fim da lista de anos), a seta fica desligada.
+  const previous = shiftMonth(selectedMonth, selectedYear, -1, YEARS_LIST);
+  const next = shiftMonth(selectedMonth, selectedYear, 1, YEARS_LIST);
+
   return (
     <>
       <UserProfileHeader
@@ -32,6 +43,9 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
         selectedMonth={selectedMonth}
         selectedYear={selectedYear}
         selectedAccount={showAccountSwitch ? selectedAccount : undefined}
+        onPreviousMonth={previous ? () => goTo(previous.month, previous.year) : undefined}
+        onNextMonth={next ? () => goTo(next.month, next.year) : undefined}
+        onGoToToday={isCurrentPeriod ? undefined : () => goTo(currentMonth, currentYearStr)}
         onOpenMonthModal={() => setIsMonthModalOpen(true)}
         onOpenYearModal={() => setIsYearModalOpen(true)}
         onOpenAccountModal={showAccountSwitch ? () => setIsAccountModalOpen(true) : undefined}

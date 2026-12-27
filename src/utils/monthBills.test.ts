@@ -6,10 +6,10 @@ import {
   filterBills,
   groupBillsByDay,
   isPaid,
-  shiftMonth,
   summarizeBills,
   toMonthBills,
 } from "./monthBills";
+import { shiftMonth } from "./dates";
 
 const TODAY = new Date(2026, 11, 23, 15, 30);
 

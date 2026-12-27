@@ -128,3 +128,15 @@ export function formatDateTime(date: Date | null): string {
   if (!date || Number.isNaN(date.getTime())) return "não informada";
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} às ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+/** O mês vizinho (delta -1 ou 1), ou null quando o ano sai da lista de anos do app. */
+export function shiftMonth(
+  monthName: string,
+  year: string,
+  delta: 1 | -1,
+  years: string[],
+): { month: string; year: string } | null {
+  const total = Number(year) * 12 + MONTH_NAMES.indexOf(monthName) + delta;
+  const nextYear = String(Math.floor(total / 12));
+  return years.includes(nextYear) ? { month: MONTH_NAMES[total % 12], year: nextYear } : null;
+}

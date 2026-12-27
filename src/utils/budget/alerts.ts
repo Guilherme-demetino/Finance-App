@@ -9,6 +9,8 @@ export interface AppAlert {
   id: string;
   level: AlertLevel;
   message: string;
+  /** Aba em que o aviso se resolve (toque no aviso do Início). */
+  screen: "budget" | "debts" | "cards";
 }
 
 interface CategoryUsage {
@@ -68,12 +70,14 @@ export function buildAlerts(params: {
           id: "budget",
           level: "danger",
           message: `Você estourou o orçamento do mês em ${formatCurrency(totalExpense - budget)}.`,
+          screen: "budget",
         });
       } else if (usage >= WARNING_THRESHOLD) {
         alerts.push({
           id: "budget",
           level: "warning",
           message: `Você já usou ${Math.floor(usage * 100)}% do orçamento do mês.`,
+          screen: "budget",
         });
       }
     }
@@ -86,12 +90,14 @@ export function buildAlerts(params: {
           id: `category-${item.category}`,
           level: "danger",
           message: `${item.category}: meta estourada em ${formatCurrency(item.spent - item.goal)}.`,
+          screen: "budget",
         });
       } else if (usage >= WARNING_THRESHOLD) {
         alerts.push({
           id: `category-${item.category}`,
           level: "warning",
           message: `${item.category}: ${Math.floor(usage * 100)}% da meta usada.`,
+          screen: "budget",
         });
       }
     });
@@ -108,6 +114,7 @@ export function buildAlerts(params: {
         id: `debt-${debt.id}`,
         level: "danger",
         message: `${action} ${debt.person}: ${value} venceu em ${debt.due_date}.`,
+        screen: "debts",
       });
     } else if (days <= DEBT_DUE_SOON_DAYS) {
       const when =
@@ -116,6 +123,7 @@ export function buildAlerts(params: {
         id: `debt-${debt.id}`,
         level: "warning",
         message: `${action} ${debt.person}: ${value} ${when}.`,
+        screen: "debts",
       });
     }
   });
@@ -129,6 +137,7 @@ export function buildAlerts(params: {
         id: invoice.id,
         level: "danger",
         message: `Fatura ${invoice.cardName}: ${value} venceu em ${invoice.dueDate}.`,
+        screen: "cards",
       });
     } else if (days <= DEBT_DUE_SOON_DAYS) {
       const when =
@@ -137,6 +146,7 @@ export function buildAlerts(params: {
         id: invoice.id,
         level: "warning",
         message: `Fatura ${invoice.cardName}: ${value} ${when}.`,
+        screen: "cards",
       });
     }
   });

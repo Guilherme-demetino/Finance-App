@@ -14,6 +14,11 @@ interface UserProfileHeaderProps {
   selectedYear: string;
   /** null = todas as contas juntas. Ausente/undefined esconde o seletor (só há uma conta). */
   selectedAccount?: string | null;
+  /** Mês vizinho; ausente desliga a seta (fim dos anos do app). */
+  onPreviousMonth?: () => void;
+  onNextMonth?: () => void;
+  /** Volta ao mês atual; ausente esconde o "Hoje" (já está nele). */
+  onGoToToday?: () => void;
   onOpenMonthModal: () => void;
   onOpenYearModal: () => void;
   onOpenAccountModal?: () => void;
@@ -39,7 +44,7 @@ const useSelectorStyles = makeStyles(({ colors, highContrast }) => ({
     borderColor: colors.border,
     borderRadius: 999,
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
   },
   text: {
     color: colors.textPrimary,
@@ -63,12 +68,47 @@ const useSelectorStyles = makeStyles(({ colors, highContrast }) => ({
     fontSize: 13,
     fontWeight: "600",
   },
+  // Altura fixa: o "Hoje" aparece e some sem empurrar o resto do cabeçalho.
+  greetingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 26 },
+  today: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: `${colors.accent}1F`,
+    borderWidth: highContrast ? 1 : 0,
+    borderColor: colors.accent,
+  },
+  todayText: { color: colors.accent, fontSize: 12, fontWeight: "700" },
+  periodRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  arrow: { width: 34, height: 36, alignItems: "center", justifyContent: "center" },
   greeting: {
+    flexShrink: 1,
     color: colors.textSecondary,
     fontSize: 13,
     fontWeight: "500",
   },
 }));
+
+function MonthArrow({ icon, label, onPress }: { icon: "chevron-back" | "chevron-forward"; label: string; onPress?: () => void }) {
+  const { colors } = useTheme();
+  const selector = useSelectorStyles();
+  return (
+    <TouchableOpacity
+      style={[selector.arrow, !onPress && { opacity: 0.3 }]}
+      onPress={onPress}
+      disabled={!onPress}
+      hitSlop={{ top: 6, bottom: 6, left: 4, right: 2 }}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !onPress }}
+      accessibilityLabel={label}
+    >
+      <Ionicons name={icon} size={20} color={colors.textPrimary} />
+    </TouchableOpacity>
+  );
+}
 
 export function UserProfileHeader({
   userName,
@@ -76,6 +116,9 @@ export function UserProfileHeader({
   selectedMonth,
   selectedYear,
   selectedAccount,
+  onPreviousMonth,
+  onNextMonth,
+  onGoToToday,
   onOpenMonthModal,
   onOpenYearModal,
   onOpenAccountModal,
@@ -115,23 +158,36 @@ export function UserProfileHeader({
       ]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-          <Text style={selector.greeting} numberOfLines={1}>
-            {userName ? `Olá, ${userName}` : "Olá"}
-          </Text>
-          <View style={{ flexDirection: "row", gap: 8 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <View style={selector.greetingRow}>
+            <Text style={selector.greeting} numberOfLines={1}>
+              {userName ? `Olá, ${userName}` : "Olá"}
+            </Text>
+            {onGoToToday && (
+              <TouchableOpacity
+                style={selector.today}
+                onPress={onGoToToday}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Voltar para o mês atual"
+              >
+                <Ionicons name="today-outline" size={13} color={colors.accent} />
+                <Text style={selector.todayText}>Hoje</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <View style={selector.periodRow}>
+            <MonthArrow icon="chevron-back" label="Mês anterior" onPress={onPreviousMonth} />
             <TouchableOpacity
-              style={selector.button}
+              style={[selector.button, { flexShrink: 1 }]}
               onPress={onOpenMonthModal}
               accessibilityRole="button"
               accessibilityLabel={`Mês: ${selectedMonth}. Trocar mês`}
             >
-              <Text style={selector.text} numberOfLines={1}>
+              <Text style={selector.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {selectedMonth}
               </Text>
-              <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
-
             <TouchableOpacity
               style={selector.button}
               onPress={onOpenYearModal}
@@ -141,8 +197,8 @@ export function UserProfileHeader({
               <Text style={selector.text} numberOfLines={1}>
                 {selectedYear}
               </Text>
-              <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
+            <MonthArrow icon="chevron-forward" label="Próximo mês" onPress={onNextMonth} />
           </View>
         </View>
 
