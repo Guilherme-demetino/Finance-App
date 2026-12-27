@@ -9,20 +9,33 @@ export function DebtModalContainer() {
     isDebtModalOpen,
     setIsDebtModalOpen,
     handleAddDebt,
+    editingDebt,
+    setEditingDebt,
+    handleEditDebt,
     pendingSettleDebt,
     cancelSettleDebt,
     handleSettleDebt,
   } = useDebtsContext();
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
 
+  const close = () => {
+    setIsDebtModalOpen(false);
+    setEditingDebt(null);
+  };
+
   return (
     <>
       <DebtModal
-        visible={isDebtModalOpen}
-        onClose={() => setIsDebtModalOpen(false)}
+        visible={isDebtModalOpen || editingDebt !== null}
+        debt={editingDebt}
+        onClose={close}
         formatCurrency={formatCurrencyInput}
-        onSave={(data) => {
-          setIsDebtModalOpen(false);
+        onSave={({ paidAmount, ...data }) => {
+          close();
+          if (editingDebt) {
+            handleEditDebt(editingDebt.id, { ...data, paidAmount });
+            return;
+          }
           handleAddDebt({
             ...data,
             date: `${currentDay}/${currentMonthNum}/${currentYearStr}`,
@@ -33,10 +46,10 @@ export function DebtModalContainer() {
       <SettleDebtModal
         debt={pendingSettleDebt}
         onCancel={cancelSettleDebt}
-        onConfirm={(account) => {
+        onConfirm={(account, amount) => {
           const debt = pendingSettleDebt;
           cancelSettleDebt();
-          if (debt) handleSettleDebt(debt, account);
+          if (debt) handleSettleDebt(debt, account, amount);
         }}
       />
     </>

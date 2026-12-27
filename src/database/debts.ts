@@ -23,15 +23,33 @@ export async function createDebt(data: DebtInput): Promise<void> {
   );
 }
 
-/** Marca uma dívida como quitada — o dinheiro efetivamente trocou de mãos nessa data. */
-export async function markDebtAsSettled(
-  id: number,
-  settledDate: string,
-): Promise<void> {
+export interface DebtUpdate extends Omit<DebtInput, "date"> {
+  /** Quanto já foi acertado (corrigir aqui não mexe no saldo). */
+  paidAmount: number;
+}
+
+/** Corrige uma dívida pendente. A quitada não muda: o dinheiro dela já entrou no saldo. */
+export async function updateDebt(id: number, data: DebtUpdate): Promise<void> {
   const db = await getDatabase();
   await db.runAsync(
-    "UPDATE debts SET status = 'settled', settled_date = ? WHERE id = ?",
-    [settledDate, id],
+    "UPDATE debts SET person = ?, amount = ?, type = ?, description = ?, due_date = ?, paid_amount = ? WHERE id = ? AND status = 'pending'",
+    [data.person, data.amount, data.type, data.description, data.dueDate, data.paidAmount, id],
+  );
+}
+
+/**
+ * Registra um pagamento, total ou de uma parte: quando completa o valor, a dívida fica quitada nessa data.
+ * No UPDATE do SQLite, o lado direito sempre lê os valores de antes.
+ */
+export async function registerDebtPayment(id: number, amount: number, date: string): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync(
+    `UPDATE debts SET
+       paid_amount = ROUND(paid_amount + ?, 2),
+       status = CASE WHEN ROUND(amount - paid_amount - ?, 2) <= 0 THEN 'settled' ELSE status END,
+       settled_date = CASE WHEN ROUND(amount - paid_amount - ?, 2) <= 0 THEN ? ELSE settled_date END
+     WHERE id = ? AND status = 'pending'`,
+    [amount, amount, amount, date, id],
   );
 }
 

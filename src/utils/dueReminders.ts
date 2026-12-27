@@ -1,4 +1,5 @@
 import type { DebtRow, TransactionRow } from "../types";
+import { debtRemaining } from "./debts";
 import { formatCurrency } from "./currency";
 // Só o tipo: creditCards.ts importa parseDueDate daqui, um import de valor faria um ciclo.
 import type { InvoiceDue } from "./creditCards/creditCards";
@@ -135,7 +136,7 @@ export function collectDueItems(params: {
     items.push({
       id: `debt-${debt.id}`,
       label: `${isLent ? "Cobrar" : "Pagar"} ${debt.person}`,
-      amount: debt.amount,
+      amount: debtRemaining(debt),
       due,
       kind: isLent ? "receive" : "pay",
     });

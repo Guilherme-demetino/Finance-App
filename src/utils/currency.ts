@@ -126,3 +126,8 @@ export function parseCurrencyInput(text: string): number | null {
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;
 }
+
+/** Um valor já salvo, no formato do campo de dinheiro (1250.5 → "1.250,50"). */
+export function toCurrencyInput(value: number): string {
+  return formatCurrencyInput(String(Math.round(value * 100)));
+}

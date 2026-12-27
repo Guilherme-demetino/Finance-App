@@ -93,7 +93,8 @@ function createTables(db: SQLite.SQLiteDatabase) {
         date TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending',
         settled_date TEXT,
-        due_date TEXT
+        due_date TEXT,
+        paid_amount REAL NOT NULL DEFAULT 0
       );
     `);
 
@@ -229,6 +230,8 @@ function createTables(db: SQLite.SQLiteDatabase) {
     // Conta paga (despesa) ou recebida (receita): 1 = sim, 0 = pendente. Cada mês de uma recorrente é uma
     // linha, então a marca já é por mês. Nula = gravada sem a marca (preenchida logo abaixo).
     { table: "transactions", column: "paid INTEGER" },
+    // Dívida paga em partes: quanto já foi acertado do total.
+    { table: "debts", column: "paid_amount REAL NOT NULL DEFAULT 0" },
   ];
   for (const { table, column } of columnsToMigrate) {
     try {

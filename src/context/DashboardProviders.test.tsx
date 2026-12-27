@@ -53,7 +53,8 @@ const mockDebtsHook = {
   totalToPay: 0,
   isLoadingDebts: false,
   addDebt: jest.fn(),
-  settleDebt: mockSettleDebt,
+  editDebt: jest.fn(),
+  payDebt: mockSettleDebt,
   removeDebt: jest.fn(),
 };
 const mockSavingsHook = {
@@ -259,7 +260,7 @@ describe("DashboardProviders: handlers movidos", () => {
       );
     });
 
-    expect(mockSettleDebt).toHaveBeenCalledWith(3, todayString());
+    expect(mockSettleDebt).toHaveBeenCalledWith(3, 50, todayString());
     expect(mockSaveTransaction).toHaveBeenCalledWith(null, {
       amount: 50,
       date: todayString(),

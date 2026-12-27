@@ -233,6 +233,8 @@ function readData(raw: unknown): BackupData {
     if (r.status !== "pending" && r.status !== "settled") return "situação";
     if (!isNullableDate(r.settled_date)) return "data de quitação";
     if (!isNullableDate(r.due_date)) return "vencimento";
+    // Backups antigos não têm pagamento em partes.
+    if (r.paid_amount != null && (!isNumber(r.paid_amount) || r.paid_amount < 0)) return "valor já pago";
     return null;
   });
 

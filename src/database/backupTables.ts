@@ -38,7 +38,7 @@ export async function readBackupData(): Promise<BackupData> {
     "SELECT id, category, month, year, amount, repeat_monthly FROM category_budgets ORDER BY id",
   );
   const debts = await db.getAllAsync<DebtRow>(
-    "SELECT id, person, amount, type, description, date, status, settled_date, due_date FROM debts ORDER BY id",
+    "SELECT id, person, amount, type, description, date, status, settled_date, due_date, paid_amount FROM debts ORDER BY id",
   );
   const savingsGoals = await db.getAllAsync<SavingsGoalRow>(
     "SELECT id, name, target_amount, saved_amount, deadline, created_date, start_amount FROM savings_goals ORDER BY id",
@@ -154,7 +154,7 @@ export async function replaceAllData(data: BackupData): Promise<void> {
     }
     for (const d of data.debts) {
       db.runSync(
-        "INSERT INTO debts (id, person, amount, type, description, date, status, settled_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO debts (id, person, amount, type, description, date, status, settled_date, due_date, paid_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         d.id,
         d.person,
         d.amount,
@@ -164,6 +164,7 @@ export async function replaceAllData(data: BackupData): Promise<void> {
         d.status,
         d.settled_date,
         d.due_date,
+        d.paid_amount ?? 0, // backups antigos não têm pagamento em partes
       );
     }
     for (const g of data.savingsGoals) {

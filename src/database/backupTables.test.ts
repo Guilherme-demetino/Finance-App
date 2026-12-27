@@ -71,6 +71,7 @@ const SAMPLE: BackupData = {
       status: "pending",
       settled_date: null,
       due_date: "30/09/2026",
+      paid_amount: 12.5,
     },
   ],
   savingsGoals: [

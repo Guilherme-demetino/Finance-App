@@ -774,5 +774,15 @@
       "Ao digitar o título, o app sugere lançamentos parecidos: um toque preenche título, categoria e conta.",
       "Ao salvar, um aviso rápido aparece e some sozinho, sem precisar tocar em OK. Vale também para dívidas e metas."
     ]
+  },
+  {
+    "id": 82,
+    "date": "27/12/2026",
+    "title": "Dívidas em partes",
+    "items": [
+      "Agora dá para receber ou pagar só uma parte de uma dívida: o app registra no saldo e mostra quanto falta.",
+      "O lápis na dívida abre a edição de pessoa, valor, data combinada e observação.",
+      "Os avisos, lembretes e widgets passam a mostrar só o que ainda falta."
+    ]
   }
 ]

@@ -72,7 +72,26 @@ it("dívida: só salva com pessoa e valor", async () => {
   type("Ex: João", " Ana ");
   type("R$ 0,00", "15000");
   await press("Salvar");
-  expect(onSave).toHaveBeenCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null });
+  expect(onSave).toHaveBeenCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null, paidAmount: 0 });
+});
+
+it("editar dívida: abre preenchida; o total não pode ficar abaixo do que já foi recebido", async () => {
+  const onSave = jest.fn();
+  const debt = { ...DEBT, description: "Almoço", due_date: "30/12/2026", paid_amount: 50 };
+  mount(<DebtModal visible debt={debt} onClose={jest.fn()} onSave={onSave} formatCurrency={formatCurrencyInput} />);
+  expect(screenText()).toContain("Editar dívida");
+  expect(screenText()).not.toContain("Peguei emprestado");
+
+  type("R$ 0,00", "5000");
+  await press("Salvar alterações");
+  expect(onSave).not.toHaveBeenCalled();
+  expect(screenText()).toContain("maior que o que já foi recebido");
+
+  type("R$ 0,00", "20000");
+  await press("Salvar alterações");
+  expect(onSave).toHaveBeenCalledWith({
+    person: "João", amount: 200, type: "lent", description: "Almoço", dueDate: "30/12/2026", paidAmount: 50,
+  });
 });
 
 describe("quitar dívida", () => {
@@ -81,10 +100,25 @@ describe("quitar dívida", () => {
     mount(<SettleDebtModal debt={DEBT} onCancel={jest.fn()} onConfirm={onConfirm} />);
     expect(screenText()).toMatch(/Receber de João: .*150,00/);
     await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal");
+    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal", 150);
     await press("Poupança");
     await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Poupança");
+    expect(onConfirm).toHaveBeenLastCalledWith("Poupança", 150);
+  });
+
+  it("aceita só uma parte do que falta, nunca zero nem a mais", async () => {
+    const onConfirm = jest.fn();
+    mount(<SettleDebtModal debt={{ ...DEBT, paid_amount: 50 }} onCancel={jest.fn()} onConfirm={onConfirm} />);
+    expect(screenText()).toMatch(/Receber de João: .*100,00/);
+    type("0,00", "10001");
+    await press("Confirmar");
+    type("0,00", "");
+    await press("Confirmar");
+    expect(onConfirm).not.toHaveBeenCalled();
+    type("0,00", "3050");
+    expect(screenText()).toMatch(/Ainda vão faltar .*69,50/);
+    await press("Confirmar");
+    expect(onConfirm).toHaveBeenCalledWith("Conta principal", 30.5);
   });
 
   it("outra dívida volta para a conta padrão; cancelar não confirma", async () => {
@@ -101,7 +135,7 @@ describe("quitar dívida", () => {
     act(() => tree.update(element({ ...DEBT, id: 4, type: "borrowed" })));
     expect(screenText()).toContain("Pagar a João");
     await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal");
+    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal", 150);
   });
 
   it("conta criada na hora já fica escolhida", async () => {
@@ -112,7 +146,7 @@ describe("quitar dívida", () => {
     await press("Salvar conta");
     expect(mockRefresh).toHaveBeenCalled();
     await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Inter");
+    expect(onConfirm).toHaveBeenLastCalledWith("Inter", 150);
   });
 });
 

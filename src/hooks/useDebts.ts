@@ -3,16 +3,19 @@ import {
   createDebt,
   deleteDebt,
   getAllDebts,
-  markDebtAsSettled,
+  registerDebtPayment,
+  updateDebt,
   type DebtInput,
+  type DebtUpdate,
 } from "../database/debts";
 import type { DebtRow } from "../types";
+import { sumRemaining } from "../utils/debts";
 import { logError } from "../utils/logger";
 
 /**
  * Dívidas/empréstimos entre você e outras pessoas — ficam fora do fluxo
  * normal de receita/despesa enquanto pendentes. Só entram no cálculo do
- * saldo quando quitadas (ver handleSettleDebt no DebtsContext, que
+ * saldo quando pagas, inteiras ou em partes (ver handleSettleDebt no DebtsContext, que
  * cria a transação correspondente nesse momento).
  */
 export function useDebts() {
@@ -52,8 +55,13 @@ export function useDebts() {
     await refreshDebts();
   };
 
-  const settleDebt = async (id: number, settledDate: string) => {
-    await markDebtAsSettled(id, settledDate);
+  const editDebt = async (id: number, data: DebtUpdate) => {
+    await updateDebt(id, data);
+    await refreshDebts();
+  };
+
+  const payDebt = async (id: number, amount: number, date: string) => {
+    await registerDebtPayment(id, amount, date);
     await refreshDebts();
   };
 
@@ -65,13 +73,9 @@ export function useDebts() {
   const pendingDebts = debts.filter((d) => d.status === "pending");
   const settledDebts = debts.filter((d) => d.status === "settled");
 
-  const totalToReceive = pendingDebts
-    .filter((d) => d.type === "lent")
-    .reduce((sum, d) => sum + d.amount, 0);
+  const totalToReceive = sumRemaining(pendingDebts.filter((d) => d.type === "lent"));
 
-  const totalToPay = pendingDebts
-    .filter((d) => d.type === "borrowed")
-    .reduce((sum, d) => sum + d.amount, 0);
+  const totalToPay = sumRemaining(pendingDebts.filter((d) => d.type === "borrowed"));
 
   return {
     pendingDebts,
@@ -80,7 +84,8 @@ export function useDebts() {
     totalToPay,
     isLoadingDebts,
     addDebt,
-    settleDebt,
+    editDebt,
+    payDebt,
     removeDebt,
   };
 }

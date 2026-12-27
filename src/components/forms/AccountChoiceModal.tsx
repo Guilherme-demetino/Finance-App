@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, View } from "react-native";
 
 import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
@@ -13,6 +13,8 @@ interface AccountChoiceModalProps {
   confirmLabel: string;
   /** Botão de confirmar em verde cheio (dinheiro que se acerta), em vez do comum. */
   highlight?: boolean;
+  /** Campos entre a mensagem e a conta. Com eles, o cartão sobe para o teclado não cobrir os botões. */
+  children?: ReactNode;
   onCancel: () => void;
   onConfirm: (account: string) => void;
 }
@@ -26,6 +28,7 @@ export function AccountChoiceModal({
   message,
   confirmLabel,
   highlight = false,
+  children,
   onCancel,
   onConfirm,
 }: AccountChoiceModalProps) {
@@ -36,10 +39,11 @@ export function AccountChoiceModal({
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={[styles.overlay, { backgroundColor: modalScrim(theme, 0.6) }]}>
+      <View style={[styles.overlay, children ? styles.atTop : null, { backgroundColor: modalScrim(theme, 0.6) }]}>
         <View style={[modalCard(theme), styles.card]}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
+          {children}
           <AccountPicker label="Em qual conta?" options={options} selected={account} onSelect={setAccount} onCreated={refresh} />
           <View style={styles.buttons}>
             <AppButton label="Cancelar" variant="ghost" onPress={onCancel} style={styles.button} />
@@ -58,6 +62,7 @@ export function AccountChoiceModal({
 
 const useStyles = makeStyles(({ colors }) => ({
   overlay: { flex: 1, justifyContent: "center", padding: 24 },
+  atTop: { justifyContent: "flex-start", paddingTop: 60 },
   card: { borderRadius: 20, padding: 24 },
   title: { color: colors.textPrimary, fontSize: 18, fontWeight: "bold", marginBottom: 8 },
   message: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 20 },

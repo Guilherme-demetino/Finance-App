@@ -409,7 +409,7 @@ export default function OnboardingScreen() {
         onClose={() => setIsModalOpen(false)}
         formatCurrency={formatCurrencyInput}
         onSave={(data) => {
-          setDebts((prev) => [...prev, { id: newId(), ...data }]);
+          setDebts((prev) => [...prev, { id: newId(), person: data.person, amount: data.amount, type: data.type, description: data.description, dueDate: data.dueDate }]);
           setIsModalOpen(false);
         }}
       />

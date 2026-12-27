@@ -435,6 +435,38 @@ describe("fluxo de dívidas e orçamento (interface + dados + banco)", () => {
     expect(seen.alert.toast?.message).toBe("Dívida quitada e registrada no seu saldo");
   });
 
+  it("pagar em partes: cada parte entra no saldo e a última quita; corrigir não mexe no saldo", async () => {
+    await mountApp();
+    const debt = { person: "Bia", amount: 100, type: "lent" as const, description: null, dueDate: null };
+    await act(async () => {
+      await seen.debts.handleAddDebt({ ...debt, date: today() });
+    });
+    await settle();
+
+    await act(async () => {
+      await seen.debts.handleSettleDebt(seen.debts.pendingDebts[0], "Conta principal", 33.3);
+    });
+    await settle();
+    expect(seen.debts.totalToReceive).toBe(66.7);
+    expect(seen.transactions.totalIncome).toBe(33.3);
+    expect(seen.alert.toast?.message).toMatch(/Faltam .*66,70/);
+
+    await act(async () => {
+      await seen.debts.handleEditDebt(seen.debts.pendingDebts[0].id, { ...debt, person: "Beatriz", amount: 90, paidAmount: 33.3 });
+    });
+    await settle();
+    expect(seen.debts.pendingDebts[0]).toMatchObject({ person: "Beatriz", amount: 90, paid_amount: 33.3 });
+    expect(seen.transactions.totalIncome).toBe(33.3);
+
+    await act(async () => {
+      await seen.debts.handleSettleDebt(seen.debts.pendingDebts[0], "Conta principal");
+    });
+    await settle();
+    expect(seen.debts.pendingDebts).toHaveLength(0);
+    expect(seen.debts.settledDebts[0]).toMatchObject({ settled_date: today(), paid_amount: 90 });
+    expect(seen.transactions.totalIncome).toBe(90);
+  });
+
   it("quitar numa conta específica: a transação criada entra nela; cancelar não cria nada", async () => {
     await mountApp();
     await act(async () => {

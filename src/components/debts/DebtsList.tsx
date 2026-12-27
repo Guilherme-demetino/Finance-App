@@ -4,6 +4,7 @@ import { TouchableOpacity, View } from "react-native";
 import type { DebtRow } from "../../types";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
+import { debtRemaining } from "../../utils/debts";
 import { parseDateString } from "../../utils/dates";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { Text, useTheme } from "../../theme";
@@ -22,6 +23,7 @@ interface DebtsListProps {
   totalToPay: number;
   isLoading: boolean;
   onOpenAddDebt: () => void;
+  onEditDebt: (debt: DebtRow) => void;
   onSettleDebt: (debt: DebtRow) => void;
   onDeleteDebt: (id: number) => void;
   today: string;
@@ -34,6 +36,7 @@ export function DebtsList({
   totalToPay,
   isLoading,
   onOpenAddDebt,
+  onEditDebt,
   onSettleDebt,
   onDeleteDebt,
   today,
@@ -50,7 +53,7 @@ export function DebtsList({
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.chartTitle}>Dívidas e empréstimos</Text>
             <Text style={styles.chartSubtitle}>
-              Fora do seu saldo até serem quitadas
+              Fora do seu saldo até serem pagas
             </Text>
           </View>
 
@@ -66,6 +69,8 @@ export function DebtsList({
               alignItems: "center",
             }}
             onPress={onOpenAddDebt}
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar dívida"
           >
             <Ionicons name="add" size={20} color={colors.textPrimary} />
           </TouchableOpacity>
@@ -83,7 +88,7 @@ export function DebtsList({
             }}
           >
             <Text style={{ color: colors.income, fontSize: 11, fontWeight: "bold" }}>
-              A RECEBER
+              A receber
             </Text>
             <Text
               style={{
@@ -111,7 +116,7 @@ export function DebtsList({
             }}
           >
             <Text style={{ color: colors.expense, fontSize: 11, fontWeight: "bold" }}>
-              A PAGAR
+              A pagar
             </Text>
             <Text
               style={{
@@ -197,6 +202,11 @@ export function DebtsList({
                         {debt.date}
                         {debt.description ? ` • ${debt.description}` : ""}
                       </Text>
+                      {debt.paid_amount ? (
+                        <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+                          {`${isLent ? "Recebido" : "Pago"} ${formatCurrencyDisplay(debt.paid_amount)} de ${formatCurrencyDisplay(debt.amount)}`}
+                        </Text>
+                      ) : null}
                       {debt.due_date ? (
                         <Text
                           style={{
@@ -216,7 +226,7 @@ export function DebtsList({
                     </View>
 
                     <Text style={{ color, fontSize: 15, fontWeight: "bold" }}>
-                      {formatCurrencyDisplay(debt.amount)}
+                      {formatCurrencyDisplay(debtRemaining(debt))}
                     </Text>
                   </View>
 
@@ -230,6 +240,8 @@ export function DebtsList({
                   >
                     <TouchableOpacity
                       onPress={() => setDebtToDelete(debt)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Excluir dívida de ${debt.person}`}
                       style={{
                         backgroundColor: colors.surfaceAlt,
                         borderWidth: 1,
@@ -245,7 +257,27 @@ export function DebtsList({
                     </TouchableOpacity>
 
                     <TouchableOpacity
+                      onPress={() => onEditDebt(debt)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Editar dívida de ${debt.person}`}
+                      style={{
+                        backgroundColor: colors.surfaceAlt,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                        borderRadius: 8,
+                        width: 34,
+                        height: 34,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Ionicons name="create-outline" size={16} color={colors.textPrimary} />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
                       onPress={() => onSettleDebt(debt)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${isLent ? "Receber de" : "Pagar a"} ${debt.person}`}
                       style={{
                         backgroundColor: `${colors.income}26`,
                         borderWidth: 1,
@@ -261,7 +293,7 @@ export function DebtsList({
                     >
                       <Ionicons name="checkmark-circle-outline" size={16} color={colors.income} />
                       <Text style={{ color: colors.income, fontSize: 13, fontWeight: "bold" }}>
-                        Quitar
+                        {isLent ? "Receber" : "Pagar"}
                       </Text>
                     </TouchableOpacity>
                   </View>

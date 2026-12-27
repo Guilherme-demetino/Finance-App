@@ -1,4 +1,5 @@
 import type { DebtRow } from "../../types";
+import { debtRemaining } from "../debts";
 import { formatCurrency } from "../currency";
 import type { InvoiceDue } from "../creditCards/creditCards";
 import { parseDateString } from "../dates";
@@ -107,7 +108,7 @@ export function buildAlerts(params: {
     if (!debt.due_date) return;
     const days = daysUntil(debt.due_date, today);
     const action = debt.type === "lent" ? "Cobrar" : "Pagar";
-    const value = formatCurrency(debt.amount);
+    const value = formatCurrency(debtRemaining(debt));
 
     if (days < 0) {
       alerts.push({

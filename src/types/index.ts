@@ -83,6 +83,8 @@ export interface DebtRow {
   status: DebtStatus;
   settled_date: string | null; // DD/MM/AAAA — data em que foi quitada
   due_date: string | null; // DD/MM/AAAA — dia combinado pra receber/pagar
+  /** Quanto já foi recebido/pago em partes; `amount` continua sendo o total (ver utils/debts). */
+  paid_amount?: number;
 }
 
 /** Linha crua da tabela `credit_cards`: um cartão, com os dias em que a fatura fecha e vence. */

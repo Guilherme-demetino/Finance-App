@@ -1,4 +1,5 @@
 import type { DebtRow } from "../types";
+import { sumRemaining } from "./debts";
 import { formatCurrency } from "./currency";
 import { parseDueDate } from "./dueReminders";
 
@@ -119,7 +120,7 @@ function budgetPillar(expense: number, budget: number): HealthPillar {
 
 /** Dívidas a pagar em aberto, em relação à receita do mês, com desconto para as vencidas. */
 function debtsPillar(borrowed: DebtRow[], income: number, today: Date): HealthPillar {
-  const total = borrowed.reduce((sum, debt) => sum + debt.amount, 0);
+  const total = sumRemaining(borrowed);
   if (borrowed.length === 0 || total <= 0) {
     return { id: "debts", label: LABELS.debts, score: 100, detail: "Nenhuma dívida a pagar em aberto." };
   }

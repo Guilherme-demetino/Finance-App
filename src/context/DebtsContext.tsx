@@ -1,8 +1,10 @@
 import { createContext, useState, type ReactNode } from "react";
 
-import type { DebtInput } from "../database/debts";
+import type { DebtInput, DebtUpdate } from "../database/debts";
 import { useDebts } from "../hooks/useDebts";
 import type { DebtRow, TransactionType } from "../types";
+import { formatCurrency } from "../utils/currency";
+import { debtRemaining } from "../utils/debts";
 import { logError } from "../utils/logger";
 import { useAlert } from "./AlertContext";
 import { useToday } from "./PeriodContext";
@@ -20,26 +22,31 @@ interface DebtsContextValue {
   isDebtModalOpen: boolean;
   setIsDebtModalOpen: (value: boolean) => void;
   handleAddDebt: (data: DebtInput) => Promise<void>;
-  /** A dívida esperando a escolha da conta antes de quitar de fato (ver requestSettleDebt). */
+  /** A dívida aberta no formulário para corrigir. */
+  editingDebt: DebtRow | null;
+  setEditingDebt: (debt: DebtRow | null) => void;
+  handleEditDebt: (id: number, data: DebtUpdate) => Promise<void>;
+  /** A dívida esperando a escolha do valor e da conta antes de registrar o pagamento (ver requestSettleDebt). */
   pendingSettleDebt: DebtRow | null;
   requestSettleDebt: (debt: DebtRow) => void;
   cancelSettleDebt: () => void;
-  handleSettleDebt: (debt: DebtRow, account: string) => Promise<void>;
+  /** Sem valor, quita o que falta; com um valor menor, registra só essa parte. */
+  handleSettleDebt: (debt: DebtRow, account: string, amount?: number) => Promise<void>;
   handleDeleteDebt: (id: number) => Promise<void>;
 }
 
 const DebtsContext = createContext<DebtsContextValue | null>(null);
 
 /**
- * Quitar de fato move dinheiro: vira uma transação normal, a partir da data
- * da quitação (não afeta meses já fechados). Fica fora do provider para o
+ * Quitar (ou pagar uma parte) move dinheiro: vira uma transação normal, a partir da data
+ * do pagamento (não afeta meses já fechados). Fica fora do provider para o
  * React Compiler conseguir otimizá-lo (ele não aceita condicionais dentro de try).
  */
-function buildSettlementTransaction(debt: DebtRow, date: string, account: string) {
+function buildSettlementTransaction(debt: DebtRow, amount: number, date: string, account: string) {
   const isLent = debt.type === "lent";
   const type: TransactionType = isLent ? "income" : "expense";
   return {
-    amount: debt.amount,
+    amount,
     date,
     description: isLent
       ? `Recebimento de ${debt.person}`
@@ -62,10 +69,12 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
     totalToPay,
     isLoadingDebts,
     addDebt,
-    settleDebt,
+    editDebt,
+    payDebt,
     removeDebt,
   } = useDebts();
   const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
+  const [editingDebt, setEditingDebt] = useState<DebtRow | null>(null);
   const [pendingSettleDebt, setPendingSettleDebt] = useState<DebtRow | null>(null);
 
   const handleAddDebt = async (data: DebtInput) => {
@@ -78,21 +87,33 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const handleEditDebt = async (id: number, data: DebtUpdate) => {
+    try {
+      await editDebt(id, data);
+      showToast("Dívida atualizada");
+    } catch (error) {
+      logError("Erro ao editar dívida:", error);
+      showAlert("Erro", "Não foi possível salvar as mudanças.");
+    }
+  };
+
   const requestSettleDebt = (debt: DebtRow) => setPendingSettleDebt(debt);
   const cancelSettleDebt = () => setPendingSettleDebt(null);
 
-  const handleSettleDebt = async (debt: DebtRow, account: string) => {
+  const handleSettleDebt = async (debt: DebtRow, account: string, amount: number = debtRemaining(debt)) => {
+    const left = debtRemaining({ amount: debtRemaining(debt), paid_amount: amount });
+    const done = left > 0 ? `Registrado no seu saldo. Faltam ${formatCurrency(left)}` : "Dívida quitada e registrada no seu saldo";
     try {
       const todayStr = `${currentDay}/${currentMonthNum}/${currentYearStr}`;
-      await settleDebt(debt.id, todayStr);
+      await payDebt(debt.id, amount, todayStr);
 
       // Só a partir de agora o valor entra no saldo.
-      await saveTransaction(null, buildSettlementTransaction(debt, todayStr, account));
+      await saveTransaction(null, buildSettlementTransaction(debt, amount, todayStr, account));
 
-      showToast("Dívida quitada e registrada no seu saldo");
+      showToast(done);
     } catch (error) {
       logError("Erro ao quitar dívida:", error);
-      showAlert("Erro", "Não foi possível quitar a dívida.");
+      showAlert("Erro", "Não foi possível registrar o pagamento.");
     }
   };
 
@@ -115,6 +136,9 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
     isDebtModalOpen,
     setIsDebtModalOpen,
     handleAddDebt,
+    editingDebt,
+    setEditingDebt,
+    handleEditDebt,
     pendingSettleDebt,
     requestSettleDebt,
     cancelSettleDebt,

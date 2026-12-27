@@ -18,6 +18,7 @@ export default function DashboardDebtsScreen() {
     totalToPay,
     isLoadingDebts,
     setIsDebtModalOpen,
+    setEditingDebt,
     requestSettleDebt,
     handleDeleteDebt,
   } = useDebtsContext();
@@ -41,6 +42,7 @@ export default function DashboardDebtsScreen() {
         totalToPay={totalToPay}
         isLoading={isLoadingDebts}
         onOpenAddDebt={() => setIsDebtModalOpen(true)}
+        onEditDebt={setEditingDebt}
         onSettleDebt={requestSettleDebt}
         onDeleteDebt={handleDeleteDebt}
         today={`${currentDay}/${currentMonthNum}/${currentYearStr}`}
