@@ -46,7 +46,7 @@ interface TransactionsHistoryListProps {
   filtersButton?: ReactNode;
   /** Sob as pílulas: etiquetas dos filtros avançados ativos e o resumo. */
   filtersBar?: ReactNode;
-  /** Esconde o "apagar tudo": com filtros ele apagaria o mês inteiro, não o que aparece na lista. */
+  /** Esconde o "apagar tudo" (a busca e o tipo também escondem): com filtros ele apagaria o mês inteiro, não o que aparece na lista. */
   hideDeleteAll?: boolean;
   onEditTransaction: (item: DisplayTransaction) => void;
   onDeleteTransaction: (id: string) => void;
@@ -133,7 +133,7 @@ export function TransactionsHistoryList({
         <Text style={styles.title} accessibilityRole="header">
           Histórico
         </Text>
-        {transactions.length > 0 && !hideDeleteAll && (
+        {transactions.length > 0 && !hideDeleteAll && filter === "all" && searchText.trim() === "" && (
           <TouchableOpacity
             onPress={onDeleteAll}
             accessibilityRole="button"

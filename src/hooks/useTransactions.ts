@@ -6,15 +6,16 @@ import {
   createRecurringTransactions,
   createTransaction,
   deleteTransaction,
+  deleteTransactions,
   deleteTransactionsByGroupId,
-  deleteTransactionsByMonth,
   deleteTransactionsFromIdInGroup,
   getTransactionsByYear,
-  restoreTransaction,
+  restoreTransactions,
   setTransactionPaid,
   TransactionInput,
   updateTransaction,
 } from "../database/transactions";
+import { deleteTransferGroup } from "../database/transfers";
 import type {
   CategoryRow,
   EnrichedTransaction,
@@ -181,8 +182,8 @@ export function useTransactions(
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalExpense, setTotalExpense] = useState(0);
   const [monthsData, setMonthsData] = useState<MonthDatum[]>(emptyMonthsData);
-  // A última exclusão de uma transação (não de séries/mês inteiro): dá pra desfazer enquanto isso ficar preenchido.
-  const [pendingUndo, setPendingUndo] = useState<{ id: number; description: string } | null>(null);
+  // A última exclusão (uma transação, uma série ou o mês): dá pra desfazer enquanto isso ficar preenchido.
+  const [pendingUndo, setPendingUndo] = useState<{ ids: number[]; message: string } | null>(null);
 
   const applyPeriodData = (data: PeriodData) => {
     setTransactions(data.transactions);
@@ -246,14 +247,20 @@ export function useTransactions(
     if (editingId) notifyCardsChanged();
   };
 
+  // Depois de mandar para a Lixeira: relê e oferece "Desfazer".
+  const afterDelete = async (ids: number[], message: string) => {
+    await refresh();
+    notifyCardsChanged();
+    setPendingUndo(ids.length > 0 ? { ids, message } : null);
+  };
+  const countMessage = (ids: number[]) => (ids.length === 1 ? "1 transação excluída" : `${ids.length} transações excluídas`);
+
   // Apagar despesas que são compras de cartão tira a compra do cartão: a tela de cartões relê.
   // A exclusão tem prazo (Lixeira): guarda o suficiente pra oferecer "Desfazer" logo em seguida.
   const removeTransaction = async (id: number) => {
     const target = transactions.find((item) => item.id === id);
     await deleteTransaction(id);
-    await refresh();
-    notifyCardsChanged();
-    setPendingUndo(target ? { id, description: target.description } : null);
+    await afterDelete(target ? [id] : [], `"${target?.description}" foi excluída`);
   };
 
   // Só a marca muda (os totais do mês contam tudo o que foi lançado): atualiza a linha sem reler o ano.
@@ -266,31 +273,33 @@ export function useTransactions(
 
   const undoDelete = async () => {
     if (!pendingUndo) return;
-    const { id } = pendingUndo;
+    const { ids } = pendingUndo;
     setPendingUndo(null);
-    await restoreTransaction(id);
+    await restoreTransactions(ids);
     await refresh();
     notifyCardsChanged();
   };
 
   const dismissUndo = () => setPendingUndo(null);
 
+  /** Só o que está na tela: o mês mostrado e, com uma conta em foco, só ela. */
   const removeAllForCurrentPeriod = async () => {
-    await deleteTransactionsByMonth(getMonthNumber(selectedMonth), selectedYear);
-    await refresh();
-    notifyCardsChanged();
+    const ids = await deleteTransactions(transactions.map((item) => item.id));
+    await afterDelete(ids, countMessage(ids));
   };
 
   const removeSeries = async (groupId: string) => {
-    await deleteTransactionsByGroupId(groupId);
-    await refresh();
-    notifyCardsChanged();
+    const ids = await deleteTransactionsByGroupId(groupId);
+    await afterDelete(ids, countMessage(ids));
   };
 
   const removeSeriesFromId = async (groupId: string, fromId: number) => {
-    await deleteTransactionsFromIdInGroup(groupId, fromId);
-    await refresh();
-    notifyCardsChanged();
+    const ids = await deleteTransactionsFromIdInGroup(groupId, fromId);
+    await afterDelete(ids, countMessage(ids));
+  };
+
+  const removeTransferGroup = async (transferGroupId: string) => {
+    await afterDelete(await deleteTransferGroup(transferGroupId), "Transferência excluída");
   };
 
   return {
@@ -306,6 +315,7 @@ export function useTransactions(
     removeAllForCurrentPeriod,
     removeSeries,
     removeSeriesFromId,
+    removeTransferGroup,
     pendingUndo,
     undoDelete,
     dismissUndo,

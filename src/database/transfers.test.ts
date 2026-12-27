@@ -56,7 +56,7 @@ describe("transferência entre contas", () => {
     expect(trashed.every((r) => r.transfer_group_id === groupId)).toBe(true);
   });
 
-  it("restaurar uma ponta da Lixeira devolve só ela (a outra continua restaurável)", async () => {
+  it("restaurar uma ponta da Lixeira devolve a transferência inteira", async () => {
     const { transfers, transactions } = await load();
     await transfers.createTransfer({ amount: 500, date: "10/09/2026", fromAccount: "Carteira", toAccount: "Poupança" });
     const [first] = await transactions.getAllTransactions();
@@ -64,7 +64,38 @@ describe("transferência entre contas", () => {
 
     await transactions.restoreTransaction(first.id);
 
-    expect(await transactions.getAllTransactions()).toHaveLength(1);
-    expect(await transactions.getDeletedTransactions()).toHaveLength(1);
+    expect(await transactions.getAllTransactions()).toHaveLength(2);
+    expect(await transactions.getDeletedTransactions()).toEqual([]);
+  });
+
+  it("apagar de vez leva as duas pontas, mas não uma que esteja valendo", async () => {
+    const { transfers, transactions } = await load();
+    const transfer = { amount: 500, date: "10/09/2026", fromAccount: "Carteira", toAccount: "Poupança" };
+    await transfers.createTransfer(transfer);
+    const [a] = await transactions.getAllTransactions();
+    await transfers.deleteTransferGroup(a.transfer_group_id!);
+    await transactions.permanentlyDeleteTransaction(a.id);
+    expect(await transactions.getDeletedTransactions()).toEqual([]);
+
+    // Um lado só na Lixeira, como as versões antigas permitiam.
+    await transfers.createTransfer(transfer);
+    const [b, other] = await transactions.getAllTransactions();
+    await transactions.deleteTransaction(b.id);
+    await transactions.permanentlyDeleteTransaction(b.id);
+    expect((await transactions.getAllTransactions()).map((row) => row.id)).toEqual([other.id]);
+  });
+
+  it("apagar várias leva a transferência com a outra ponta, e nada além disso", async () => {
+    const { transfers, transactions } = await load();
+    await transactions.createTransaction({ amount: 10, date: "01/09/2026", description: "Fica", type: "expense", category: "Outros" });
+    await transfers.createTransfer({ amount: 500, date: "10/09/2026", fromAccount: "Carteira", toAccount: "Poupança" });
+    const out = (await transactions.getAllTransactions()).find((row) => row.account === "Carteira" && row.transfer_group_id)!;
+
+    const ids = await transactions.deleteTransactions([out.id]);
+
+    expect(ids).toHaveLength(2);
+    expect((await transactions.getAllTransactions()).map((row) => row.description)).toEqual(["Fica"]);
+    await transactions.restoreTransactions(ids);
+    expect(await transactions.getAllTransactions()).toHaveLength(3);
   });
 });

@@ -6,13 +6,13 @@ import { Text, makeStyles } from "../../theme";
 const AUTO_DISMISS_MS = 6000;
 
 interface UndoSnackbarProps {
-  description: string;
+  message: string;
   onUndo: () => void;
   onDismiss: () => void;
 }
 
-/** Aviso rápido de "transação excluída", com a chance de desfazer antes de sumir sozinho. */
-export function UndoSnackbar({ description, onUndo, onDismiss }: UndoSnackbarProps) {
+/** Aviso rápido do que foi excluído, com a chance de desfazer antes de sumir sozinho. */
+export function UndoSnackbar({ message, onUndo, onDismiss }: UndoSnackbarProps) {
   const styles = useStyles();
   const stableDismiss = useStableCallback(onDismiss);
 
@@ -21,13 +21,13 @@ export function UndoSnackbar({ description, onUndo, onDismiss }: UndoSnackbarPro
     return () => clearTimeout(timer);
     // Reinicia a contagem só quando a transação exibida muda (não a cada re-render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [description]);
+  }, [message]);
 
   return (
     <View style={styles.container} pointerEvents="box-none">
       <View style={styles.bar}>
         <Text style={styles.message} numberOfLines={1}>
-          {`"${description}" foi excluída`}
+          {message}
         </Text>
         <TouchableOpacity onPress={onUndo} style={styles.undoButton} accessibilityRole="button">
           <Text style={styles.undoText}>Desfazer</Text>

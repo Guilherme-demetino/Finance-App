@@ -7,7 +7,7 @@ import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionsData } from "../context/TransactionsContext";
 import DashboardHistoryScreen from "../app/dashboard/history";
 import { resetDatabase } from "../database/sqlite";
-import { createTransaction } from "../database/transactions";
+import { createTransaction, getAllTransactions, getDeletedTransactions } from "../database/transactions";
 import { createSqlJsDatabase } from "../test/sqliteFake";
 
 /**
@@ -313,5 +313,51 @@ describe("histórico com filtros avançados (tela + banco)", () => {
     const max = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === "Valor máximo");
     expect(max?.props.value).toBe("1.000,00");
     expect(byLabel("Categoria Moradia")[0].props.accessibilityState.checked).toBe(true);
+  });
+});
+
+describe("lixeira do topo: apagar o mês", () => {
+  const TRASH = "Apagar todas as transações do período";
+
+  it("pergunta antes, manda só o mês para a Lixeira e dá para desfazer", async () => {
+    await press(TRASH);
+    expect(screenText()).toContain("3 transações de todas as contas vão para a Lixeira");
+    await press("Cancelar");
+    expect(await getAllTransactions()).toHaveLength(6);
+
+    await press(TRASH);
+    await press("Apagar");
+    expect((await getAllTransactions()).map((row) => row.description).sort()).toEqual(["Aluguel", "Pizza", "Viagem"]);
+    expect(await getDeletedTransactions()).toHaveLength(3);
+    expect(seen.data.pendingUndo?.message).toBe("3 transações excluídas");
+
+    await act(async () => {
+      await seen.data.undoDelete();
+    });
+    await settle();
+    expect(listed()).toEqual(["Mercado", "Cinema", "Salário"]);
+  });
+
+  it("com uma conta em foco, apaga só o que é dela", async () => {
+    await createTransaction({ description: "Freela", amount: 10, type: "income", category: "Salário", date: thisMonth(1), account: "Poupança" });
+    await act(async () => {
+      seen.accountFilter.setSelectedAccount("Poupança");
+    });
+    await settle();
+
+    await press(TRASH);
+    expect(screenText()).toContain("1 transação da conta Poupança vai para a Lixeira");
+    await press("Apagar");
+
+    expect((await getDeletedTransactions()).map((row) => row.description)).toEqual(["Freela"]);
+  });
+
+  it("some durante uma busca: apagaria mais do que aparece", async () => {
+    const search = tree.root.findAllByType(TextInput)[0];
+    await act(async () => {
+      search.props.onChangeText("Mercado");
+    });
+    expect(listed()).toEqual(["Mercado"]);
+    expect(has(TRASH)).toBe(false);
   });
 });

@@ -218,7 +218,7 @@ export function SeriesManagerModal({
       <ConfirmModal
         visible={confirmAction === "fromHere"}
         title="Excluir esta e as futuras"
-        message="Isso vai apagar esta ocorrência e todas as que vêm depois dela nesta série. As ocorrências anteriores continuam intactas. Tem certeza?"
+        message="Isso vai apagar esta ocorrência e todas as que vêm depois dela nesta série. As ocorrências anteriores continuam intactas. O que for apagado fica 30 dias na Lixeira."
         confirmLabel="Excluir"
         destructive
         onCancel={() => setConfirmAction(null)}
@@ -232,7 +232,7 @@ export function SeriesManagerModal({
       <ConfirmModal
         visible={confirmAction === "series"}
         title="Excluir série inteira"
-        message={`Isso vai apagar todas as ${occurrences.length || ""} ocorrências desta ${isInstallment ? "compra parcelada" : "transação recorrente"}, incluindo as que já passaram. Essa ação não pode ser desfeita. Tem certeza?`}
+        message={`Isso vai apagar todas as ${occurrences.length || ""} ocorrências desta ${isInstallment ? "compra parcelada" : "transação recorrente"}, incluindo as que já passaram. Elas ficam 30 dias na Lixeira.`}
         confirmLabel="Excluir tudo"
         destructive
         onCancel={() => setConfirmAction(null)}

@@ -361,9 +361,9 @@ describe("despesas e compras andam juntas (Histórico)", () => {
   });
 
   it("apagar o mês inteiro no Histórico também", async () => {
-    const { m } = await withPurchase();
+    const { m, expense } = await withPurchase();
 
-    await m.transactions.deleteTransactionsByMonth("09", "2026");
+    await m.transactions.deleteTransactions([expense.id]);
 
     expect(await m.cards.getAllCardPurchases()).toEqual([]);
   });

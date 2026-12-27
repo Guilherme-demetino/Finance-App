@@ -3,6 +3,7 @@ import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
+import { ConfirmModal } from "../../components/common/ConfirmModal";
 import { AdvancedFiltersModal } from "../../components/transactions/AdvancedFiltersModal";
 import { HistoryFiltersBar, HistoryFiltersButton } from "../../components/transactions/HistoryFiltersBar";
 import { TransactionsHistoryList } from "../../components/transactions/TransactionsHistoryList";
@@ -10,6 +11,7 @@ import { TransactionsHistoryList } from "../../components/transactions/Transacti
 import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from "../../constants/categories";
 import { useAccountFilter } from "../../context/AccountFilterContext";
 import { useScrollY } from "../../context/DashboardUiContext";
+import { usePeriod } from "../../context/PeriodContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
 import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useAccounts } from "../../hooks/useAccounts";
@@ -27,8 +29,18 @@ import {
   summarizeTransactions,
   type HistoryFilters,
 } from "../../utils/history/historyFilters";
+import { TRASH_RETENTION_DAYS } from "../../utils/trash";
 
 const loadFilters = async () => (await loadLastHistoryFilters()) ?? undefined;
+
+/** O que a lixeira do topo vai apagar: quantas, de qual conta, e para onde vão. */
+function describeDeleteAll(items: { transfer_group_id?: string | null }[], account: string | null): string {
+  const one = items.length === 1;
+  const what = one ? "1 transação" : `${items.length} transações`;
+  const where = account ? `da conta ${account}` : "de todas as contas";
+  const pairs = account && items.some((item) => item.transfer_group_id) ? " As transferências saem também da outra conta." : "";
+  return `${what} ${where} ${one ? "vai" : "vão"} para a Lixeira, onde ${one ? "fica" : "ficam"} por ${TRASH_RETENTION_DAYS} dias.${pairs}`;
+}
 
 export default function DashboardHistoryScreen() {
   const styles = useDashboardStyles();
@@ -55,6 +67,8 @@ export default function DashboardHistoryScreen() {
     saveLastHistoryFilters,
   );
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isDeleteAllOpen, setIsDeleteAllOpen] = useState(false);
+  const { selectedMonth, selectedYear } = usePeriod();
 
   // Com período personalizado a lista vem do banco (pode atravessar meses e anos); sem ele, é o mês do painel.
   // O período personalizado busca direto no banco (todas as contas): a conta em foco é aplicada aqui.
@@ -116,7 +130,7 @@ export default function DashboardHistoryScreen() {
         isLoading={filters.period ? range.isLoading : isLoadingTransactions}
         searchText={searchText}
         setSearchText={setSearchText}
-        hideDeleteAll={hasActiveFilters(filters)}
+        hideDeleteAll={hasActiveFilters(filters) || isLoadingTransactions}
         filtersButton={
           <HistoryFiltersButton
             count={activeFilterKinds(filters).length}
@@ -138,7 +152,7 @@ export default function DashboardHistoryScreen() {
         onAddTransaction={openNewTransactionModal}
         onClearFilters={() => setFilters(EMPTY_HISTORY_FILTERS)}
         onDeleteTransaction={handleDeleteTransaction}
-        onDeleteAll={handleDeleteAllTransactions}
+        onDeleteAll={() => setIsDeleteAllOpen(true)}
         onDeleteSeriesFromHere={handleDeleteSeriesFromId}
         onDeleteSeries={handleDeleteSeries}
         onDeleteTransferGroup={handleDeleteTransferGroup}
@@ -154,6 +168,19 @@ export default function DashboardHistoryScreen() {
           setIsFiltersOpen(false);
         }}
         onClose={() => setIsFiltersOpen(false)}
+      />
+
+      <ConfirmModal
+        visible={isDeleteAllOpen}
+        title={`Apagar ${selectedMonth.toLowerCase()} de ${selectedYear}?`}
+        message={describeDeleteAll(transactions, selectedAccount)}
+        confirmLabel="Apagar"
+        destructive
+        onCancel={() => setIsDeleteAllOpen(false)}
+        onConfirm={() => {
+          setIsDeleteAllOpen(false);
+          void handleDeleteAllTransactions();
+        }}
       />
     </Animated.ScrollView>
   );

@@ -744,5 +744,16 @@
       "No Histórico, tocar em qualquer parte da transação abre a edição.",
       "Com mais de uma conta, dá para transferir entre elas direto do Início."
     ]
+  },
+  {
+    "id": 79,
+    "date": "27/12/2026",
+    "title": "Apagar sem sustos",
+    "items": [
+      "A lixeira do topo do Histórico agora pergunta antes de apagar o mês, diz quantas transações são e respeita a conta selecionada.",
+      "O mês, as séries e as transferências apagadas vão para a Lixeira por 30 dias, e dá para desfazer na hora.",
+      "Restaurar uma transferência pela Lixeira traz os dois lados de volta.",
+      "O botão voltar do celular fecha o formulário de transação em vez de sair da tela."
+    ]
   }
 ]

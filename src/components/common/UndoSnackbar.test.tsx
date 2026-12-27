@@ -26,7 +26,7 @@ function mount(props: React.ComponentProps<typeof UndoSnackbar>) {
 
 describe("snackbar de desfazer exclusão", () => {
   it("mostra a descrição da transação excluída", () => {
-    const tree = mount({ description: "Mercado", onUndo: jest.fn(), onDismiss: jest.fn() });
+    const tree = mount({ message: "Mercado", onUndo: jest.fn(), onDismiss: jest.fn() });
 
     const texts = tree.root.findAllByType(RNText).map((node) => node.props.children);
     expect(texts.flat().join("")).toContain("Mercado");
@@ -34,7 +34,7 @@ describe("snackbar de desfazer exclusão", () => {
 
   it("toque em Desfazer chama onUndo", () => {
     const onUndo = jest.fn();
-    const tree = mount({ description: "Mercado", onUndo, onDismiss: jest.fn() });
+    const tree = mount({ message: "Mercado", onUndo, onDismiss: jest.fn() });
 
     act(() => tree.root.findByType(TouchableOpacity).props.onPress());
 
@@ -44,7 +44,7 @@ describe("snackbar de desfazer exclusão", () => {
   it("some sozinho depois de um tempo, chamando onDismiss", () => {
     jest.useFakeTimers();
     const onDismiss = jest.fn();
-    mount({ description: "Mercado", onUndo: jest.fn(), onDismiss });
+    mount({ message: "Mercado", onUndo: jest.fn(), onDismiss });
 
     expect(onDismiss).not.toHaveBeenCalled();
     act(() => jest.advanceTimersByTime(6000));
@@ -55,11 +55,11 @@ describe("snackbar de desfazer exclusão", () => {
   it("trocar a transação exibida reinicia a contagem (não soma ao tempo anterior)", () => {
     jest.useFakeTimers();
     const onDismiss = jest.fn();
-    const tree = mount({ description: "Mercado", onUndo: jest.fn(), onDismiss });
+    const tree = mount({ message: "Mercado", onUndo: jest.fn(), onDismiss });
 
     act(() => jest.advanceTimersByTime(4000));
     act(() => {
-      tree.update(<UndoSnackbar description="Uber" onUndo={jest.fn()} onDismiss={onDismiss} />);
+      tree.update(<UndoSnackbar message="Uber" onUndo={jest.fn()} onDismiss={onDismiss} />);
     });
     act(() => jest.advanceTimersByTime(4000));
     expect(onDismiss).not.toHaveBeenCalled();

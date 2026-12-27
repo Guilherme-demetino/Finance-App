@@ -142,3 +142,18 @@ describe("limpeza automática da Lixeira (prazo vencido)", () => {
     expect(await t.getDeletedTransactions()).toHaveLength(1);
   });
 });
+
+describe("apagar uma série (Lixeira)", () => {
+  it("'esta e as futuras' manda só elas para a Lixeira, e dá para trazer de volta", async () => {
+    const t = await load();
+    await t.createRecurringTransactions({ description: "Aluguel", date: "01/09/2026", amount: 900, type: "expense", category: "Moradia" }, 3);
+    const rows = (await t.getAllTransactions()).sort((a, b) => a.id - b.id);
+
+    const ids = await t.deleteTransactionsFromIdInGroup(rows[0].recurrence_group_id!, rows[1].id);
+
+    expect(ids).toEqual([rows[1].id, rows[2].id]);
+    expect((await t.getAllTransactions()).map((row) => row.id)).toEqual([rows[0].id]);
+    await t.restoreTransactions(ids);
+    expect(await t.getAllTransactions()).toHaveLength(3);
+  });
+});

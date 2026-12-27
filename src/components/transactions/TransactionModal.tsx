@@ -7,6 +7,7 @@ import {
 } from "../../constants/categories";
 import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
 import { useAccounts } from "../../hooks/useAccounts";
+import { useBackToClose } from "../../hooks/useBackToClose";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
 import { useReceiptScan } from "../../hooks/useReceiptScan";
@@ -147,6 +148,8 @@ export function TransactionModal({
     },
   });
 
+  useBackToClose(visible, onClose);
+
   if (!visible) return null;
 
   // Trocar Receita/Despesa: se a categoria atual não é do novo tipo, cai numa padrão dele.
@@ -214,7 +217,7 @@ export function TransactionModal({
               >
                 {isEditing ? "Editar transação" : "Nova transação"}
               </Text>
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={8}>
                 <Ionicons name="close" size={24} color={colors.textMuted} />
               </TouchableOpacity>
             </View>

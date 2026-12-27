@@ -229,7 +229,13 @@ describe("fluxo de transações (interface + dados + banco)", () => {
 
     expect((await readBackupData()).transactions).toHaveLength(0);
     expect(seen.transactions.formattedTransactions).toHaveLength(0);
-    expect(seen.alert.alertMessage).toBe("Série excluída com sucesso.");
+    expect(seen.transactions.pendingUndo?.message).toBe("3 transações excluídas");
+
+    await act(async () => {
+      await seen.transactions.undoDelete();
+    });
+    await settle();
+    expect((await readBackupData()).transactions).toHaveLength(3);
   });
 
   it("compra parcelada em 3x cria 3 parcelas numeradas que somam o total", async () => {
@@ -285,7 +291,7 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     expect((await readBackupData()).transactions).toHaveLength(0);
     // Nenhum alerta novo: quem avisa da exclusão agora é o snackbar de "Desfazer".
     expect(seen.alert.alertMessage).toBe("Transação salva com sucesso!");
-    expect(seen.transactions.pendingUndo).toMatchObject({ id: Number(id), description: "Uber" });
+    expect(seen.transactions.pendingUndo).toEqual({ ids: [Number(id)], message: '"Uber" foi excluída' });
   });
 
   it("desfazer a exclusão traz a transação de volta", async () => {

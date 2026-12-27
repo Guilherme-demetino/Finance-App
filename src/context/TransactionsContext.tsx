@@ -1,7 +1,6 @@
 import { createContext, useEffect, useMemo, type ReactNode } from "react";
 
 import { purgeExpiredDeletedTransactions } from "../database/transactions";
-import { deleteTransferGroup } from "../database/transfers";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useTransactions } from "../hooks/useTransactions";
 import type { DisplayTransaction } from "../types";
@@ -30,7 +29,7 @@ interface TransactionsData {
   handleDeleteSeriesFromId: (groupId: string, fromId: number) => Promise<void>;
   handleDeleteSeries: (groupId: string) => Promise<void>;
   handleDeleteTransferGroup: (transferGroupId: string) => Promise<void>;
-  /** A última transação excluída (não série/mês inteiro), enquanto ainda dá pra desfazer. */
+  /** A última exclusão (transação, série, transferência ou mês), enquanto ainda dá pra desfazer. */
   pendingUndo: TransactionsHook["pendingUndo"];
   undoDelete: TransactionsHook["undoDelete"];
   dismissUndo: TransactionsHook["dismissUndo"];
@@ -63,6 +62,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     removeAllForCurrentPeriod,
     removeSeries,
     removeSeriesFromId,
+    removeTransferGroup,
     refresh,
     pendingUndo,
     undoDelete,
@@ -93,7 +93,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     [transactions],
   );
 
-  // Sem alerta de sucesso aqui: quem avisa é o snackbar de "Desfazer" (ver UndoSnackbar).
+  // Sem alerta de sucesso nas exclusões: quem avisa é o snackbar de "Desfazer" (ver UndoSnackbar).
   const handleDeleteTransaction = async (id: string) => {
     try {
       await removeTransaction(Number(id));
@@ -115,10 +115,6 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const handleDeleteAllTransactions = async () => {
     try {
       await removeAllForCurrentPeriod();
-      showAlert(
-        "Sucesso",
-        "Todas as transações deste período foram excluídas.",
-      );
     } catch (error) {
       logError("Erro ao excluir transações:", error);
       showAlert("Erro", "Não foi possível excluir as transações.");
@@ -128,10 +124,6 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const handleDeleteSeriesFromId = async (groupId: string, fromId: number) => {
     try {
       await removeSeriesFromId(groupId, fromId);
-      showAlert(
-        "Sucesso",
-        "Esta e as próximas ocorrências da série foram excluídas.",
-      );
     } catch (error) {
       logError("Erro ao excluir ocorrências futuras da série:", error);
       showAlert("Erro", "Não foi possível excluir as ocorrências futuras.");
@@ -141,7 +133,6 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const handleDeleteSeries = async (groupId: string) => {
     try {
       await removeSeries(groupId);
-      showAlert("Sucesso", "Série excluída com sucesso.");
     } catch (error) {
       logError("Erro ao excluir série:", error);
       showAlert("Erro", "Não foi possível excluir a série.");
@@ -150,9 +141,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
 
   const handleDeleteTransferGroup = async (transferGroupId: string) => {
     try {
-      await deleteTransferGroup(transferGroupId);
-      await refresh();
-      showAlert("Sucesso", "Transferência excluída com sucesso.");
+      await removeTransferGroup(transferGroupId);
     } catch (error) {
       logError("Erro ao excluir transferência:", error);
       showAlert("Erro", "Não foi possível excluir a transferência.");

@@ -1,4 +1,5 @@
 import { getDatabase } from "./sqlite";
+import { moveToTrash } from "./transactions";
 
 /**
  * Transferência entre contas: duas transações (uma saída, uma entrada), com o mesmo valor e data,
@@ -45,11 +46,6 @@ export async function createTransfer(input: TransferInput): Promise<void> {
 }
 
 /** Apaga as duas pontas da transferência com prazo, igual a uma transação comum (ver utils/trash). */
-export async function deleteTransferGroup(transferGroupId: string): Promise<void> {
-  const db = await getDatabase();
-  db.runSync(
-    "UPDATE transactions SET deleted_at = ? WHERE transfer_group_id = ? AND deleted_at IS NULL",
-    new Date().toISOString(),
-    transferGroupId,
-  );
+export async function deleteTransferGroup(transferGroupId: string): Promise<number[]> {
+  return moveToTrash("transfer_group_id = ?", transferGroupId);
 }

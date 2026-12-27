@@ -183,10 +183,50 @@ export async function deleteTransaction(id: number): Promise<void> {
   );
 }
 
-/** Desfaz a exclusão: a transação volta a valer, como se nunca tivesse sido apagada. */
-export async function restoreTransaction(id: number): Promise<void> {
+/**
+ * Manda para a Lixeira tudo o que atende à condição (ainda ativo) e devolve os ids, para dar para desfazer.
+ * `condition` é sempre um texto fixo do código; os valores vão em `params`.
+ */
+export async function moveToTrash(condition: string, ...params: (string | number)[]): Promise<number[]> {
   const db = await getDatabase();
-  db.runSync("UPDATE transactions SET deleted_at = NULL WHERE id = ?", id);
+  const rows = await db.getAllAsync<{ id: number }>(
+    `SELECT id FROM transactions WHERE deleted_at IS NULL AND (${condition})`,
+    ...params,
+  );
+  const deletedAt = new Date().toISOString();
+  db.withTransactionSync(() => {
+    for (const { id } of rows) db.runSync("UPDATE transactions SET deleted_at = ? WHERE id = ?", deletedAt, id);
+  });
+  return rows.map((row) => row.id);
+}
+
+/**
+ * Manda várias transações para a Lixeira de uma vez (ex.: o mês inteiro). A transferência vai com as duas pontas,
+ * mesmo que a outra seja de outra conta: sozinha, ela deixaria o saldo daquela conta errado.
+ */
+export async function deleteTransactions(ids: number[]): Promise<number[]> {
+  if (ids.length === 0) return [];
+  const marks = ids.map(() => "?").join(", ");
+  return moveToTrash(
+    `id IN (${marks}) OR transfer_group_id IN (SELECT transfer_group_id FROM transactions WHERE id IN (${marks}))`,
+    ...ids,
+    ...ids,
+  );
+}
+
+/** A própria transação e, numa transferência, também a outra ponta. */
+const WITH_TRANSFER_PAIR = "id = ? OR transfer_group_id = (SELECT transfer_group_id FROM transactions WHERE id = ?)";
+
+/** Desfaz a exclusão: a transação volta a valer, como se nunca tivesse sido apagada (a transferência, inteira). */
+export async function restoreTransaction(id: number): Promise<void> {
+  await restoreTransactions([id]);
+}
+
+export async function restoreTransactions(ids: number[]): Promise<void> {
+  const db = await getDatabase();
+  db.withTransactionSync(() => {
+    for (const id of ids) db.runSync(`UPDATE transactions SET deleted_at = NULL WHERE ${WITH_TRANSFER_PAIR}`, id, id);
+  });
 }
 
 /** As transações na Lixeira (excluídas, ainda não apagadas de vez), da mais recente para a mais antiga. */
@@ -198,11 +238,14 @@ export async function getDeletedTransactions(): Promise<TransactionRow[]> {
   );
 }
 
-/** Apaga uma transação da Lixeira de vez (não dá mais para desfazer). */
+/**
+ * Apaga uma transação da Lixeira de vez (não dá mais para desfazer). Na transferência, a outra ponta vai junto só se
+ * também estiver na Lixeira: versões antigas deixavam restaurar um lado só, e esse lado continua valendo.
+ */
 export async function permanentlyDeleteTransaction(id: number): Promise<void> {
   const db = await getDatabase();
   db.withTransactionSync(() => {
-    db.runSync("DELETE FROM transactions WHERE id = ?", id);
+    db.runSync(`DELETE FROM transactions WHERE deleted_at IS NOT NULL AND (${WITH_TRANSFER_PAIR})`, id, id);
     pruneCardPurchases(db);
   });
 }
@@ -227,19 +270,6 @@ export async function purgeExpiredDeletedTransactions(now: Date = new Date()): P
   return purged;
 }
 
-/** Apaga todas as transações de um mês/ano específico (formato DD/MM/AAAA). */
-export async function deleteTransactionsByMonth(
-  monthNumber: string,
-  year: string,
-): Promise<void> {
-  const db = await getDatabase();
-  db.runSync(
-    "DELETE FROM transactions WHERE date LIKE ?",
-    `%/${monthNumber}/${year}`,
-  );
-  pruneCardPurchases(db);
-}
-
 /** Busca todas as ocorrências de uma série recorrente/parcelada, em ordem cronológica. */
 export async function getTransactionsByGroupId(
   groupId: string,
@@ -251,34 +281,18 @@ export async function getTransactionsByGroupId(
   );
 }
 
-/** Apaga todas as ocorrências de uma série recorrente/parcelada. */
-export async function deleteTransactionsByGroupId(
-  groupId: string,
-): Promise<void> {
-  const db = await getDatabase();
-  db.runSync(
-    "DELETE FROM transactions WHERE recurrence_group_id = ?",
-    groupId,
-  );
-  pruneCardPurchases(db);
+/** Manda todas as ocorrências de uma série recorrente/parcelada para a Lixeira. */
+export async function deleteTransactionsByGroupId(groupId: string): Promise<number[]> {
+  return moveToTrash("recurrence_group_id = ?", groupId);
 }
 
 /**
- * Apaga uma ocorrência e todas as seguintes da mesma série ("esta e as
+ * Manda para a Lixeira uma ocorrência e todas as seguintes da mesma série ("esta e as
  * futuras"). Como as ocorrências são inseridas em ordem cronológica dentro
  * da mesma transação, o id crescente já reflete a ordem da série.
  */
-export async function deleteTransactionsFromIdInGroup(
-  groupId: string,
-  fromId: number,
-): Promise<void> {
-  const db = await getDatabase();
-  db.runSync(
-    "DELETE FROM transactions WHERE recurrence_group_id = ? AND id >= ?",
-    groupId,
-    fromId,
-  );
-  pruneCardPurchases(db);
+export async function deleteTransactionsFromIdInGroup(groupId: string, fromId: number): Promise<number[]> {
+  return moveToTrash("recurrence_group_id = ? AND id >= ?", groupId, fromId);
 }
 
 /**

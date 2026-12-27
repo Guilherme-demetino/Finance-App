@@ -8,7 +8,9 @@ export function UndoSnackbarContainer() {
 
   return (
     <UndoSnackbar
-      description={pendingUndo.description}
+      // Exclusão nova, contagem nova, mesmo que a mensagem seja igual.
+      key={pendingUndo.ids[0]}
+      message={pendingUndo.message}
       onUndo={undoDelete}
       onDismiss={dismissUndo}
     />
