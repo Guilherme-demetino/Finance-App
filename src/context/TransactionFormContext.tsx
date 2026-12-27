@@ -53,6 +53,11 @@ interface TransactionFormContextValue {
   setRecurringMonths: (value: number) => void;
   installmentCount: number;
   setInstallmentCount: (value: number) => void;
+  /** A transação em edição faz parte de uma série (recorrente ou parcelada). */
+  isEditingSeries: boolean;
+  /** Na edição de uma série: vale para esta e as próximas, em vez de só esta. */
+  applyToFollowing: boolean;
+  setApplyToFollowing: (value: boolean) => void;
   handleSaveTransaction: () => Promise<void>;
 }
 
@@ -97,6 +102,8 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringMonths, setRecurringMonths] = useState(12);
   const [installmentCount, setInstallmentCount] = useState(1);
+  const [isEditingSeries, setIsEditingSeries] = useState(false);
+  const [applyToFollowing, setApplyToFollowing] = useState(false);
 
   const handleOpenEditTransaction = useCallback((item: DisplayTransaction) => {
     setEditingTransactionId(item.id);
@@ -112,8 +119,9 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     );
     setTransactionAccount(item.account || DEFAULT_ACCOUNT_NAME);
     setPaidChoice(item.paid ?? null);
-    // Editar sempre mexe só nessa ocorrência — nunca reabre como
-    // recorrente/parcelada, mesmo se a transação original era uma delas.
+    // Editar nunca reabre como recorrente/parcelada. Se faz parte de uma série, começa em "só esta".
+    setIsEditingSeries(!!item.recurrenceGroupId);
+    setApplyToFollowing(false);
     setIsRecurring(false);
     setRecurringMonths(12);
     setInstallmentCount(1);
@@ -151,7 +159,10 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     const safeCategory =
       rawCat !== "" ? rawCat : safeType === "income" ? "Salário" : "Outros";
 
-    const repeatMode: TransactionRepeatMode = isRecurring
+    const isFollowing = !!editingTransactionId && isEditingSeries && applyToFollowing;
+    const repeatMode: TransactionRepeatMode = isFollowing
+      ? { kind: "following" }
+      : isRecurring
       ? { kind: "recurring", months: recurringMonths }
       : installmentCount > 1
         ? { kind: "installment", count: installmentCount }
@@ -172,7 +183,9 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
         repeatMode,
       );
 
-      const successMessage = editingTransactionId
+      const successMessage = isFollowing
+        ? "Esta e as próximas foram atualizadas"
+        : editingTransactionId
         ? "Transação atualizada"
         : repeatMode.kind === "recurring"
           ? `Transação salva para os próximos ${repeatMode.months} meses`
@@ -266,6 +279,9 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     setRecurringMonths,
     installmentCount,
     setInstallmentCount,
+    isEditingSeries,
+    applyToFollowing,
+    setApplyToFollowing,
     handleSaveTransaction,
   };
 

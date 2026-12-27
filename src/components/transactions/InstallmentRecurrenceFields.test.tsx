@@ -1,5 +1,5 @@
 import React from "react";
-import { Text as RNText, TouchableOpacity } from "react-native";
+import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
@@ -123,5 +123,23 @@ describe("InstallmentRecurrenceFields", () => {
     act(() => button(tree, "4x").props.onPress());
 
     expect(props.setInstallmentCount).toHaveBeenCalledWith(4);
+  });
+
+  it("'Outro' aceita qualquer número; vazio ou 1 vale o mínimo de 2x", () => {
+    const { tree, props } = mount({ installmentCount: 10 });
+
+    act(() => button(tree, "Outro").props.onPress());
+    expect(props.setInstallmentCount).toHaveBeenLastCalledWith(2);
+
+    const type = (text: string) => act(() => tree.root.findByType(TextInput).props.onChangeText(text));
+    type("3");
+    type("36");
+    expect(props.setInstallmentCount).toHaveBeenLastCalledWith(36);
+    type("1");
+    expect(props.setInstallmentCount).toHaveBeenLastCalledWith(2);
+
+    act(() => button(tree, "12x").props.onPress());
+    expect(props.setInstallmentCount).toHaveBeenLastCalledWith(12);
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
   });
 });

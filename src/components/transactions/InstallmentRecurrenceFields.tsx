@@ -1,10 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { Text, useTheme } from "../../theme";
+import { FormField } from "../forms/FormField";
 
-const INSTALLMENT_OPTIONS = [2, 3, 4, 6, 10, 12];
-const RECURRING_MONTHS_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const INSTALLMENT_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
+const RECURRING_MONTHS_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
+const MIN_INSTALLMENTS = 2;
 
 interface InstallmentRecurrenceFieldsProps {
   isRecurring: boolean;
@@ -29,6 +32,13 @@ export function InstallmentRecurrenceFields({
   hasValidAmount,
 }: InstallmentRecurrenceFieldsProps) {
   const { colors } = useTheme();
+  // Texto do campo "Outro" (null = escolhendo pelas fichas).
+  const [customCount, setCustomCount] = useState<string | null>(null);
+  const typeCustomCount = (text: string) => {
+    setCustomCount(text);
+    // Vazio ou 1 não é parcelar: fica no mínimo até completar o número, e a linha de baixo mostra isso.
+    setInstallmentCount(Math.max(MIN_INSTALLMENTS, Number(text)));
+  };
 
   return (
     <View style={{ marginBottom: 24 }}>
@@ -42,6 +52,7 @@ export function InstallmentRecurrenceFields({
             const next = !isRecurring;
             setIsRecurring(next);
             if (next) setInstallmentCount(1);
+            setCustomCount(null);
           }}
           style={{
             flex: 1,
@@ -74,6 +85,7 @@ export function InstallmentRecurrenceFields({
 
         <TouchableOpacity
           onPress={() => {
+            setCustomCount(null);
             if (installmentCount > 1) {
               setInstallmentCount(1);
             } else {
@@ -158,10 +170,13 @@ export function InstallmentRecurrenceFields({
             {INSTALLMENT_OPTIONS.map((n) => (
               <TouchableOpacity
                 key={n}
-                onPress={() => setInstallmentCount(n)}
+                onPress={() => {
+                  setCustomCount(null);
+                  setInstallmentCount(n);
+                }}
                 style={{
                   backgroundColor:
-                    installmentCount === n ? colors.income : colors.surfaceAlt,
+                    customCount === null && installmentCount === n ? colors.income : colors.surfaceAlt,
                   paddingHorizontal: 14,
                   paddingVertical: 8,
                   borderRadius: 8,
@@ -170,7 +185,7 @@ export function InstallmentRecurrenceFields({
                 <Text
                   style={{
                     color:
-                      installmentCount === n ? colors.surface : colors.textPrimary,
+                      customCount === null && installmentCount === n ? colors.surface : colors.textPrimary,
                     fontWeight: "bold",
                     fontSize: 12,
                   }}
@@ -179,8 +194,36 @@ export function InstallmentRecurrenceFields({
                 </Text>
               </TouchableOpacity>
             ))}
+            <TouchableOpacity
+              onPress={() => typeCustomCount("")}
+              accessibilityRole="button"
+              accessibilityState={{ selected: customCount !== null }}
+              style={{
+                backgroundColor: customCount !== null ? colors.income : colors.surfaceAlt,
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 8,
+              }}
+            >
+              <Text style={{ color: customCount !== null ? colors.surface : colors.textPrimary, fontWeight: "bold", fontSize: 12 }}>
+                Outro
+              </Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
+      )}
+
+      {installmentCount > 1 && customCount !== null && (
+        <FormField
+          label="Número de parcelas"
+          hint="De 2 a 99."
+          digits
+          autoFocus
+          value={customCount}
+          onChangeText={typeCustomCount}
+          placeholder="Ex: 36"
+          style={{ marginTop: 12, marginBottom: 0 }}
+        />
       )}
 
       {isRecurring && (

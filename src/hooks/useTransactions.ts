@@ -14,6 +14,7 @@ import {
   setTransactionPaid,
   TransactionInput,
   updateTransaction,
+  updateTransactionAndFollowing,
 } from "../database/transactions";
 import { deleteTransferGroup } from "../database/transfers";
 import type {
@@ -233,8 +234,8 @@ export function useTransactions(
     repeatMode: TransactionRepeatMode = { kind: "single" },
   ) => {
     if (editingId) {
-      // Editar sempre afeta só essa ocorrência, nunca a série toda.
-      await updateTransaction(editingId, data);
+      // Editar afeta só essa ocorrência, a não ser que a pessoa peça "esta e as próximas".
+      await (repeatMode.kind === "following" ? updateTransactionAndFollowing : updateTransaction)(editingId, data);
     } else if (repeatMode.kind === "recurring") {
       await createRecurringTransactions(data, repeatMode.months);
     } else if (repeatMode.kind === "installment") {

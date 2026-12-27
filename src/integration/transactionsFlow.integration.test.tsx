@@ -238,6 +238,33 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     expect((await readBackupData()).transactions).toHaveLength(3);
   });
 
+  it("editar 'esta e as próximas' muda a série dali em diante; sem escolher, muda só uma", async () => {
+    await mountApp();
+    await fillAndSave({ title: "Aluguel", amount: "900,00", type: "expense", recurringMonths: 3 });
+    const amounts = async () => (await readBackupData()).transactions.map((t) => t.amount);
+    const edit = async (amount: string, following: boolean) => {
+      await act(async () => {
+        seen.actions.handleOpenEditTransaction(seen.transactions.formattedTransactions[0]);
+      });
+      expect(seen.form.isEditingSeries).toBe(true);
+      expect(seen.form.applyToFollowing).toBe(false);
+      await act(async () => {
+        seen.form.setTransactionAmount(amount);
+        if (following) seen.form.setApplyToFollowing(true);
+      });
+      await act(async () => {
+        await seen.form.handleSaveTransaction();
+      });
+      await settle();
+    };
+
+    await edit("950,00", false);
+    expect(await amounts()).toEqual([950, 900, 900]);
+    await edit("1.000,00", true);
+    expect(await amounts()).toEqual([1000, 1000, 1000]);
+    expect(seen.alert.toast?.message).toBe("Esta e as próximas foram atualizadas");
+  });
+
   it("compra parcelada em 3x cria 3 parcelas numeradas que somam o total", async () => {
     await mountApp();
 

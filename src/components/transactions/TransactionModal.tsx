@@ -20,7 +20,7 @@ import { AppButton } from "../common/AppButton";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { InstallmentRecurrenceFields } from "./InstallmentRecurrenceFields";
 import { ChipPicker } from "../forms/ChipPicker";
-import { PaidSwitch, ReceiptScanButtons, TransactionMainFields } from "./TransactionFormParts";
+import { PaidSwitch, ReceiptScanButtons, SeriesScopeField, TransactionMainFields } from "./TransactionFormParts";
 import { Text, modalCard, modalScrim, useTheme } from "../../theme";
 import { TypeTabs } from "../forms/ChoiceTabs";
 
@@ -48,6 +48,8 @@ interface TransactionModalProps {
   installmentCount: number;
   setInstallmentCount: (value: number) => void;
   isEditing: boolean;
+  /** Editando uma ocorrência de série: escolhe se a mudança vale só para ela ou também para as próximas. */
+  series?: { applyToFollowing: boolean; setApplyToFollowing: (value: boolean) => void } | null;
   formatCurrency: (value: string) => string;
   onSave: () => void;
   /** Exclui uma categoria criada pelo usuário (as padrão não podem ser apagadas). */
@@ -78,6 +80,7 @@ export function TransactionModal({
   installmentCount,
   setInstallmentCount,
   isEditing,
+  series = null,
   formatCurrency,
   onSave,
   onDeleteCategory,
@@ -317,6 +320,8 @@ export function TransactionModal({
                 hasValidAmount={hasValidAmount}
               />
             )}
+
+            {series ? <SeriesScopeField {...series} /> : null}
 
             <PaidSwitch
               type={transactionType}

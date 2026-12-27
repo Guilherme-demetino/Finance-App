@@ -784,5 +784,16 @@
       "O lápis na dívida abre a edição de pessoa, valor, data combinada e observação.",
       "Os avisos, lembretes e widgets passam a mostrar só o que ainda falta."
     ]
+  },
+  {
+    "id": 83,
+    "date": "27/12/2026",
+    "title": "Séries e parcelas",
+    "items": [
+      "Ao editar uma transação recorrente ou parcelada, você escolhe se a mudança vale só para ela ou para esta e as próximas.",
+      "Nas próximas muda só o que você alterou, então valores diferentes de algum mês continuam como estavam.",
+      "Parcelar agora tem todas as opções de 2x a 12x, além de 18x, 24x e qualquer outro número até 99.",
+      "A repetição mensal também pode ser de 18 ou 24 meses."
+    ]
   }
 ]

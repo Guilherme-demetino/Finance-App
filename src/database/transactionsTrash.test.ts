@@ -157,3 +157,18 @@ describe("apagar uma série (Lixeira)", () => {
     expect(await t.getAllTransactions()).toHaveLength(3);
   });
 });
+
+it("editar esta e as próximas não mexe nas anteriores, na Lixeira nem em outra série", async () => {
+  const t = await load();
+  const base = { date: "01/09/2026", amount: 900, type: "expense" as const, category: "Moradia" };
+  await t.createRecurringTransactions({ ...base, description: "Aluguel" }, 4);
+  await t.createRecurringTransactions({ ...base, description: "Luz" }, 2);
+  const rent = (await t.getAllTransactions()).filter((row) => row.description === "Aluguel").sort((a, b) => a.id - b.id);
+  await t.deleteTransaction(rent[2].id);
+
+  await t.updateTransactionAndFollowing(rent[1].id, { ...base, date: rent[1].date, description: "Aluguel novo" });
+  await t.restoreTransaction(rent[2].id);
+
+  const names = (await t.getAllTransactions()).sort((a, b) => a.id - b.id).map((row) => row.description);
+  expect(names).toEqual(["Aluguel", "Aluguel novo", "Aluguel", "Aluguel novo", "Luz", "Luz"]);
+});

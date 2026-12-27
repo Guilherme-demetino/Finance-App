@@ -1,5 +1,8 @@
 import { addMonthsToDateString } from "./dates";
 
+/** A parcela guarda "Notebook (2/10)": o título de verdade é sem o número. */
+export const withoutInstallmentMark = (description: string) => description.replace(/\s*\(\d+\/\d+\)\s*$/, "").trim();
+
 interface PlannedInstallment {
   number: number;
   date: string;

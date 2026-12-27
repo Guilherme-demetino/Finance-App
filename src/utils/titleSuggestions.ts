@@ -1,4 +1,5 @@
 import type { TransactionRow, TransactionType } from "../types";
+import { withoutInstallmentMark } from "./installments";
 import { normalizeText } from "./statements/statementParsing";
 
 /** Um lançamento antigo, com o que dá para reaproveitar num novo de mesmo título. */
@@ -14,9 +15,6 @@ export interface TitleSuggestion {
 const MIN_TYPED = 2;
 const MAX_SUGGESTIONS = 3;
 
-/** A parcela guarda "Notebook (2/10)": o título de verdade é sem o número. */
-const withoutInstallment = (description: string) => description.replace(/\s*\(\d+\/\d+\)$/, "").trim();
-
 /**
  * Títulos já usados que combinam com o que foi digitado (sem ligar para acento e maiúscula), do lançamento mais novo
  * para o mais antigo. Vale o começo de qualquer palavra: "extra" acha "Mercado Extra". `history` já vem do mais novo.
@@ -26,7 +24,7 @@ export function suggestTitles(history: TitleHistoryRow[], typed: string): TitleS
   if (wanted.length < MIN_TYPED) return [];
   const found = new Map<string, TitleSuggestion>();
   for (const row of history) {
-    const title = withoutInstallment(row.description ?? "");
+    const title = withoutInstallmentMark(row.description ?? "");
     const normalized = normalizeText(title);
     const key = `${row.type}:${normalized}`;
     if (found.has(key) || !` ${normalized}`.includes(` ${wanted}`)) continue;

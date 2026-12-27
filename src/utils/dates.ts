@@ -140,3 +140,10 @@ export function shiftMonth(
   const nextYear = String(Math.floor(total / 12));
   return years.includes(nextYear) ? { month: MONTH_NAMES[total % 12], year: nextYear } : null;
 }
+
+/** Quantos meses de calendário há de uma data à outra ("31/01/2026" → "28/02/2026" = 1). */
+export function monthsBetween(from: string, to: string): number {
+  const [, fromMonth, fromYear] = from.split("/").map(Number);
+  const [, toMonth, toYear] = to.split("/").map(Number);
+  return (toYear - fromYear) * 12 + toMonth - fromMonth;
+}

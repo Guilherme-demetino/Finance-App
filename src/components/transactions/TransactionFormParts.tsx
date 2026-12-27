@@ -4,7 +4,8 @@ import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Text, useTheme } from "../../theme";
 import { SettingsSwitch } from "../settings/Settings";
 import { DateField } from "../forms/DateField";
-import { FormField } from "../forms/FormField";
+import { ChoiceTabs } from "../forms/ChoiceTabs";
+import { FormField, FormGroup } from "../forms/FormField";
 import type { TitleSuggestion } from "../../utils/titleSuggestions";
 
 interface ReceiptScanButtonsProps {
@@ -56,6 +57,35 @@ export function ReceiptScanButtons({ isScanning, error, onCamera, onLibrary }: R
       </Text>
       {error && <Text style={{ color: colors.expense, fontSize: 12, marginTop: 6 }}>{error}</Text>}
     </View>
+  );
+}
+
+interface SeriesScopeFieldProps {
+  applyToFollowing: boolean;
+  setApplyToFollowing: (value: boolean) => void;
+}
+
+/** Ao editar uma ocorrência de série: a mudança vale só para ela ou também para as próximas. */
+export function SeriesScopeField({ applyToFollowing, setApplyToFollowing }: SeriesScopeFieldProps) {
+  const { colors } = useTheme();
+  return (
+    <FormGroup
+      label="Aplicar a mudança em"
+      hint={applyToFollowing ? "Nas próximas muda só o que você alterar aqui. A marca de paga ou recebida vale só para esta." : null}
+      style={{ marginBottom: 24 }}
+    >
+      {/* Os botões já trazem espaço embaixo; aqui a explicação fica junto deles. */}
+      <View style={{ marginBottom: -12 }}>
+        <ChoiceTabs
+          value={applyToFollowing ? "following" : "single"}
+          onSelect={(scope) => setApplyToFollowing(scope === "following")}
+          options={[
+            { key: "single", label: "Só esta", color: colors.accent },
+            { key: "following", label: "Esta e as próximas", color: colors.accent },
+          ]}
+        />
+      </View>
+    </FormGroup>
   );
 }
 

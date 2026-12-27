@@ -3,6 +3,7 @@ import { DEFAULT_ACCOUNT_NAME } from "./accounts";
 import type { TransactionRow, TransactionType } from "../types";
 import { addMonthsToDateString, getMonthlyDates, isUntilToday } from "../utils/dates";
 import { splitAmountIntoInstallments } from "../utils/currency";
+import { planSeriesEdit } from "../utils/seriesEdit";
 import { planRemainingInstallments } from "../utils/installments";
 import { isDateInRange, yearsInRange, type DateRange } from "../utils/history/historyFilters";
 import type { TitleHistoryRow } from "../utils/titleSuggestions";
@@ -161,7 +162,26 @@ export async function updateTransaction(
   id: number,
   data: TransactionInput,
 ): Promise<void> {
+  writeUpdate(await getDatabase(), id, data);
+}
+
+/** Edita uma ocorrência e as seguintes da mesma série (ver planSeriesEdit); as da Lixeira ficam como estão. */
+export async function updateTransactionAndFollowing(id: number, data: TransactionInput): Promise<void> {
   const db = await getDatabase();
+  const rows = await db.getAllAsync<TransactionRow>(
+    `SELECT * FROM transactions
+     WHERE id = ? OR (id > ? AND deleted_at IS NULL AND recurrence_group_id = (SELECT recurrence_group_id FROM transactions WHERE id = ?))
+     ORDER BY id`,
+    id,
+    id,
+    id,
+  );
+  db.withTransactionSync(() => {
+    for (const item of planSeriesEdit(rows, data)) writeUpdate(db, item.id, item.data);
+  });
+}
+
+function writeUpdate(db: Db, id: number, data: TransactionInput): void {
   db.runSync(
     "UPDATE transactions SET amount = ?, date = ?, description = ?, type = ?, category_id = ?, account = ?, paid = COALESCE(?, paid) WHERE id = ?",
     data.amount,

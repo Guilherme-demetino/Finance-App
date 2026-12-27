@@ -30,6 +30,9 @@ export function TransactionModalContainer() {
     installmentCount,
     setInstallmentCount,
     editingTransactionId,
+    isEditingSeries,
+    applyToFollowing,
+    setApplyToFollowing,
     handleSaveTransaction,
   } = useTransactionForm();
   const { handleDeleteCategory } = useBudgetActions();
@@ -62,6 +65,7 @@ export function TransactionModalContainer() {
       installmentCount={installmentCount}
       setInstallmentCount={setInstallmentCount}
       isEditing={!!editingTransactionId}
+      series={editingTransactionId && isEditingSeries ? { applyToFollowing, setApplyToFollowing } : null}
       formatCurrency={formatCurrencyInput}
       onSave={handleSaveTransaction}
       onDeleteCategory={handleDeleteCategory}

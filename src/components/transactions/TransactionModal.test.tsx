@@ -226,3 +226,13 @@ describe("sugestões pelo título", () => {
     expect(editing.tree.root.findAllByProps({ accessibilityLabel: LABEL })).toHaveLength(0);
   });
 });
+
+it("editar uma série pergunta onde aplicar; uma transação avulsa não", async () => {
+  const setApplyToFollowing = jest.fn();
+  const { tree } = await mount({ isEditing: true, series: { applyToFollowing: false, setApplyToFollowing } });
+  act(() => button(tree, "Esta e as próximas").props.onPress());
+  expect(setApplyToFollowing).toHaveBeenCalledWith(true);
+
+  const single = await mount({ isEditing: true });
+  expect(textOf(single.tree)).not.toContain("Esta e as próximas");
+});

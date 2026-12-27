@@ -211,6 +211,8 @@ export interface EnrichedTransaction extends TransactionRow {
 
 /** Como uma transação nova deve ser salva: única, recorrente ou parcelada. */
 export type TransactionRepeatMode =
+  /** Só ao editar: vale para esta ocorrência e as próximas da série. */
+  | { kind: "following" }
   | { kind: "single" }
   | { kind: "recurring"; months: number }
   | { kind: "installment"; count: number };
