@@ -109,7 +109,7 @@ async function fillAndSave(fields: {
   await act(async () => {
     seen.form.setTransactionTitle(fields.title);
     seen.form.setTransactionAmount(fields.amount);
-    if (fields.type) seen.form.setTransactionType(fields.type);
+    seen.form.setTransactionType(fields.type ?? "income");
     if (fields.category) seen.form.setTransactionCategory(fields.category);
     if (fields.account) seen.form.setTransactionAccount(fields.account);
     if (fields.recurringMonths) {
@@ -153,7 +153,7 @@ describe("fluxo de transações (interface + dados + banco)", () => {
 
     await fillAndSave({ title: "Salário", amount: "1.500,00" });
 
-    expect(seen.alert.alertMessage).toBe("Transação salva com sucesso!");
+    expect(seen.alert.toast?.message).toBe("Transação salva");
     expect(seen.transactions.formattedTransactions).toHaveLength(1);
     expect(seen.transactions.formattedTransactions[0]).toMatchObject({
       description: "Salário",
@@ -248,7 +248,7 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     expect(stored.every((t) => t.installment_total === 3)).toBe(true);
     const total = stored.reduce((sum, t) => sum + t.amount, 0);
     expect(Math.round(total * 100)).toBe(100000);
-    expect(seen.alert.alertMessage).toBe("Compra parcelada em 3x cadastrada com sucesso!");
+    expect(seen.alert.toast?.message).toBe("Compra salva em 3 parcelas");
   });
 
   it("editar altera o lançamento existente, sem duplicar", async () => {
@@ -273,7 +273,7 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     const stored = (await readBackupData()).transactions;
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({ description: "Salário corrigido", amount: 1200 });
-    expect(seen.alert.alertMessage).toBe("Transação atualizada com sucesso!");
+    expect(seen.alert.toast?.message).toBe("Transação atualizada");
     expect(seen.transactions.totalIncome).toBe(1200);
   });
 
@@ -290,7 +290,7 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     expect(seen.transactions.formattedTransactions).toHaveLength(0);
     expect((await readBackupData()).transactions).toHaveLength(0);
     // Nenhum alerta novo: quem avisa da exclusão agora é o snackbar de "Desfazer".
-    expect(seen.alert.alertMessage).toBe("Transação salva com sucesso!");
+    expect(seen.alert.toast?.message).toBe("Transação salva");
     expect(seen.transactions.pendingUndo).toEqual({ ids: [Number(id)], message: '"Uber" foi excluída' });
   });
 
@@ -432,7 +432,7 @@ describe("fluxo de dívidas e orçamento (interface + dados + banco)", () => {
       category: "Empréstimos",
       type: "income",
     });
-    expect(seen.alert.alertMessage).toBe("Dívida quitada e registrada no seu saldo.");
+    expect(seen.alert.toast?.message).toBe("Dívida quitada e registrada no seu saldo");
   });
 
   it("quitar numa conta específica: a transação criada entra nela; cancelar não cria nada", async () => {

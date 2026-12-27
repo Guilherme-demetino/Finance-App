@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -13,8 +14,10 @@ import type {
   TransactionRepeatMode,
   TransactionType,
 } from "../types";
+import { resolveFormAccount, saveLastFormAccount } from "../services/lastSelectionStorage";
 import { formatCurrencyInput } from "../utils/currency";
 import { getMonthNumber, isUntilToday, parseDateString } from "../utils/dates";
+import { useAccountFilter } from "./AccountFilterContext";
 import { useAlert } from "./AlertContext";
 import { usePeriod, useToday } from "./PeriodContext";
 import { useTransactionsMutations } from "./TransactionsContext";
@@ -68,20 +71,23 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const { selectedMonth, selectedYear } = usePeriod();
   const { currentMonthNum, currentYearStr, currentDay } = useToday();
   const { saveTransaction } = useTransactionsMutations();
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
+  const { selectedAccount } = useAccountFilter();
+  // Última conta usada num lançamento novo; o banco confere, ao abrir, se ela ainda existe.
+  const lastAccount = useRef(DEFAULT_ACCOUNT_NAME);
 
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<
     string | null
   >(null);
   const [transactionType, setTransactionType] =
-    useState<TransactionType>("income");
+    useState<TransactionType>("expense");
   const [transactionTitle, setTransactionTitle] = useState("");
   const [transactionAmount, setTransactionAmount] = useState("");
   const [transactionDate, setTransactionDate] = useState(
     `${currentDay}/${currentMonthNum}/${currentYearStr}`,
   );
-  const [transactionCategory, setTransactionCategory] = useState("Salário");
+  const [transactionCategory, setTransactionCategory] = useState("Alimentação");
   const [transactionAccount, setTransactionAccount] = useState(DEFAULT_ACCOUNT_NAME);
   // null = a pessoa ainda não mexeu na chave: vale a data.
   const [paidChoice, setPaidChoice] = useState<boolean | null>(null);
@@ -167,13 +173,17 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
       );
 
       const successMessage = editingTransactionId
-        ? "Transação atualizada com sucesso!"
+        ? "Transação atualizada"
         : repeatMode.kind === "recurring"
-          ? `Transação recorrente cadastrada! Ela vai aparecer todo mês pelos próximos ${repeatMode.months} meses.`
+          ? `Transação salva para os próximos ${repeatMode.months} meses`
           : repeatMode.kind === "installment"
-            ? `Compra parcelada em ${repeatMode.count}x cadastrada com sucesso!`
-            : "Transação salva com sucesso!";
-      showAlert("Sucesso", successMessage);
+            ? `${safeType === "income" ? "Receita" : "Compra"} salva em ${repeatMode.count} parcelas`
+            : "Transação salva";
+      showToast(successMessage);
+      if (!editingTransactionId) {
+        lastAccount.current = transactionAccount;
+        void saveLastFormAccount(transactionAccount);
+      }
 
       setTransactionTitle("");
       setTransactionAmount("");
@@ -192,11 +202,18 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
 
   const openNewTransactionModal = useCallback(() => {
     setEditingTransactionId(null);
-    setTransactionType("income");
+    // Quase todo lançamento é uma despesa.
+    setTransactionType("expense");
     setTransactionTitle("");
     setTransactionAmount("");
-    setTransactionCategory("Salário");
-    setTransactionAccount(DEFAULT_ACCOUNT_NAME);
+    setTransactionCategory("Alimentação");
+    const startAccount = selectedAccount ?? lastAccount.current;
+    setTransactionAccount(startAccount);
+    void resolveFormAccount(selectedAccount).then((account) => {
+      if (selectedAccount === null) lastAccount.current = account;
+      // Só corrige se a pessoa ainda não escolheu outra.
+      setTransactionAccount((current) => (current === startAccount ? account : current));
+    });
     setPaidChoice(null);
     setIsRecurring(false);
     setRecurringMonths(12);
@@ -216,6 +233,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     currentMonthNum,
     currentYearStr,
     currentDay,
+    selectedAccount,
   ]);
 
   const actions = useMemo(

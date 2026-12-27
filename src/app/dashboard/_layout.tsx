@@ -14,8 +14,8 @@ import { NewTransactionFab } from "../../components/dashboard/NewTransactionFab"
 import { PanoramaContainer } from "../../components/dashboard/PanoramaContainer";
 import { ProfileMenuContainer } from "../../components/dashboard/ProfileMenuContainer";
 import { SavingsModalsContainer } from "../../components/dashboard/SavingsModalsContainer";
+import { SnackbarContainer } from "../../components/dashboard/SnackbarContainer";
 import { TransactionModalContainer } from "../../components/dashboard/TransactionModalContainer";
-import { UndoSnackbarContainer } from "../../components/dashboard/UndoSnackbarContainer";
 import { WidgetSyncRunner } from "../../components/dashboard/WidgetSyncRunner";
 import { ReleaseNotesModal } from "../../components/common/ReleaseNotesModal";
 
@@ -216,7 +216,7 @@ function DashboardChrome() {
       <ReleaseNotesModal releases={releases} onClose={dismissReleaseNotes} />
 
       <AlertContainer />
-      <UndoSnackbarContainer />
+      <SnackbarContainer />
       <AutoBackupRunner />
       <DueRemindersRunner />
       <BudgetAlertsRunner />

@@ -158,7 +158,7 @@ describe("editar meta de economia (tela + banco)", () => {
     const text = screenText();
     expect(text).toContain("Viagem ao Japão");
     expect(text).toContain("R$ 1.500,00 de R$ 9.000,00");
-    expect(seen.alert.alertMessage).toBe("Meta de economia atualizada.");
+    expect(seen.alert.toast?.message).toBe("Meta de economia atualizada");
     // O formulário fecha.
     expect(has("Salvar alterações")).toBe(false);
   });

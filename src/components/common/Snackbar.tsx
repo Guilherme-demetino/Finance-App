@@ -3,36 +3,39 @@ import { TouchableOpacity, View } from "react-native";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { Text, makeStyles } from "../../theme";
 
-const AUTO_DISMISS_MS = 6000;
+// Com "Desfazer" fica mais tempo: a pessoa precisa ler, decidir e alcançar o botão.
+const DISMISS_MS = 4000;
+const DISMISS_WITH_UNDO_MS = 6000;
 
-interface UndoSnackbarProps {
+interface SnackbarProps {
   message: string;
-  onUndo: () => void;
+  /** Sem ela, é só um aviso. */
+  onUndo?: () => void;
   onDismiss: () => void;
 }
 
-/** Aviso rápido do que foi excluído, com a chance de desfazer antes de sumir sozinho. */
-export function UndoSnackbar({ message, onUndo, onDismiss }: UndoSnackbarProps) {
+/** Aviso rápido que some sozinho; nas exclusões, com a chance de desfazer. Quem posiciona é o SnackbarContainer. */
+export function Snackbar({ message, onUndo, onDismiss }: SnackbarProps) {
   const styles = useStyles();
   const stableDismiss = useStableCallback(onDismiss);
 
   useEffect(() => {
-    const timer = setTimeout(stableDismiss, AUTO_DISMISS_MS);
+    const timer = setTimeout(stableDismiss, onUndo ? DISMISS_WITH_UNDO_MS : DISMISS_MS);
     return () => clearTimeout(timer);
-    // Reinicia a contagem só quando a transação exibida muda (não a cada re-render).
+    // Reinicia a contagem só quando a mensagem muda (não a cada re-render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message]);
 
   return (
-    <View style={styles.container} pointerEvents="box-none">
-      <View style={styles.bar}>
-        <Text style={styles.message} numberOfLines={1}>
-          {message}
-        </Text>
+    <View style={styles.bar} accessibilityLiveRegion="polite">
+      <Text style={styles.message} numberOfLines={2}>
+        {message}
+      </Text>
+      {onUndo ? (
         <TouchableOpacity onPress={onUndo} style={styles.undoButton} accessibilityRole="button">
           <Text style={styles.undoText}>Desfazer</Text>
         </TouchableOpacity>
-      </View>
+      ) : null}
     </View>
   );
 }
@@ -40,13 +43,6 @@ export function UndoSnackbar({ message, onUndo, onDismiss }: UndoSnackbarProps) 
 const useStyles = makeStyles((theme) => {
   const { colors } = theme;
   return {
-    container: {
-      position: "absolute",
-      left: 16,
-      right: 16,
-      bottom: 200,
-      alignItems: "center",
-    },
     bar: {
       flexDirection: "row",
       alignItems: "center",

@@ -2,7 +2,7 @@ import React from "react";
 import { Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { UndoSnackbar } from "./UndoSnackbar";
+import { Snackbar } from "./Snackbar";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -15,10 +15,10 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-function mount(props: React.ComponentProps<typeof UndoSnackbar>) {
+function mount(props: React.ComponentProps<typeof Snackbar>) {
   let tree!: ReactTestRenderer;
   act(() => {
-    tree = create(<UndoSnackbar {...props} />);
+    tree = create(<Snackbar {...props} />);
   });
   mounted.push(tree);
   return tree;
@@ -59,7 +59,7 @@ describe("snackbar de desfazer exclusão", () => {
 
     act(() => jest.advanceTimersByTime(4000));
     act(() => {
-      tree.update(<UndoSnackbar message="Uber" onUndo={jest.fn()} onDismiss={onDismiss} />);
+      tree.update(<Snackbar message="Uber" onUndo={jest.fn()} onDismiss={onDismiss} />);
     });
     act(() => jest.advanceTimersByTime(4000));
     expect(onDismiss).not.toHaveBeenCalled();

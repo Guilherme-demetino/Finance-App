@@ -35,7 +35,7 @@ const SavingsContext = createContext<SavingsContextValue | null>(null);
 
 export function SavingsProvider({ children }: { children: ReactNode }) {
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
 
   const {
     savingsGoals,
@@ -55,7 +55,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
         ...data,
         createdDate: `${currentDay}/${currentMonthNum}/${currentYearStr}`,
       });
-      showAlert("Sucesso", "Meta de economia criada.");
+      showToast("Meta de economia criada");
     } catch (error) {
       logError("Erro ao criar meta de economia:", error);
       showAlert("Erro", "Não foi possível criar a meta.");
@@ -65,7 +65,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
   const handleEditSavingsGoal = async (id: number, data: SavingsGoalFormData) => {
     try {
       await editSavingsGoal(id, data);
-      showAlert("Sucesso", "Meta de economia atualizada.");
+      showToast("Meta de economia atualizada");
     } catch (error) {
       logError("Erro ao editar meta de economia:", error);
       showAlert("Erro", "Não foi possível atualizar a meta.");
@@ -84,7 +84,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
   const handleDeleteSavingsGoal = async (id: number) => {
     try {
       await removeSavingsGoal(id);
-      showAlert("Sucesso", "Meta excluída com sucesso.");
+      showToast("Meta excluída");
     } catch (error) {
       logError("Erro ao excluir meta de economia:", error);
       showAlert("Erro", "Não foi possível excluir a meta.");

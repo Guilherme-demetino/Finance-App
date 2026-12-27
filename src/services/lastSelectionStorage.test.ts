@@ -8,7 +8,9 @@ import {
   loadLastHistoryFilters,
   loadLastMonth,
   loadLastYear,
+  resolveFormAccount,
   saveLastAccount,
+  saveLastFormAccount,
   saveLastHistoryFilters,
   saveLastMonth,
   saveLastYear,
@@ -68,6 +70,18 @@ describe("lastSelectionStorage", () => {
   it("conta que não existe mais volta para todas as contas", async () => {
     await saveLastAccount("Carteira");
     await expect(loadLastAccount()).resolves.toBeNull();
+  });
+
+  it("conta do formulário: a em foco, senão a última usada, senão a padrão", async () => {
+    await expect(resolveFormAccount(null)).resolves.toBe("Conta principal");
+    await createAccount("Poupança", "#00ff00");
+    await createAccount("Carteira", "#ff0000");
+    await saveLastFormAccount("Carteira");
+    await expect(resolveFormAccount(null)).resolves.toBe("Carteira");
+    await expect(resolveFormAccount("Poupança")).resolves.toBe("Poupança");
+
+    await saveLastFormAccount("Apagada");
+    await expect(resolveFormAccount("Também apagada")).resolves.toBe("Conta principal");
   });
 
   it("limpar os filtros também é lembrado", async () => {

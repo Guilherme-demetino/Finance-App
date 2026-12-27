@@ -764,5 +764,15 @@
       "No calendário dos formulários, cada dia da semana agora fica bem em cima da sua coluna.",
       "As setas para trocar de mês passaram para o lado do nome do mês."
     ]
+  },
+  {
+    "id": 81,
+    "date": "27/12/2026",
+    "title": "Lançar mais rápido",
+    "items": [
+      "O botão + agora abre em Despesa e já vem com a última conta que você usou (ou com a conta que está selecionada no topo).",
+      "Ao digitar o título, o app sugere lançamentos parecidos: um toque preenche título, categoria e conta.",
+      "Ao salvar, um aviso rápido aparece e some sozinho, sem precisar tocar em OK. Vale também para dívidas e metas."
+    ]
   }
 ]

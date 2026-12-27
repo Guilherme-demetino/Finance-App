@@ -5,6 +5,7 @@ import { addMonthsToDateString, getMonthlyDates, isUntilToday } from "../utils/d
 import { splitAmountIntoInstallments } from "../utils/currency";
 import { planRemainingInstallments } from "../utils/installments";
 import { isDateInRange, yearsInRange, type DateRange } from "../utils/history/historyFilters";
+import type { TitleHistoryRow } from "../utils/titleSuggestions";
 import { TRASH_RETENTION_DAYS } from "../utils/trash";
 
 /** Quando quem chama não escolhe uma conta (dívidas, importação, onboarding), tudo entra na conta padrão. */
@@ -53,6 +54,21 @@ export async function getAllTransactions(): Promise<TransactionRow[]> {
   const db = await getDatabase();
   return db.getAllAsync<TransactionRow>(
     "SELECT * FROM transactions WHERE deleted_at IS NULL ORDER BY id DESC",
+  );
+}
+
+/**
+ * Um registro por título e tipo (o lançamento mais novo), do mais novo para o mais antigo, para sugerir no formulário.
+ * Transferências e compras no cartão ficam de fora: não são lançadas por ele.
+ */
+export async function getTitleHistory(): Promise<TitleHistoryRow[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<TitleHistoryRow>(
+    // Com MAX(id), o SQLite traz as outras colunas da mesma linha do id mais alto.
+    `SELECT description, type, category_id, account, MAX(id) AS last_id FROM transactions
+     WHERE deleted_at IS NULL AND transfer_group_id IS NULL
+       AND id NOT IN (SELECT transaction_id FROM card_purchases WHERE transaction_id IS NOT NULL)
+     GROUP BY description, type ORDER BY last_id DESC`,
   );
 }
 

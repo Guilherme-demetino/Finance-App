@@ -11,7 +11,9 @@ import { useBackToClose } from "../../hooks/useBackToClose";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
 import { useReceiptScan } from "../../hooks/useReceiptScan";
+import { useTitleHistory } from "../../hooks/useTitleHistory";
 import type { CategoryRow } from "../../types";
+import { suggestTitles, type TitleSuggestion } from "../../utils/titleSuggestions";
 import { AccountModal } from "../forms/AccountModal";
 import { CategoryModal } from "../forms/CategoryModal";
 import { AppButton } from "../common/AppButton";
@@ -148,6 +150,8 @@ export function TransactionModal({
     },
   });
 
+  const titleHistory = useTitleHistory(visible && !isEditing);
+
   useBackToClose(visible, onClose);
 
   if (!visible) return null;
@@ -166,6 +170,28 @@ export function TransactionModal({
       setTransactionCategory("Alimentação");
     }
   };
+
+  // Categoria ou conta apagada desde então não volta: fica a que já estava escolhida (ou a padrão do tipo).
+  const suggestedCategory = ({ type, category }: TitleSuggestion) => {
+    const known = type === "income" ? [...DEFAULT_INCOME_CATEGORIES, ...customIncomeCategories] : [...DEFAULT_EXPENSE_CATEGORIES, ...customExpenseCategories];
+    return known.includes(category) ? category : null;
+  };
+  const suggestedAccount = ({ account }: TitleSuggestion) => accountOptions.find((option) => option.name === account)?.name ?? null;
+  const applySuggestion = (item: TitleSuggestion) => {
+    selectType(item.type);
+    setTransactionTitle(item.title);
+    const category = suggestedCategory(item);
+    if (category) setTransactionCategory(category);
+    const account = suggestedAccount(item);
+    if (account) setTransactionAccount(account);
+  };
+  // A que já está toda preenchida no formulário não precisa continuar aparecendo.
+  const isApplied = (item: TitleSuggestion) =>
+    item.title === transactionTitle.trim() &&
+    item.type === transactionType &&
+    (suggestedCategory(item) ?? transactionCategory) === transactionCategory &&
+    (suggestedAccount(item) ?? transactionAccount) === transactionAccount;
+  const suggestions = isEditing ? [] : suggestTitles(titleHistory, transactionTitle).filter((item) => !isApplied(item));
 
   const numericAmount = Number(
     String(transactionAmount).replace(/\./g, "").replace(",", "."),
@@ -242,6 +268,8 @@ export function TransactionModal({
               date={transactionDate}
               onChangeDate={setTransactionDate}
               accentColor={transactionType === "income" ? colors.income : colors.expense}
+              suggestions={suggestions}
+              onPick={applySuggestion}
             />
 
             <ChipPicker

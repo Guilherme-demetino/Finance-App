@@ -10,6 +10,10 @@ import {
 
 const mockSaveTransaction = jest.fn();
 const mockShowAlert = jest.fn();
+const mockShowToast = jest.fn();
+const mockFocus = { account: null as string | null };
+const mockSaveLast = jest.fn();
+const mockResolveAccount = jest.fn(async (focused: string | null) => focused ?? "Conta principal");
 
 jest.mock("./PeriodContext", () => ({
   usePeriod: () => ({ selectedMonth: "Setembro", selectedYear: "2026" }),
@@ -23,7 +27,12 @@ jest.mock("./TransactionsContext", () => ({
   useTransactionsMutations: () => ({ saveTransaction: mockSaveTransaction }),
 }));
 jest.mock("./AlertContext", () => ({
-  useAlert: () => ({ showAlert: mockShowAlert }),
+  useAlert: () => ({ showAlert: mockShowAlert, showToast: mockShowToast }),
+}));
+jest.mock("./AccountFilterContext", () => ({ useAccountFilter: () => ({ selectedAccount: mockFocus.account }) }));
+jest.mock("../services/lastSelectionStorage", () => ({
+  resolveFormAccount: (focused: string | null) => mockResolveAccount(focused),
+  saveLastFormAccount: (account: string) => mockSaveLast(account),
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -105,7 +114,7 @@ describe("TransactionFormProvider", () => {
     expect(seen.form!.transactionTitle).toBe("");
     expect(seen.form!.transactionAmount).toBe("");
     expect(seen.form!.editingTransactionId).toBeNull();
-    expect(seen.form!.transactionType).toBe("income");
+    expect(seen.form!.transactionType).toBe("expense");
     expect(seen.form!.transactionDate).toBe("19/09/2026");
     expect(seen.form!.isTransactionModalOpen).toBe(true);
   });
@@ -116,6 +125,8 @@ describe("TransactionFormProvider", () => {
 
     act(() => seen.actions!.openNewTransactionModal());
     act(() => {
+      seen.form!.setTransactionType("income");
+      seen.form!.setTransactionCategory("Salário");
       seen.form!.setTransactionTitle("Salário");
       seen.form!.setTransactionAmount("1.500,00");
     });
@@ -138,6 +149,41 @@ describe("TransactionFormProvider", () => {
     );
     expect(seen.form!.transactionTitle).toBe("");
     expect(seen.form!.isTransactionModalOpen).toBe(false);
+  });
+
+  it("a conta começa na última usada; a conta em foco no painel vem antes", async () => {
+    mockSaveTransaction.mockResolvedValue(undefined);
+    const { seen, root } = setup();
+    const open = () => act(async () => seen.actions!.openNewTransactionModal());
+
+    await open();
+    act(() => {
+      seen.form!.setTransactionTitle("Café");
+      seen.form!.setTransactionAmount("5,00");
+      seen.form!.setTransactionAccount("Carteira");
+    });
+    await act(async () => {
+      await seen.form!.handleSaveTransaction();
+    });
+    expect(mockSaveLast).toHaveBeenCalledWith("Carteira");
+    expect(mockShowToast).toHaveBeenCalledWith("Transação salva");
+    expect(mockShowAlert).not.toHaveBeenCalled();
+
+    mockResolveAccount.mockResolvedValueOnce("Carteira");
+    await open();
+    expect(seen.form!.transactionAccount).toBe("Carteira");
+
+    // Apagada no meio-tempo: volta para a que o banco confirmar.
+    mockResolveAccount.mockResolvedValueOnce("Conta principal");
+    await open();
+    expect(seen.form!.transactionAccount).toBe("Conta principal");
+    act(() => root.unmount());
+
+    mockFocus.account = "Poupança";
+    const focused = setup();
+    await act(async () => focused.seen.actions!.openNewTransactionModal());
+    expect(focused.seen.form!.transactionAccount).toBe("Poupança");
+    mockFocus.account = null;
   });
 
   it("a chave de paga acompanha a data até a pessoa mexer nela", () => {

@@ -5,6 +5,7 @@ import { Text, useTheme } from "../../theme";
 import { SettingsSwitch } from "../settings/Settings";
 import { DateField } from "../forms/DateField";
 import { FormField } from "../forms/FormField";
+import type { TitleSuggestion } from "../../utils/titleSuggestions";
 
 interface ReceiptScanButtonsProps {
   isScanning: boolean;
@@ -86,7 +87,47 @@ export function PaidSwitch({ type, value, onChange, repeats }: PaidSwitchProps) 
   );
 }
 
-interface TransactionMainFieldsProps {
+interface TitleSuggestionsProps {
+  suggestions: TitleSuggestion[];
+  onPick: (suggestion: TitleSuggestion) => void;
+}
+
+/** Fichas com lançamentos parecidos, logo abaixo do título: tocar preenche título, tipo, categoria e conta. */
+function TitleSuggestions({ suggestions, onPick }: TitleSuggestionsProps) {
+  const { colors } = useTheme();
+  if (suggestions.length === 0) return null;
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: -6, marginBottom: 16 }}>
+      {suggestions.map((item) => (
+        <TouchableOpacity
+          key={`${item.type}:${item.title}`}
+          onPress={() => onPick(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Usar ${item.title}, ${item.type === "income" ? "receita" : "despesa"}, ${item.category}`}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            maxWidth: "100%",
+            backgroundColor: colors.surfaceAlt,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 999,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+          }}
+        >
+          <Ionicons name="time-outline" size={14} color={item.type === "income" ? colors.income : colors.expense} />
+          <Text style={{ color: colors.textPrimary, fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
+            {`${item.title} · ${item.category}`}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+interface TransactionMainFieldsProps extends TitleSuggestionsProps {
   title: string;
   onChangeTitle: (title: string) => void;
   amount: string;
@@ -109,10 +150,13 @@ export function TransactionMainFields({
   date,
   onChangeDate,
   accentColor,
+  suggestions,
+  onPick,
 }: TransactionMainFieldsProps) {
   return (
     <>
       <FormField label="Título" value={title} onChangeText={onChangeTitle} placeholder="Ex: Supermercado" />
+      <TitleSuggestions suggestions={suggestions} onPick={onPick} />
       <FormField
         label="Valor (R$)"
         keyboardType="numeric"

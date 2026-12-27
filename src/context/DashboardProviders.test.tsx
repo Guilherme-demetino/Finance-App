@@ -268,8 +268,8 @@ describe("DashboardProviders: handlers movidos", () => {
       category: "Empréstimos",
       account: "Conta principal",
     });
-    expect(seen.alertState.alertMessage).toBe(
-      "Dívida quitada e registrada no seu saldo.",
+    expect(seen.alertState.toast?.message).toBe(
+      "Dívida quitada e registrada no seu saldo",
     );
   });
 

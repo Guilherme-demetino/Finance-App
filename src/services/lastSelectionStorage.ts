@@ -1,4 +1,4 @@
-import { getAllAccounts } from "../database/accounts";
+import { DEFAULT_ACCOUNT_NAME, getAllAccounts } from "../database/accounts";
 import { getMeta, setMeta } from "../database/appMeta";
 import { accountOptions } from "../hooks/useAccounts";
 import type { HistoryFilters } from "../utils/history/historyFilters";
@@ -55,6 +55,22 @@ export const loadLastAccount = () =>
     undefined,
   );
 export const saveLastAccount = (account: string | null) => save(LAST_SELECTION_KEYS.account, serializeAccount(account));
+
+/**
+ * Conta em que uma transação nova começa: a que está em foco no painel ou a última usada no formulário.
+ * Conta que não existe mais é pulada; sem nenhuma das duas, vale a padrão.
+ */
+export async function resolveFormAccount(focused: string | null): Promise<string> {
+  return read(
+    LAST_SELECTION_KEYS.formAccount,
+    async (raw) => {
+      const names = accountOptions(await getAllAccounts()).map((option) => option.name);
+      return (focused && parseSavedAccount(focused, names)) || (raw && parseSavedAccount(raw, names)) || DEFAULT_ACCOUNT_NAME;
+    },
+    DEFAULT_ACCOUNT_NAME,
+  );
+}
+export const saveLastFormAccount = (account: string) => save(LAST_SELECTION_KEYS.formAccount, account);
 
 export const loadLastHistoryFilters = () =>
   read(LAST_SELECTION_KEYS.historyFilters, (raw) => (raw === null ? null : parseSavedHistoryFilters(raw)), null);

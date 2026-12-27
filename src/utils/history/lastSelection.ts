@@ -16,6 +16,7 @@ export const LAST_SELECTION_KEYS = {
   year: "last_selected_year",
   account: "last_selected_account",
   historyFilters: "last_history_filters",
+  formAccount: "last_form_account",
 } as const;
 
 /** Mês salvo, se for um nome de mês válido ("Janeiro"...); senão null (usa o mês atual). */

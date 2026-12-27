@@ -9,7 +9,10 @@ import {
 import { useRequiredContext } from "./useRequiredContext";
 
 interface AlertActions {
+  /** Janela com OK: erros e o que a pessoa precisa ler. */
   showAlert: (title: string, message: string) => void;
+  /** Aviso rápido que some sozinho: confirma o que deu certo sem pedir um toque. */
+  showToast: (message: string) => void;
 }
 
 interface AlertState {
@@ -17,6 +20,9 @@ interface AlertState {
   alertTitle: string;
   alertMessage: string;
   setAlertVisible: (value: boolean) => void;
+  /** `id` muda a cada aviso, para a contagem recomeçar mesmo com o texto igual. */
+  toast: { id: number; message: string } | null;
+  dismissToast: () => void;
 }
 
 // Dois contextos: quem só dispara avisos (quase todo mundo) recebe um valor
@@ -35,12 +41,21 @@ export function AlertProvider({ children }: { children: ReactNode }) {
     setAlertVisible(true);
   }, []);
 
-  const actions = useMemo(() => ({ showAlert }), [showAlert]);
+  const [toast, setToast] = useState<AlertState["toast"]>(null);
+  const showToast = useCallback(
+    (message: string) => setToast((current) => ({ id: (current?.id ?? 0) + 1, message })),
+    [],
+  );
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  const actions = useMemo(() => ({ showAlert, showToast }), [showAlert, showToast]);
   const state: AlertState = {
     alertVisible,
     alertTitle,
     alertMessage,
     setAlertVisible,
+    toast,
+    dismissToast,
   };
 
   return (

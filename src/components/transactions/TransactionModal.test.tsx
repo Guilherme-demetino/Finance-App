@@ -19,6 +19,8 @@ jest.mock("react-native-reanimated", () => {
     FadeInDown: chain(),
   };
 });
+const mockHistory = { rows: [] as object[] };
+jest.mock("../../database/transactions", () => ({ getTitleHistory: async () => mockHistory.rows }));
 jest.mock("../../database/categories", () => ({ getAllCategories: async () => [] }));
 jest.mock("../../hooks/useAccounts", () => ({
   useAccounts: () => ({ options: [{ id: null, name: "Conta principal", color: "#111111" }], remove: jest.fn(), refresh: jest.fn() }),
@@ -193,5 +195,34 @@ describe("escanear recibo (dentro do formulário de transação)", () => {
 
     expect(mockScan.scanReceiptFromLibrary).toHaveBeenCalledTimes(1);
     expect(mockScan.scanReceiptFromCamera).not.toHaveBeenCalled();
+  });
+});
+
+describe("sugestões pelo título", () => {
+  const LABEL = "Usar Salário extra, receita, Pix";
+  beforeEach(() => {
+    mockHistory.rows = [{ description: "Salário extra", type: "income", category_id: "Pix", account: "Conta apagada" }];
+  });
+  afterEach(() => {
+    mockHistory.rows = [];
+  });
+
+  it("um toque preenche título, tipo e categoria; conta que não existe mais é ignorada", async () => {
+    const { tree, props } = await mount({ transactionTitle: "extra" });
+
+    act(() => tree.root.findAllByProps({ accessibilityLabel: LABEL })[0].props.onPress());
+
+    expect(props.setTransactionTitle).toHaveBeenCalledWith("Salário extra");
+    expect(props.setTransactionType).toHaveBeenCalledWith("income");
+    expect(props.setTransactionCategory).toHaveBeenLastCalledWith("Pix");
+    expect(props.setTransactionAccount).not.toHaveBeenCalled();
+  });
+
+  it("some depois de aplicada e não aparece ao editar", async () => {
+    const applied = await mount({ transactionTitle: "Salário extra", transactionType: "income", transactionCategory: "Pix" });
+    expect(applied.tree.root.findAllByProps({ accessibilityLabel: LABEL })).toHaveLength(0);
+
+    const editing = await mount({ transactionTitle: "extra", isEditing: true });
+    expect(editing.tree.root.findAllByProps({ accessibilityLabel: LABEL })).toHaveLength(0);
   });
 });

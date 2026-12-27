@@ -93,7 +93,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     [transactions],
   );
 
-  // Sem alerta de sucesso nas exclusões: quem avisa é o snackbar de "Desfazer" (ver UndoSnackbar).
+  // Sem alerta de sucesso nas exclusões: quem avisa é o snackbar de "Desfazer" (ver SnackbarContainer).
   const handleDeleteTransaction = async (id: string) => {
     try {
       await removeTransaction(Number(id));

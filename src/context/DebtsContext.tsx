@@ -53,7 +53,7 @@ function buildSettlementTransaction(debt: DebtRow, date: string, account: string
 export function DebtsProvider({ children }: { children: ReactNode }) {
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
   const { saveTransaction } = useTransactionsMutations();
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
 
   const {
     pendingDebts,
@@ -71,7 +71,7 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
   const handleAddDebt = async (data: DebtInput) => {
     try {
       await addDebt(data);
-      showAlert("Sucesso", "Registrado com sucesso.");
+      showToast("Dívida registrada");
     } catch (error) {
       logError("Erro ao registrar dívida/empréstimo:", error);
       showAlert("Erro", "Não foi possível registrar.");
@@ -89,7 +89,7 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
       // Só a partir de agora o valor entra no saldo.
       await saveTransaction(null, buildSettlementTransaction(debt, todayStr, account));
 
-      showAlert("Sucesso", "Dívida quitada e registrada no seu saldo.");
+      showToast("Dívida quitada e registrada no seu saldo");
     } catch (error) {
       logError("Erro ao quitar dívida:", error);
       showAlert("Erro", "Não foi possível quitar a dívida.");
@@ -99,7 +99,7 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
   const handleDeleteDebt = async (id: number) => {
     try {
       await removeDebt(id);
-      showAlert("Sucesso", "Registro excluído com sucesso.");
+      showToast("Dívida excluída");
     } catch (error) {
       logError("Erro ao excluir dívida:", error);
       showAlert("Erro", "Não foi possível excluir o registro.");
