@@ -122,10 +122,7 @@ beforeAll(async () => {
   mockState.db = await createSqlJsDatabase();
 });
 
-beforeEach(async () => {
-  await resetDatabase();
-  await seed();
-  jest.spyOn(console, "error").mockImplementation(() => {});
+const openScreen = async () => {
   await act(async () => {
     tree = create(
       <DashboardProviders>
@@ -136,6 +133,20 @@ beforeEach(async () => {
     mounted.push(tree);
   });
   await settle();
+};
+/** Fecha e abre o app: só o que está no banco continua. */
+const reopen = async () => {
+  act(() => {
+    mounted.splice(0).forEach((t) => t.unmount());
+  });
+  await openScreen();
+};
+
+beforeEach(async () => {
+  await resetDatabase();
+  await seed();
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  await openScreen();
 });
 
 afterEach(() => {
@@ -313,6 +324,35 @@ describe("histórico com filtros avançados (tela + banco)", () => {
     const max = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === "Valor máximo");
     expect(max?.props.value).toBe("1.000,00");
     expect(byLabel("Categoria Moradia")[0].props.accessibilityState.checked).toBe(true);
+  });
+});
+
+describe("reabrir o app mantém os últimos filtros usados", () => {
+  const isSelected = (label: string) => byLabel(label)[0].props.accessibilityState.selected;
+
+  it("tipo, ordem e filtros avançados voltam como estavam", async () => {
+    await press("Despesas");
+    await press("Ordenar por Mais recente");
+    await press("Maior valor");
+    await openFilters();
+    await press("Categoria Lazer");
+    await apply();
+    await reopen();
+
+    expect(isSelected("Despesas")).toBe(true);
+    expect(has("Ordenar por Maior valor")).toBe(true);
+    expect(screenText()).toContain("Filtros (1)");
+    expect(listed()).toEqual(["Cinema"]);
+  });
+
+  it("voltar para Todas também é lembrado", async () => {
+    await press("Receitas");
+    await reopen();
+    expect(listed()).toEqual(["Salário"]);
+    await press("Todas");
+    await reopen();
+    expect(isSelected("Todas")).toBe(true);
+    expect(listed()).toEqual(["Mercado", "Cinema", "Salário"]);
   });
 });
 

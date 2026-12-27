@@ -1,15 +1,17 @@
 import { DEFAULT_ACCOUNT_NAME, getAllAccounts } from "../database/accounts";
 import { getMeta, setMeta } from "../database/appMeta";
 import { accountOptions } from "../hooks/useAccounts";
-import type { HistoryFilters } from "../utils/history/historyFilters";
+import type { HistoryFilters, HistoryView } from "../utils/history/historyFilters";
 import {
   LAST_SELECTION_KEYS,
   parseSavedAccount,
   parseSavedHistoryFilters,
+  parseSavedHistoryView,
   parseSavedMonth,
   parseSavedYear,
   serializeAccount,
   serializeHistoryFilters,
+  serializeHistoryView,
 } from "../utils/history/lastSelection";
 import { logError } from "../utils/logger";
 
@@ -76,3 +78,13 @@ export const loadLastHistoryFilters = () =>
   read(LAST_SELECTION_KEYS.historyFilters, (raw) => (raw === null ? null : parseSavedHistoryFilters(raw)), null);
 export const saveLastHistoryFilters = (filters: HistoryFilters) =>
   save(LAST_SELECTION_KEYS.historyFilters, serializeHistoryFilters(filters));
+
+/** `undefined` = nada salvo (ou falha ao ler): fica o padrão. */
+export const loadLastHistoryView = () =>
+  read<HistoryView | undefined>(
+    LAST_SELECTION_KEYS.historyView,
+    (raw) => (raw === null ? undefined : parseSavedHistoryView(raw)),
+    undefined,
+  );
+export const saveLastHistoryView = (view: HistoryView) =>
+  save(LAST_SELECTION_KEYS.historyView, serializeHistoryView(view));

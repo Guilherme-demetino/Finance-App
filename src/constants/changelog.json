@@ -795,5 +795,14 @@
       "Parcelar agora tem todas as opções de 2x a 12x, além de 18x, 24x e qualquer outro número até 99.",
       "A repetição mensal também pode ser de 18 ou 24 meses."
     ]
+  },
+  {
+    "id": 84,
+    "date": "27/12/2026",
+    "title": "Histórico do jeito que você deixou",
+    "items": [
+      "Todas, Receitas ou Despesas e a ordem da lista agora ficam salvas: ao abrir o app de novo, o Histórico volta com as últimas que você usou.",
+      "Os filtros de valor, categorias, contas e período continuam salvos, como já eram. A busca por texto começa sempre vazia."
+    ]
   }
 ]

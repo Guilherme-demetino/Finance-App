@@ -12,20 +12,18 @@ import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { ScalePressable } from "../common/ScalePressable";
 import { formatCurrency } from "../../utils/currency";
 import { parseDateString } from "../../utils/dates";
+import type { HistorySort, HistoryType, HistoryView } from "../../utils/history/historyFilters";
 import { groupByDay } from "../../utils/history/historyGroups";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
-type TypeFilter = "all" | "income" | "expense";
-type SortKey = "recent" | "oldest" | "highest" | "lowest";
-
 /** Filtros rápidos por tipo, em pílula: a ativa fica destacada na cor do texto (como as abas do YouTube). */
-const TYPE_FILTERS: { key: TypeFilter; label: string }[] = [
+const TYPE_FILTERS: { key: HistoryType; label: string }[] = [
   { key: "all", label: "Todas" },
   { key: "income", label: "Receitas" },
   { key: "expense", label: "Despesas" },
 ];
 
-const SORT_OPTIONS: SortOption<SortKey>[] = [
+const SORT_OPTIONS: SortOption<HistorySort>[] = [
   { key: "recent", label: "Mais recente", icon: "time-outline" },
   { key: "oldest", label: "Mais antigo", icon: "hourglass-outline" },
   { key: "highest", label: "Maior valor", icon: "trending-up-outline" },
@@ -38,6 +36,9 @@ interface TransactionsHistoryListProps {
   isLoading?: boolean;
   searchText: string;
   setSearchText: (text: string) => void;
+  /** Tipo mostrado e ordem da lista (a tela guarda os últimos usados). */
+  view: HistoryView;
+  setView: (view: HistoryView) => void;
   /** Ação do estado vazio quando ainda não há transação no período ("Nova transação"). */
   onAddTransaction?: () => void;
   /** Ação do estado vazio quando a busca/filtros escondem tudo: limpa os filtros avançados. */
@@ -63,6 +64,8 @@ export function TransactionsHistoryList({
   isLoading = false,
   searchText,
   setSearchText,
+  view,
+  setView,
   onAddTransaction,
   onClearFilters,
   filtersButton = null,
@@ -77,8 +80,7 @@ export function TransactionsHistoryList({
 }: TransactionsHistoryListProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const [filter, setFilter] = useState<TypeFilter>("all");
-  const [sortBy, setSortBy] = useState<SortKey>("recent");
+  const { type: filter, sort: sortBy } = view;
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
   const [seriesTransaction, setSeriesTransaction] =
     useState<DisplayTransaction | null>(null);
@@ -170,7 +172,7 @@ export function TransactionsHistoryList({
           return (
             <ScalePressable
               key={option.key}
-              onPress={() => setFilter(option.key)}
+              onPress={() => setView({ ...view, type: option.key })}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
               style={[styles.pill, isActive && styles.pillActive]}
@@ -198,7 +200,7 @@ export function TransactionsHistoryList({
         onClose={() => setIsSortModalOpen(false)}
         options={SORT_OPTIONS}
         selectedKey={sortBy}
-        onSelect={setSortBy}
+        onSelect={(sort) => setView({ ...view, sort })}
       />
 
       {showPlaceholder ? (
@@ -217,7 +219,7 @@ export function TransactionsHistoryList({
                 onClearFilters
                   ? () => {
                       setSearchText("");
-                      setFilter("all");
+                      setView({ ...view, type: "all" });
                       onClearFilters();
                     }
                   : undefined

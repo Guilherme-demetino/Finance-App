@@ -1,5 +1,13 @@
 import { MONTH_NAMES } from "../dates";
-import { EMPTY_HISTORY_FILTERS, validateFilters, type HistoryFilters } from "./historyFilters";
+import {
+  DEFAULT_HISTORY_VIEW,
+  EMPTY_HISTORY_FILTERS,
+  HISTORY_SORTS,
+  HISTORY_TYPES,
+  validateFilters,
+  type HistoryFilters,
+  type HistoryView,
+} from "./historyFilters";
 
 /**
  * Última escolha do usuário no topo do app (mês, ano, conta em foco) e nos filtros do
@@ -16,6 +24,7 @@ export const LAST_SELECTION_KEYS = {
   year: "last_selected_year",
   account: "last_selected_account",
   historyFilters: "last_history_filters",
+  historyView: "last_history_view",
   formAccount: "last_form_account",
 } as const;
 
@@ -86,5 +95,21 @@ export function parseSavedHistoryFilters(raw: string | null): HistoryFilters {
     return validateFilters(filters) === null ? filters : EMPTY_HISTORY_FILTERS;
   } catch {
     return EMPTY_HISTORY_FILTERS;
+  }
+}
+
+export const serializeHistoryView = (view: HistoryView): string => JSON.stringify(view);
+
+/** Tipo e ordem salvos; o que não for uma opção conhecida volta para o padrão, sem perder o outro. */
+export function parseSavedHistoryView(raw: string | null): HistoryView {
+  if (!raw) return DEFAULT_HISTORY_VIEW;
+  try {
+    const data = JSON.parse(raw) as Record<string, unknown> | null;
+    return {
+      type: HISTORY_TYPES.find((type) => type === data?.type) ?? DEFAULT_HISTORY_VIEW.type,
+      sort: HISTORY_SORTS.find((sort) => sort === data?.sort) ?? DEFAULT_HISTORY_VIEW.sort,
+    };
+  } catch {
+    return DEFAULT_HISTORY_VIEW;
   }
 }

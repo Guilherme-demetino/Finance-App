@@ -33,6 +33,19 @@ export const EMPTY_HISTORY_FILTERS: HistoryFilters = {
   period: null,
 };
 
+/** As pílulas da lista: o tipo mostrado e a ordem. */
+export const HISTORY_TYPES = ["all", "income", "expense"] as const;
+export const HISTORY_SORTS = ["recent", "oldest", "highest", "lowest"] as const;
+export type HistoryType = (typeof HISTORY_TYPES)[number];
+export type HistorySort = (typeof HISTORY_SORTS)[number];
+
+export interface HistoryView {
+  type: HistoryType;
+  sort: HistorySort;
+}
+
+export const DEFAULT_HISTORY_VIEW: HistoryView = { type: "all", sort: "recent" };
+
 // Quantos anos um período pode ter (cada ano é uma consulta ao banco).
 export const MAX_PERIOD_YEARS = 10;
 

@@ -1,11 +1,13 @@
-import { EMPTY_HISTORY_FILTERS, type HistoryFilters } from "./historyFilters";
+import { DEFAULT_HISTORY_VIEW, EMPTY_HISTORY_FILTERS, type HistoryFilters } from "./historyFilters";
 import {
   parseSavedAccount,
   parseSavedHistoryFilters,
+  parseSavedHistoryView,
   parseSavedMonth,
   parseSavedYear,
   serializeAccount,
   serializeHistoryFilters,
+  serializeHistoryView,
 } from "./lastSelection";
 
 describe("parseSavedMonth", () => {
@@ -43,6 +45,17 @@ describe("conta salva", () => {
 
   it("conta que não existe mais volta para todas as contas", () => {
     expect(parseSavedAccount("Carteira", accounts)).toBeNull();
+  });
+});
+
+describe("tipo e ordem salvos do Histórico", () => {
+  it("ida e volta mantém os dois; opção desconhecida volta só ela ao padrão", () => {
+    expect(parseSavedHistoryView(serializeHistoryView({ type: "expense", sort: "highest" }))).toEqual({ type: "expense", sort: "highest" });
+    expect(parseSavedHistoryView(JSON.stringify({ type: "outro", sort: "oldest" }))).toEqual({ type: "all", sort: "oldest" });
+  });
+
+  it("nada salvo ou texto quebrado volta ao padrão", () => {
+    for (const raw of [null, "", "{quebrado", "null", "42"]) expect(parseSavedHistoryView(raw)).toEqual(DEFAULT_HISTORY_VIEW);
   });
 });
 

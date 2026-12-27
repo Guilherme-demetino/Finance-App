@@ -18,16 +18,23 @@ import { useAccounts } from "../../hooks/useAccounts";
 import { useCategoryNames } from "../../hooks/useCategoryNames";
 import { useHistoryRange } from "../../hooks/useHistoryRange";
 import { useRememberedState } from "../../hooks/useRememberedState";
-import { loadLastHistoryFilters, saveLastHistoryFilters } from "../../services/lastSelectionStorage";
+import {
+  loadLastHistoryFilters,
+  loadLastHistoryView,
+  saveLastHistoryFilters,
+  saveLastHistoryView,
+} from "../../services/lastSelectionStorage";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import {
   activeFilterKinds,
   applyHistoryFilters,
   clearFilter,
+  DEFAULT_HISTORY_VIEW,
   EMPTY_HISTORY_FILTERS,
   hasActiveFilters,
   summarizeTransactions,
   type HistoryFilters,
+  type HistoryView,
 } from "../../utils/history/historyFilters";
 import { TRASH_RETENTION_DAYS } from "../../utils/trash";
 
@@ -59,13 +66,14 @@ export default function DashboardHistoryScreen() {
   const { handleOpenEditTransaction, openNewTransactionModal } = useTransactionActions();
 
   // A busca e os filtros só afetam esta tela; guardar o estado aqui evita re-renderizar o resto do dashboard a cada tecla.
-  // Os filtros ficam salvos (o app reabre com os últimos usados); a busca por texto não.
+  // Os filtros, o tipo e a ordem ficam salvos (o app reabre com os últimos usados); a busca por texto não.
   const [searchText, setSearchText] = useState("");
   const [filters, setFilters] = useRememberedState<HistoryFilters>(
     EMPTY_HISTORY_FILTERS,
     loadFilters,
     saveLastHistoryFilters,
   );
+  const [view, setView] = useRememberedState<HistoryView>(DEFAULT_HISTORY_VIEW, loadLastHistoryView, saveLastHistoryView);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDeleteAllOpen, setIsDeleteAllOpen] = useState(false);
   const { selectedMonth, selectedYear } = usePeriod();
@@ -130,6 +138,8 @@ export default function DashboardHistoryScreen() {
         isLoading={filters.period ? range.isLoading : isLoadingTransactions}
         searchText={searchText}
         setSearchText={setSearchText}
+        view={view}
+        setView={setView}
         hideDeleteAll={hasActiveFilters(filters) || isLoadingTransactions}
         filtersButton={
           <HistoryFiltersButton
