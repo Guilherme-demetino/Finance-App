@@ -90,6 +90,8 @@ export function billStatus(bill: MonthBill, today: Date): BillStatus {
   return days === 0 ? "today" : "upcoming";
 }
 
+const isSameMonth = (date: string, today: Date) => date.slice(3) === formatDateToString(today).slice(3);
+
 const countDays = (days: number) => `${days} ${days === 1 ? "dia" : "dias"}`;
 
 /** A linha embaixo do nome: "Pago · Casa", "Atrasada há 5 dias", "Vence hoje", "Entra em 5 dias · Trabalho". */
@@ -101,7 +103,8 @@ export function describeBill(bill: MonthBill, today: Date): string {
     case "done":
       return withCategory(isIncome ? "Recebido" : "Pago");
     case "late":
-      return isIncome ? `Não entrou · era dia ${bill.day}` : `Atrasada há ${countDays(-days)}`;
+      // De um mês que já passou, só o dia não diz qual foi.
+      return isIncome ? `Não entrou · era ${isSameMonth(bill.date, today) ? `dia ${bill.day}` : bill.date.slice(0, 5)}` : `Atrasada há ${countDays(-days)}`;
     case "today":
       return isIncome ? "Entra hoje" : "Vence hoje";
     case "upcoming":

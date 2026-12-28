@@ -822,5 +822,16 @@
     "items": [
       "Todas, Receitas e Despesas ficam numa linha só, e Filtros e a ordem dividem a linha de baixo. Não é mais preciso deslizar para o lado para achar a ordem."
     ]
+  },
+  {
+    "id": 87,
+    "date": "28/12/2026",
+    "title": "Início com menos toques",
+    "items": [
+      "Quatro atalhos logo abaixo do saldo: Despesa, Receita, Transferir e Recibo. Cada um abre direto no lugar certo, e Recibo já abre a câmera. No Início, eles ficam no lugar do “+”.",
+      "O novo cartão “Precisa de atenção” junta os avisos e as contas atrasadas ou que vencem hoje, até as de meses anteriores.",
+      "Toque em “Paguei” ou “Recebi” para marcar a conta sem sair do Início. Se errar, é só tocar em “Desfazer”.",
+      "O resumo das Contas do mês agora fica no fim desse cartão."
+    ]
   }
 ]

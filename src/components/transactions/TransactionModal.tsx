@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useEffect } from "react";
 import { KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import {
@@ -11,6 +12,7 @@ import { useBackToClose } from "../../hooks/useBackToClose";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
 import { useReceiptScan } from "../../hooks/useReceiptScan";
+import { useStableCallback } from "../../hooks/useStableCallback";
 import { useTitleHistory } from "../../hooks/useTitleHistory";
 import type { CategoryRow } from "../../types";
 import { suggestTitles, type TitleSuggestion } from "../../utils/titleSuggestions";
@@ -50,6 +52,9 @@ interface TransactionModalProps {
   isEditing: boolean;
   /** Editando uma ocorrência de série: escolhe se a mudança vale só para ela ou também para as próximas. */
   series?: { applyToFollowing: boolean; setApplyToFollowing: (value: boolean) => void } | null;
+  /** Abre já chamando a câmera para ler um recibo; `onScanStarted` avisa que o pedido foi atendido. */
+  scanOnOpen?: boolean;
+  onScanStarted?: () => void;
   formatCurrency: (value: string) => string;
   onSave: () => void;
   /** Exclui uma categoria criada pelo usuário (as padrão não podem ser apagadas). */
@@ -81,6 +86,8 @@ export function TransactionModal({
   setInstallmentCount,
   isEditing,
   series = null,
+  scanOnOpen = false,
+  onScanStarted,
   formatCurrency,
   onSave,
   onDeleteCategory,
@@ -154,6 +161,15 @@ export function TransactionModal({
   });
 
   const titleHistory = useTitleHistory(visible && !isEditing);
+
+  // Atalho "Recibo" do Início: a câmera abre junto com o formulário (cancelar deixa ele aberto, com a galeria à mão).
+  const startScan = useStableCallback(() => {
+    onScanStarted?.();
+    void handleScanFromCamera();
+  });
+  useEffect(() => {
+    if (visible && scanOnOpen) startScan();
+  }, [visible, scanOnOpen, startScan]);
 
   useBackToClose(visible, onClose);
 

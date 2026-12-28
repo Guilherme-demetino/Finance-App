@@ -139,6 +139,17 @@ describe("escanear recibo (dentro do formulário de transação)", () => {
     expect(props.setTransactionCategory).toHaveBeenCalledWith("Alimentação");
   });
 
+  it("aberto pelo atalho Recibo, chama a câmera sozinho, uma vez só", async () => {
+    mockScan.scanReceiptFromCamera.mockResolvedValue({ status: "cancelled" });
+    const { tree, props } = await mount({ scanOnOpen: true, onScanStarted: jest.fn() });
+
+    expect(mockScan.scanReceiptFromCamera).toHaveBeenCalledTimes(1);
+    expect(props.onScanStarted).toHaveBeenCalledTimes(1);
+    await act(async () => tree.update(<TransactionModal {...props} scanOnOpen={false} />));
+    expect(mockScan.scanReceiptFromCamera).toHaveBeenCalledTimes(1);
+    expect(textOf(tree)).toContain("Fotografar recibo");
+  });
+
   it("cancelar a foto não mexe em nada nem mostra erro", async () => {
     mockScan.scanReceiptFromCamera.mockResolvedValue({ status: "cancelled" });
     const { tree, props } = await mount();

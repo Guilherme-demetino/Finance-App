@@ -61,6 +61,7 @@ describe("describeBill", () => {
     const income = { type: "income" as const, category_id: "Trabalho" };
     expect(describe1({ ...income, paid: 1 })).toBe("Recebido · Trabalho");
     expect(describe1({ ...income, date: "18/12/2026" })).toBe("Não entrou · era dia 18");
+    expect(describe1({ ...income, date: "18/11/2026" })).toBe("Não entrou · era 18/11");
     expect(describe1({ ...income, date: "23/12/2026" })).toBe("Entra hoje");
     expect(describe1({ ...income, date: "24/12/2026" })).toBe("Entra em 1 dia · Trabalho");
   });

@@ -9,7 +9,10 @@ type AlertLevel = "warning" | "danger";
 export interface AppAlert {
   id: string;
   level: AlertLevel;
-  message: string;
+  /** Do que se trata: "Pagar João", "Fatura Nubank", "Mercado". */
+  title: string;
+  /** O que aconteceu: "Vence hoje · R$ 50,00", "92% da meta usada". */
+  detail: string;
   /** Aba em que o aviso se resolve (toque no aviso do Início). */
   screen: "budget" | "debts" | "cards";
 }
@@ -35,6 +38,9 @@ function daysUntil(dueDate: string, today: Date): number {
   ).getTime();
   return Math.round((parseDateString(dueDate).getTime() - todayStart) / DAY_MS);
 }
+
+const dueWhen = (days: number) =>
+  days === 0 ? "Vence hoje" : `Vence em ${days} ${days === 1 ? "dia" : "dias"}`;
 
 /**
  * Monta os avisos do Início: orçamento e metas por categoria estourando ou
@@ -70,14 +76,16 @@ export function buildAlerts(params: {
         alerts.push({
           id: "budget",
           level: "danger",
-          message: `Você estourou o orçamento do mês em ${formatCurrency(totalExpense - budget)}.`,
+          title: "Orçamento do mês",
+          detail: `Estourou em ${formatCurrency(totalExpense - budget)}`,
           screen: "budget",
         });
       } else if (usage >= WARNING_THRESHOLD) {
         alerts.push({
           id: "budget",
           level: "warning",
-          message: `Você já usou ${Math.floor(usage * 100)}% do orçamento do mês.`,
+          title: "Orçamento do mês",
+          detail: `${Math.floor(usage * 100)}% usado`,
           screen: "budget",
         });
       }
@@ -90,14 +98,16 @@ export function buildAlerts(params: {
         alerts.push({
           id: `category-${item.category}`,
           level: "danger",
-          message: `${item.category}: meta estourada em ${formatCurrency(item.spent - item.goal)}.`,
+          title: item.category,
+          detail: `Meta estourada em ${formatCurrency(item.spent - item.goal)}`,
           screen: "budget",
         });
       } else if (usage >= WARNING_THRESHOLD) {
         alerts.push({
           id: `category-${item.category}`,
           level: "warning",
-          message: `${item.category}: ${Math.floor(usage * 100)}% da meta usada.`,
+          title: item.category,
+          detail: `${Math.floor(usage * 100)}% da meta usada`,
           screen: "budget",
         });
       }
@@ -114,16 +124,16 @@ export function buildAlerts(params: {
       alerts.push({
         id: `debt-${debt.id}`,
         level: "danger",
-        message: `${action} ${debt.person}: ${value} venceu em ${debt.due_date}.`,
+        title: `${action} ${debt.person}`,
+        detail: `Venceu em ${debt.due_date} · ${value}`,
         screen: "debts",
       });
     } else if (days <= DEBT_DUE_SOON_DAYS) {
-      const when =
-        days === 0 ? "vence hoje" : `vence em ${days} ${days === 1 ? "dia" : "dias"}`;
       alerts.push({
         id: `debt-${debt.id}`,
         level: "warning",
-        message: `${action} ${debt.person}: ${value} ${when}.`,
+        title: `${action} ${debt.person}`,
+        detail: `${dueWhen(days)} · ${value}`,
         screen: "debts",
       });
     }
@@ -137,16 +147,16 @@ export function buildAlerts(params: {
       alerts.push({
         id: invoice.id,
         level: "danger",
-        message: `Fatura ${invoice.cardName}: ${value} venceu em ${invoice.dueDate}.`,
+        title: `Fatura ${invoice.cardName}`,
+        detail: `Venceu em ${invoice.dueDate} · ${value}`,
         screen: "cards",
       });
     } else if (days <= DEBT_DUE_SOON_DAYS) {
-      const when =
-        days === 0 ? "vence hoje" : `vence em ${days} ${days === 1 ? "dia" : "dias"}`;
       alerts.push({
         id: invoice.id,
         level: "warning",
-        message: `Fatura ${invoice.cardName}: ${value} ${when}.`,
+        title: `Fatura ${invoice.cardName}`,
+        detail: `${dueWhen(days)} · ${value}`,
         screen: "cards",
       });
     }

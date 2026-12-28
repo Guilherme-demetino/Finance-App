@@ -29,13 +29,13 @@ describe("buildAlerts - orçamento e metas", () => {
   it("avisa (amarelo) a partir de 80% do orçamento", () => {
     const [alert] = buildAlerts({ ...base, budget: 1000, totalExpense: 850 });
     expect(alert.level).toBe("warning");
-    expect(alert.message).toContain("85%");
+    expect(alert.detail).toContain("85%");
   });
 
   it("marca como estourado (vermelho) quando passa do orçamento", () => {
     const [alert] = buildAlerts({ ...base, budget: 1000, totalExpense: 1200 });
     expect(alert.level).toBe("danger");
-    expect(alert.message).toContain("estourou");
+    expect(alert.detail).toBe("Estourou em R$ 200,00");
   });
 
   it("avisa por categoria e ignora as sem meta", () => {
@@ -74,8 +74,8 @@ describe("buildAlerts - dívidas", () => {
       ],
     });
     expect(alerts.map((a) => a.level)).toEqual(["danger", "danger"]);
-    expect(alerts[0].message).toContain("Cobrar João");
-    expect(alerts[1].message).toContain("Pagar Ana");
+    expect(alerts[0].title).toBe("Cobrar João");
+    expect(alerts[1].title).toBe("Pagar Ana");
   });
 
   it("avisa hoje e nos próximos 3 dias, mas não além", () => {
@@ -90,8 +90,8 @@ describe("buildAlerts - dívidas", () => {
       ],
     });
     expect(alerts.map((a) => a.id)).toEqual(["debt-1", "debt-2", "debt-3"]);
-    expect(alerts[0].message).toContain("vence hoje");
-    expect(alerts[1].message).toContain("vence em 2 dias");
+    expect(alerts[0].detail).toContain("Vence hoje");
+    expect(alerts[1].detail).toContain("Vence em 2 dias");
   });
 
   it("coloca os graves antes dos avisos", () => {
@@ -133,9 +133,10 @@ describe("buildAlerts - faturas de cartão", () => {
       ["b", "warning"],
       ["c", "warning"],
     ]);
-    expect(alerts[0].message).toBe("Fatura Nubank: R$ 800,00 venceu em 10/09/2026.");
-    expect(alerts[1].message).toContain("vence hoje");
-    expect(alerts[2].message).toContain("vence em 3 dias");
+    expect(alerts[0].title).toBe("Fatura Nubank");
+    expect(alerts[0].detail).toBe("Venceu em 10/09/2026 · R$ 800,00");
+    expect(alerts[1].detail).toContain("Vence hoje");
+    expect(alerts[2].detail).toContain("Vence em 3 dias");
   });
 
   it("aparece também ao olhar outro mês (como as dívidas)", () => {

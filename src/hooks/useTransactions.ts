@@ -10,6 +10,7 @@ import {
   deleteTransactionsByGroupId,
   deleteTransactionsFromIdInGroup,
   getTransactionsByYear,
+  getUnpaidTransactions,
   restoreTransactions,
   setTransactionPaid,
   TransactionInput,
@@ -83,6 +84,8 @@ function emptyMonthsData(): MonthDatum[] {
 
 interface PeriodData {
   transactions: EnrichedTransaction[];
+  /** Pendentes de todos os meses (o cartão "Precisa de atenção" não depende do mês mostrado). */
+  unpaidTransactions: TransactionRow[];
   totalIncome: number;
   totalExpense: number;
   monthsData: MonthDatum[];
@@ -119,9 +122,10 @@ async function loadPeriodData(
   selectedYear: string,
   selectedAccount: string | null,
 ): Promise<PeriodData> {
-  const [rawTransactions, rawCategories] = await Promise.all([
+  const [rawTransactions, rawCategories, unpaidTransactions] = await Promise.all([
     getTransactionsByYear(selectedYear),
     getAllCategories(),
+    getUnpaidTransactions(),
   ]);
 
   const enriched = enrichTransactions(rawTransactions, rawCategories);
@@ -162,6 +166,7 @@ async function loadPeriodData(
   });
   return {
     transactions: monthTransactions,
+    unpaidTransactions,
     totalIncome: income,
     totalExpense: expense,
     monthsData: calculatedMonthsData,
@@ -179,6 +184,7 @@ export function useTransactions(
   selectedAccount: string | null = null,
 ) {
   const [transactions, setTransactions] = useState<EnrichedTransaction[]>([]);
+  const [unpaidTransactions, setUnpaidTransactions] = useState<TransactionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalExpense, setTotalExpense] = useState(0);
@@ -188,6 +194,7 @@ export function useTransactions(
 
   const applyPeriodData = (data: PeriodData) => {
     setTransactions(data.transactions);
+    setUnpaidTransactions(data.unpaidTransactions);
     setTotalIncome(data.totalIncome);
     setTotalExpense(data.totalExpense);
     setMonthsData(data.monthsData);
@@ -270,6 +277,7 @@ export function useTransactions(
     setTransactions((current) =>
       current.map((item) => (item.id === id ? { ...item, paid: paid ? 1 : 0 } : item)),
     );
+    setUnpaidTransactions(await getUnpaidTransactions());
   };
 
   const undoDelete = async () => {
@@ -305,6 +313,9 @@ export function useTransactions(
 
   return {
     transactions,
+    unpaidTransactions: selectedAccount
+      ? unpaidTransactions.filter((item) => item.account === selectedAccount)
+      : unpaidTransactions,
     isLoading,
     totalIncome,
     totalExpense,

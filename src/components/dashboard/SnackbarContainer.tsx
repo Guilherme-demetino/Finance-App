@@ -13,7 +13,20 @@ export function SnackbarContainer() {
 
   return (
     <View style={styles.container} pointerEvents="box-none">
-      {toast ? <Snackbar key={`aviso-${toast.id}`} message={toast.message} onDismiss={dismissToast} /> : null}
+      {toast ? (
+        <Snackbar
+          key={`aviso-${toast.id}`}
+          message={toast.message}
+          onUndo={
+            toast.onUndo &&
+            (() => {
+              dismissToast();
+              toast.onUndo?.();
+            })
+          }
+          onDismiss={dismissToast}
+        />
+      ) : null}
       {pendingUndo ? (
         <Snackbar
           // Exclusão nova, contagem nova, mesmo que a mensagem seja igual.

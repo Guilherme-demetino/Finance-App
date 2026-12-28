@@ -11,8 +11,8 @@ import { useRequiredContext } from "./useRequiredContext";
 interface AlertActions {
   /** Janela com OK: erros e o que a pessoa precisa ler. */
   showAlert: (title: string, message: string) => void;
-  /** Aviso rápido que some sozinho: confirma o que deu certo sem pedir um toque. */
-  showToast: (message: string) => void;
+  /** Aviso rápido que some sozinho: confirma o que deu certo sem pedir um toque. Com `onUndo`, oferece "Desfazer". */
+  showToast: (message: string, onUndo?: () => void) => void;
 }
 
 interface AlertState {
@@ -21,7 +21,7 @@ interface AlertState {
   alertMessage: string;
   setAlertVisible: (value: boolean) => void;
   /** `id` muda a cada aviso, para a contagem recomeçar mesmo com o texto igual. */
-  toast: { id: number; message: string } | null;
+  toast: { id: number; message: string; onUndo?: () => void } | null;
   dismissToast: () => void;
 }
 
@@ -43,7 +43,8 @@ export function AlertProvider({ children }: { children: ReactNode }) {
 
   const [toast, setToast] = useState<AlertState["toast"]>(null);
   const showToast = useCallback(
-    (message: string) => setToast((current) => ({ id: (current?.id ?? 0) + 1, message })),
+    (message: string, onUndo?: () => void) =>
+      setToast((current) => ({ id: (current?.id ?? 0) + 1, message, onUndo })),
     [],
   );
   const dismissToast = useCallback(() => setToast(null), []);

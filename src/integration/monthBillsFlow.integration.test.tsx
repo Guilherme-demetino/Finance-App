@@ -3,7 +3,8 @@ import { Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import MonthBillsScreen from "../app/dashboard/bills";
-import { MonthBillsCard } from "../components/monthBills/MonthBillsCard";
+import { SnackbarContainer } from "../components/dashboard/SnackbarContainer";
+import { AttentionCard } from "../components/overview/AttentionCard";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionForm } from "../context/TransactionFormContext";
 import { resetDatabase } from "../database/sqlite";
@@ -82,6 +83,10 @@ async function mount(node: React.ReactNode) {
 }
 
 const today = formatDateToString(new Date());
+const daysAgo = (days: number) => {
+  const date = new Date();
+  return formatDateToString(new Date(date.getFullYear(), date.getMonth(), date.getDate() - days));
+};
 const add = (description: string, amount: number, type: "income" | "expense", paid: boolean) =>
   createTransaction({ description, amount, type, paid, date: today, category: "Casa" });
 const money = (value: number, sign?: "+" | "-") => formatCurrency(value, sign ? { forceSign: sign } : undefined);
@@ -197,11 +202,69 @@ describe("Contas do mês", () => {
   });
 });
 
-describe("cartão no Início", () => {
-  it("mostra o que falta e abre a tela", async () => {
+describe("Precisa de atenção, no Início", () => {
+  const mountCard = () =>
+    mount(
+      <>
+        <AttentionCard alerts={[]} />
+        <SnackbarContainer />
+      </>,
+    );
+  const paidOf = async (name: string) => (await getAllTransactions()).find((t) => t.description === name)?.paid;
+
+  it("Paguei marca na hora e tira da lista; Desfazer traz de volta", async () => {
+    await add("Luz", 185.4, "expense", false);
+    const tree = await mountCard();
+    expect(textOf(tree)).toContain(`Vence hoje · ${money(185.4)}`);
+
+    await press(tree, "Paguei");
+    expect(await paidOf("Luz")).toBe(1);
+    expect(textOf(tree)).toContain("Tudo em dia por aqui.");
+    expect(textOf(tree)).toContain("“Luz” marcada como paga");
+
+    await press(tree, "Desfazer");
+    expect(await paidOf("Luz")).toBe(0);
+    expect(textOf(tree)).toContain("Vence hoje");
+    expect(textOf(tree)).not.toContain("marcada como paga");
+  });
+
+  it("receita que entra hoje tem Recebi", async () => {
+    await add("Freela", 900, "income", false);
+    const tree = await mountCard();
+    await press(tree, "Recebi");
+    expect(await paidOf("Freela")).toBe(1);
+    expect(textOf(tree)).toContain("“Freela” marcada como recebida");
+  });
+
+  it("conta atrasada de outro mês continua aparecendo e pode ser marcada", async () => {
+    await createTransaction({ description: "Internet", amount: 110, type: "expense", paid: false, date: daysAgo(40), category: "Casa" });
+    const tree = await mountCard();
+    expect(textOf(tree)).toContain("Atrasada há 40 dias");
+    await press(tree, "Paguei");
+    expect(await paidOf("Internet")).toBe(1);
+    expect(textOf(tree)).toContain("Tudo em dia por aqui.");
+  });
+
+  it("com mais de quatro, as outras ficam no Ver mais", async () => {
+    for (const name of ["Um", "Dois", "Três", "Quatro", "Cinco", "Seis"]) await add(name, 10, "expense", false);
+    const tree = await mountCard();
+    expect(textOf(tree)).toContain("6 itens");
+    expect(textOf(tree)).not.toContain("Cinco");
+    await press(tree, "Ver mais 2");
+    expect(textOf(tree)).toContain("Seis");
+    await press(tree, "Ver menos");
+    expect(textOf(tree)).not.toContain("Seis");
+  });
+
+  it("transferência não vira pendência", async () => {
+    await createTransfer({ amount: 50, date: today, fromAccount: "Conta principal", toAccount: "Poupança" });
+    expect(textOf(await mountCard())).toContain("Tudo em dia por aqui.");
+  });
+
+  it("o rodapé mostra o que falta no mês e abre a tela", async () => {
     await add("Luz", 185.4, "expense", false);
     await add("Freela", 900, "income", false);
-    const tree = await mount(<MonthBillsCard />);
+    const tree = await mountCard();
     expect(textOf(tree)).toContain(`Falta pagar ${money(185.4)} · Falta entrar ${money(900)}`);
     await press(tree, "Contas do mês");
     expect(mockRouter.push).toHaveBeenCalledWith("/dashboard/bills");
@@ -209,7 +272,7 @@ describe("cartão no Início", () => {
 
   it("com tudo marcado, diz que está em dia", async () => {
     await add("Luz", 10, "expense", true);
-    const tree = await mount(<MonthBillsCard />);
+    const tree = await mountCard();
     expect(textOf(tree)).toContain("Tudo pago e recebido neste mês");
   });
 });

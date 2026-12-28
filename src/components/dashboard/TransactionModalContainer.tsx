@@ -31,6 +31,8 @@ export function TransactionModalContainer() {
     setInstallmentCount,
     editingTransactionId,
     isEditingSeries,
+    scanOnOpen,
+    clearScanOnOpen,
     applyToFollowing,
     setApplyToFollowing,
     handleSaveTransaction,
@@ -66,6 +68,8 @@ export function TransactionModalContainer() {
       setInstallmentCount={setInstallmentCount}
       isEditing={!!editingTransactionId}
       series={editingTransactionId && isEditingSeries ? { applyToFollowing, setApplyToFollowing } : null}
+      scanOnOpen={scanOnOpen}
+      onScanStarted={clearScanOnOpen}
       formatCurrency={formatCurrencyInput}
       onSave={handleSaveTransaction}
       onDeleteCategory={handleDeleteCategory}

@@ -1,20 +1,19 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
 import { AccountBalancesCard } from "../../components/overview/AccountBalancesCard";
-import { AlertsCard } from "../../components/overview/AlertsCard";
 import { AnnualPanoramaCard } from "../../components/overview/AnnualPanoramaCard";
+import { AttentionCard } from "../../components/overview/AttentionCard";
 import { BalanceCard } from "../../components/overview/BalanceCard";
 import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard";
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
+import { QuickActions } from "../../components/overview/QuickActions";
 import { TransferModal } from "../../components/TransferModal";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
 import { SkeletonCard } from "../../components/common/Skeleton";
-import { MonthBillsCard } from "../../components/monthBills/MonthBillsCard";
 import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
 import { useBudgetData } from "../../context/BudgetContext";
@@ -46,7 +45,6 @@ export default function DashboardHomeScreen() {
   const { invoiceDues } = useCardsContext();
   const { openLandscapePanorama } = usePanorama();
   const { refreshTransactions } = useTransactionsMutations();
-  const router = useRouter();
   const scrollY = useScrollY();
   const [isTransferOpen, setIsTransferOpen] = useState(false);
 
@@ -82,8 +80,6 @@ export default function DashboardHomeScreen() {
       scrollEventThrottle={16}
       contentContainerStyle={[styles.scrollContent, { paddingTop: 10 }]}
     >
-      <AlertsCard alerts={alerts} onOpen={(screen) => router.navigate(`/dashboard/${screen}`)} />
-
       <BalanceCard
         totalBalance={totalBalance}
         totalIncome={totalIncome}
@@ -92,9 +88,11 @@ export default function DashboardHomeScreen() {
         isLoading={showPlaceholder}
       />
 
-      <MonthBillsCard />
+      <QuickActions onTransfer={() => setIsTransferOpen(true)} />
 
-      <AccountBalancesCard transactions={transactions} onTransfer={() => setIsTransferOpen(true)} />
+      {showPlaceholder ? <SkeletonCard rows={2} /> : <AttentionCard alerts={alerts} />}
+
+      <AccountBalancesCard transactions={transactions} />
 
       <FinancialHealthContainer />
 

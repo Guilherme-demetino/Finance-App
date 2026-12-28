@@ -112,6 +112,19 @@ export async function getTransactionsInRange(
   return perYear.flat().filter((row) => isDateInRange(row.date, range));
 }
 
+/**
+ * O que ainda não foi pago ou recebido, de qualquer mês: uma conta de novembro continua pendente em dezembro.
+ * Transferências e compras no cartão ficam de fora, como nas Contas do mês.
+ */
+export async function getUnpaidTransactions(): Promise<TransactionRow[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<TransactionRow>(
+    `SELECT * FROM transactions
+     WHERE paid = 0 AND deleted_at IS NULL AND transfer_group_id IS NULL
+       AND id NOT IN (SELECT transaction_id FROM card_purchases WHERE transaction_id IS NOT NULL)`,
+  );
+}
+
 /** Transações de um mês/ano específico (formato DD/MM/AAAA). */
 export async function getTransactionsByMonth(
   monthNumber: string,

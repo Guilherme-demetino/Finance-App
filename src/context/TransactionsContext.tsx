@@ -16,6 +16,8 @@ type TransactionsHook = ReturnType<typeof useTransactions>;
 /** Transações do período e o que se calcula a partir delas. Muda quando os dados carregam ou o período troca. */
 interface TransactionsData {
   transactions: TransactionsHook["transactions"];
+  /** Pendentes de qualquer mês, da conta em foco. */
+  unpaidTransactions: TransactionsHook["unpaidTransactions"];
   isLoadingTransactions: boolean;
   totalIncome: number;
   totalExpense: number;
@@ -23,8 +25,8 @@ interface TransactionsData {
   monthsData: TransactionsHook["monthsData"];
   formattedTransactions: DisplayTransaction[];
   handleDeleteTransaction: (id: string) => Promise<void>;
-  /** Marca ou desmarca como paga/recebida. */
-  handleMarkPaid: (id: number, paid: boolean) => Promise<void>;
+  /** Marca ou desmarca como paga/recebida; diz se deu certo. */
+  handleMarkPaid: (id: number, paid: boolean) => Promise<boolean>;
   handleDeleteAllTransactions: () => Promise<void>;
   handleDeleteSeriesFromId: (groupId: string, fromId: number) => Promise<void>;
   handleDeleteSeries: (groupId: string) => Promise<void>;
@@ -52,6 +54,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
 
   const {
     transactions,
+    unpaidTransactions,
     isLoading: isLoadingTransactions,
     totalIncome,
     totalExpense,
@@ -106,9 +109,11 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
   const handleMarkPaid = async (id: number, paid: boolean) => {
     try {
       await markPaid(id, paid);
+      return true;
     } catch (error) {
       logError("Erro ao marcar a conta:", error);
       showAlert("Erro", "Não foi possível marcar a conta.");
+      return false;
     }
   };
 
@@ -150,6 +155,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
 
   const data: TransactionsData = {
     transactions,
+    unpaidTransactions,
     isLoadingTransactions,
     totalIncome,
     totalExpense,

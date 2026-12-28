@@ -19,5 +19,5 @@ it("avisos e lembretes cobram só o que falta", () => {
   const today = new Date(2026, 8, 20);
   expect(collectDueItems({ debts: [debt], transactions: [], invoices: [], today })[0].amount).toBe(59.9);
   const alerts = buildAlerts({ budget: null, totalExpense: 0, categories: [], pendingDebts: [debt], today });
-  expect(alerts[0].message).toContain("59,90");
+  expect(alerts[0].detail).toContain("59,90");
 });

@@ -1,12 +1,11 @@
 import React from "react";
-import { Text as RNText, TouchableOpacity } from "react-native";
+import { Text as RNText } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import type { EnrichedTransaction } from "../../types";
 import { AccountBalancesCard } from "./AccountBalancesCard";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-const mockTransfer = jest.fn();
 const mockAccounts = { options: [] as { id: number | null; name: string; color: string }[] };
 jest.mock("../../hooks/useAccounts", () => ({ useAccounts: () => mockAccounts }));
 
@@ -30,7 +29,7 @@ const tx = (over: Partial<EnrichedTransaction>): EnrichedTransaction => ({
 function mount(transactions: EnrichedTransaction[]) {
   let tree!: ReactTestRenderer;
   act(() => {
-    tree = create(<AccountBalancesCard transactions={transactions} onTransfer={mockTransfer} />);
+    tree = create(<AccountBalancesCard transactions={transactions} />);
   });
   mounted.push(tree);
   return tree;
@@ -79,15 +78,12 @@ describe("cartão Saldo por conta", () => {
     expect(tree.toJSON()).toBeNull();
   });
 
-  it("com duas contas cadastradas e o mês vazio, ainda dá para transferir", () => {
+  it("com duas contas cadastradas e o mês vazio, avisa que não há lançamentos", () => {
     mockAccounts.options = [
       { id: 1, name: "Carteira", color: "#111111" },
       { id: 2, name: "Poupança", color: "#222222" },
     ];
     const tree = mount([]);
     expect(textOf(tree)).toContain("Nenhum lançamento neste mês.");
-
-    act(() => tree.root.findByType(TouchableOpacity).props.onPress());
-    expect(mockTransfer).toHaveBeenCalledTimes(1);
   });
 });

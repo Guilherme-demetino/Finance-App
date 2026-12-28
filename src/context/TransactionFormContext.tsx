@@ -55,6 +55,9 @@ interface TransactionFormContextValue {
   setInstallmentCount: (value: number) => void;
   /** A transação em edição faz parte de uma série (recorrente ou parcelada). */
   isEditingSeries: boolean;
+  /** Aberto pelo atalho "Recibo": o formulário chama a câmera e avisa que já chamou. */
+  scanOnOpen: boolean;
+  clearScanOnOpen: () => void;
   /** Na edição de uma série: vale para esta e as próximas, em vez de só esta. */
   applyToFollowing: boolean;
   setApplyToFollowing: (value: boolean) => void;
@@ -65,6 +68,8 @@ interface TransactionFormContextValue {
 interface TransactionActionsContextValue {
   handleOpenEditTransaction: (item: DisplayTransaction) => void;
   openNewTransactionModal: () => void;
+  /** Atalhos do Início: o formulário já no tipo certo ou, em "receipt", abrindo a câmera para ler o recibo. */
+  openFromShortcut: (shortcut: TransactionType | "receipt") => void;
 }
 
 const TransactionFormContext =
@@ -101,6 +106,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     isUntilToday(transactionDate, parseDateString(`${currentDay}/${currentMonthNum}/${currentYearStr}`));
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringMonths, setRecurringMonths] = useState(12);
+  const [scanOnOpen, setScanOnOpen] = useState(false);
   const [installmentCount, setInstallmentCount] = useState(1);
   const [isEditingSeries, setIsEditingSeries] = useState(false);
   const [applyToFollowing, setApplyToFollowing] = useState(false);
@@ -215,6 +221,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
 
   const openNewTransactionModal = useCallback(() => {
     setEditingTransactionId(null);
+    setScanOnOpen(false);
     // Quase todo lançamento é uma despesa.
     setTransactionType("expense");
     setTransactionTitle("");
@@ -249,9 +256,22 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     selectedAccount,
   ]);
 
+  const openFromShortcut = useCallback(
+    (shortcut: TransactionType | "receipt") => {
+      openNewTransactionModal();
+      if (shortcut === "income") {
+        setTransactionType("income");
+        setTransactionCategory("Salário");
+      }
+      setScanOnOpen(shortcut === "receipt");
+    },
+    [openNewTransactionModal],
+  );
+  const clearScanOnOpen = useCallback(() => setScanOnOpen(false), []);
+
   const actions = useMemo(
-    () => ({ handleOpenEditTransaction, openNewTransactionModal }),
-    [handleOpenEditTransaction, openNewTransactionModal],
+    () => ({ handleOpenEditTransaction, openNewTransactionModal, openFromShortcut }),
+    [handleOpenEditTransaction, openNewTransactionModal, openFromShortcut],
   );
 
   const form: TransactionFormContextValue = {
@@ -280,6 +300,8 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     installmentCount,
     setInstallmentCount,
     isEditingSeries,
+    scanOnOpen,
+    clearScanOnOpen,
     applyToFollowing,
     setApplyToFollowing,
     handleSaveTransaction,

@@ -6,6 +6,7 @@ import DashboardHomeScreen from "../app/dashboard/index";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { usePeriod } from "../context/PeriodContext";
+import { useTransactionForm } from "../context/TransactionFormContext";
 import { createAccount } from "../database/accounts";
 import { createDebt } from "../database/debts";
 import { resetDatabase } from "../database/sqlite";
@@ -62,10 +63,11 @@ const settle = () =>
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
 
-const seen = {} as { period: ReturnType<typeof usePeriod> };
+const seen = {} as { period: ReturnType<typeof usePeriod>; form: ReturnType<typeof useTransactionForm> };
 function createProbe(target: typeof seen) {
   return function PeriodProbe() {
     target.period = usePeriod();
+    target.form = useTransactionForm();
     return null;
   };
 }
@@ -127,6 +129,22 @@ describe("cabeçalho", () => {
 });
 
 describe("Início", () => {
+  it("cada ação rápida abre o formulário no tipo certo; Recibo pede a câmera", async () => {
+    const tree = await mount(<DashboardHomeScreen />);
+    await press(tree, "Nova receita");
+    expect(seen.form.isTransactionModalOpen).toBe(true);
+    expect(seen.form.transactionType).toBe("income");
+    expect(seen.form.transactionCategory).toBe("Salário");
+    expect(seen.form.scanOnOpen).toBe(false);
+
+    await press(tree, "Nova despesa");
+    expect(seen.form.transactionType).toBe("expense");
+    expect(seen.form.transactionCategory).toBe("Alimentação");
+
+    await press(tree, "Fotografar recibo");
+    expect(seen.form.scanOnOpen).toBe(true);
+  });
+
   it("tocar no aviso de uma dívida que vence hoje abre a aba Dívidas", async () => {
     const today = formatDateToString(new Date());
     await createDebt({ person: "João", amount: 50, type: "borrowed", description: null, date: today, dueDate: today });

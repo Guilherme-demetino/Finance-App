@@ -5,16 +5,13 @@ import { Text, makeStyles, useTheme } from "../../theme";
 import type { EnrichedTransaction } from "../../types";
 import { groupBalancesByAccount } from "../../utils/accountBalances";
 import { formatCurrency } from "../../utils/currency";
-import { AppButton } from "../common/AppButton";
 
 interface AccountBalancesCardProps {
   transactions: EnrichedTransaction[];
-  /** Abre a transferência entre contas. */
-  onTransfer: () => void;
 }
 
-/** Saldo do mês por conta e o atalho para transferir. Só aparece com mais de uma conta (com uma só, o saldo do mês já basta). */
-export function AccountBalancesCard({ transactions, onTransfer }: AccountBalancesCardProps) {
+/** Saldo do mês por conta. Só aparece com mais de uma conta (com uma só, o saldo do mês já basta). */
+export function AccountBalancesCard({ transactions }: AccountBalancesCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { options } = useAccounts();
@@ -26,17 +23,7 @@ export function AccountBalancesCard({ transactions, onTransfer }: AccountBalance
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Saldo por conta</Text>
-        <AppButton
-          size="sm"
-          variant="outline"
-          icon="swap-horizontal-outline"
-          label="Transferir"
-          onPress={onTransfer}
-          accessibilityLabel="Transferir entre contas"
-        />
-      </View>
+      <Text style={styles.title}>Saldo por conta</Text>
       {balances.length === 0 ? <Text style={styles.empty}>Nenhum lançamento neste mês.</Text> : null}
       {balances.map((item) => (
         <View key={item.account} style={styles.row}>
@@ -65,8 +52,7 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: 1,
     borderColor: colors.surfaceAlt,
   },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 },
-  title: { color: colors.textMuted, fontSize: 13, flexShrink: 1 },
+  title: { color: colors.textMuted, fontSize: 13, marginBottom: 8 },
   empty: { color: colors.textMuted, fontSize: 13 },
   row: {
     flexDirection: "row",
