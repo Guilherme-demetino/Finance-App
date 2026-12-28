@@ -841,5 +841,14 @@
     "items": [
       "O botão “+” não fica mais em cima da barra de abas: subiu e deixa o Histórico livre para tocar."
     ]
+  },
+  {
+    "id": 89,
+    "date": "28/12/2026",
+    "title": "Avisos mais discretos",
+    "items": [
+      "Avisos como “Transação salva” saíram do meio da tela: agora aparecem embaixo, logo acima da barra de abas.",
+      "Eles somem mais rápido, e dá para fechar antes arrastando para o lado. Os que têm “Desfazer” continuam por 6 segundos."
+    ]
   }
 ]

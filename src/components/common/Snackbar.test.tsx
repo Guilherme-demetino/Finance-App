@@ -1,5 +1,5 @@
 import React from "react";
-import { Text as RNText, TouchableOpacity } from "react-native";
+import { PanResponder, Text as RNText, TouchableOpacity, type PanResponderCallbacks } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { Snackbar } from "./Snackbar";
@@ -50,6 +50,34 @@ describe("snackbar de desfazer exclusão", () => {
     act(() => jest.advanceTimersByTime(6000));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("sem Desfazer, some mais rápido", () => {
+    jest.useFakeTimers();
+    const onDismiss = jest.fn();
+    mount({ message: "Transação salva", onDismiss });
+
+    act(() => jest.advanceTimersByTime(2500));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("arrastar para o lado fecha; um arrasto curto não", () => {
+    jest.useFakeTimers();
+    const createPan = jest.spyOn(PanResponder, "create");
+    const onDismiss = jest.fn();
+    mount({ message: "Mercado", onUndo: jest.fn(), onDismiss });
+    const handlers = createPan.mock.calls[0][0] as PanResponderCallbacks;
+    const release = (dx: number) =>
+      act(() => {
+        handlers.onPanResponderRelease!({} as never, { dx } as never);
+        jest.advanceTimersByTime(300);
+      });
+
+    release(20);
+    expect(onDismiss).not.toHaveBeenCalled();
+    release(-120);
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    createPan.mockRestore();
   });
 
   it("trocar a transação exibida reinicia a contagem (não soma ao tempo anterior)", () => {

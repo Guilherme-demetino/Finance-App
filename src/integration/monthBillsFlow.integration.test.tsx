@@ -19,7 +19,7 @@ const mockState: { db: unknown } = { db: null };
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn() };
 
 jest.mock("expo-sqlite", () => ({ openDatabaseSync: () => mockState.db }));
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, usePathname: () => "/dashboard" }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 jest.mock("expo-image-picker", () => ({}));
 jest.mock("expo-screen-orientation", () => ({

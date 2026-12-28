@@ -2,17 +2,22 @@ import { StyleSheet, View } from "react-native";
 
 import { useAlertState } from "../../context/AlertContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
+import { useFabLayout } from "../../hooks/useFabLayout";
 import { Snackbar } from "../common/Snackbar";
 
-/** Avisos rápidos do painel, empilhados: um aviso novo não tira o "Desfazer" da tela. */
+// "+" (56 px, a 24 px da borda) mais uma folga de 12 px.
+const FAB_SPACE = 92;
+
+/** Avisos rápidos do painel, logo acima da barra de abas e ao lado do "+", empilhados: um aviso novo não tira o "Desfazer" da tela. */
 export function SnackbarContainer() {
   const { pendingUndo, undoDelete, dismissUndo } = useTransactionsData();
   const { toast, dismissToast } = useAlertState();
+  const fab = useFabLayout();
 
   if (!pendingUndo && !toast) return null;
 
   return (
-    <View style={styles.container} pointerEvents="box-none">
+    <View style={[styles.container, { bottom: fab.bottom, right: fab.isVisible ? FAB_SPACE : 16 }]} pointerEvents="box-none">
       {toast ? (
         <Snackbar
           key={`aviso-${toast.id}`}
@@ -41,5 +46,5 @@ export function SnackbarContainer() {
 }
 
 const styles = StyleSheet.create({
-  container: { position: "absolute", left: 16, right: 16, bottom: 216, gap: 8 },
+  container: { position: "absolute", left: 16, gap: 8 },
 });

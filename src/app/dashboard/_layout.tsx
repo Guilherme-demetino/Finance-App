@@ -79,7 +79,7 @@ function DashboardChrome() {
     <SafeAreaView style={styles.container}>
       <DashboardHeader onOpenMenu={() => setIsMenuOpen(true)} />
 
-      {/* A barra de abas e o "+" na mesma caixa: os dois contam a distância do rodapé a partir dos botões do
+      {/* A barra de abas, o "+" e os avisos na mesma caixa: todos contam a distância do rodapé a partir dos botões do
           Android. Direto na SafeAreaView, o "+" contaria da borda da tela e ficaria em cima da barra. */}
       <View style={{ flex: 1 }}>
         <Tabs
@@ -205,6 +205,7 @@ function DashboardChrome() {
         </Tabs>
 
         {isSheetOpen ? null : <NewTransactionFab />}
+        <SnackbarContainer />
       </View>
 
       <TransactionModalContainer />
@@ -220,7 +221,6 @@ function DashboardChrome() {
       <ReleaseNotesModal releases={releases} onClose={dismissReleaseNotes} />
 
       <AlertContainer />
-      <SnackbarContainer />
       <AutoBackupRunner />
       <DueRemindersRunner />
       <BudgetAlertsRunner />
