@@ -183,8 +183,9 @@ function DashboardChrome() {
               ),
             }}
           />
-          {/* Aberta pelo cartão "Assinaturas" do Início: fica fora da barra de baixo. */}
+          {/* Abertas pelo "Resumo" do Início: ficam fora da barra de baixo. */}
           <Tabs.Screen name="subscriptions" options={{ href: null }} />
+          <Tabs.Screen name="analysis" options={{ href: null }} />
           {/* Aberta pelo rodapé do "Precisa de atenção", no Início. */}
           <Tabs.Screen name="bills" options={{ href: null }} />
           <Tabs.Screen

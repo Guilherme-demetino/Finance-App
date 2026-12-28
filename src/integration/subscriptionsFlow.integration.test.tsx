@@ -3,7 +3,7 @@ import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import SubscriptionsScreen from "../app/dashboard/subscriptions";
-import { SubscriptionsCard } from "../components/subscriptions/SubscriptionsCard";
+import { SummaryTiles } from "../components/overview/SummaryTiles";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionsMutations } from "../context/TransactionsContext";
 import { getAllPriceChanges, getAllSubscriptions } from "../database/subscriptions";
@@ -98,7 +98,7 @@ async function mountCard(): Promise<ReactTestRenderer> {
   await act(async () => {
     tree = create(
       <DashboardProviders>
-        <SubscriptionsCard />
+        <SummaryTiles />
       </DashboardProviders>,
     );
   });
@@ -338,20 +338,20 @@ describe("alerta de reajuste", () => {
   });
 });
 
-describe("cartão das assinaturas no Início", () => {
+describe("assinaturas no resumo do Início", () => {
   it("sem assinaturas convida a cadastrar", async () => {
     const tree = await mountCard();
 
-    expect(textOf(tree)).toContain("Controle o que você paga todo mês");
+    expect(textOf(tree)).toContain("toque para cadastrar");
   });
 
-  it("mostra o total por mês e quantas estão ativas", async () => {
+  it("mostra o total por mês", async () => {
     await seed("Netflix", 39.9);
     await seed("Spotify", 21.9);
 
     const tree = await mountCard();
 
-    expect(textOf(tree)).toContain("R$ 61,80 por mês · 2 ativas");
+    expect(textOf(tree)).toContain("Assinaturas | R$ 61,80 | por mês");
   });
 
   it("destaca o reajuste e abre a tela de assinaturas ao tocar", async () => {
@@ -359,8 +359,8 @@ describe("cartão das assinaturas no Início", () => {
     await charge("Netflix", 44.9, daysAgo(2));
     const tree = await mountCard();
 
-    expect(textOf(tree)).toContain("Reajuste em Netflix");
-    await press(tree, "Assinaturas: R$ 39,90 por mês, 1 reajuste");
+    expect(textOf(tree)).toContain("por mês · 1 reajuste");
+    await press(tree, "Assinaturas: R$ 39,90, por mês · 1 reajuste");
 
     expect(mockRouter.push).toHaveBeenCalledWith("/dashboard/subscriptions");
   });

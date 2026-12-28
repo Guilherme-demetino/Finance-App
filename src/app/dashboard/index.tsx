@@ -4,46 +4,38 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { AccountBalancesCard } from "../../components/overview/AccountBalancesCard";
-import { AnnualPanoramaCard } from "../../components/overview/AnnualPanoramaCard";
 import { AttentionCard } from "../../components/overview/AttentionCard";
 import { BalanceCard } from "../../components/overview/BalanceCard";
-import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard";
-import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
-import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
 import { QuickActions } from "../../components/overview/QuickActions";
+import { RecentTransactionsCard } from "../../components/overview/RecentTransactionsCard";
+import { SummaryTiles } from "../../components/overview/SummaryTiles";
 import { TransferModal } from "../../components/TransferModal";
-import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
 import { SkeletonCard } from "../../components/common/Skeleton";
-import { SubscriptionsCard } from "../../components/subscriptions/SubscriptionsCard";
 
 import { useBudgetData } from "../../context/BudgetContext";
 import { useCardsContext } from "../../context/CardsContext";
 import { useDebtsContext } from "../../context/DebtsContext";
-import { usePanorama, useScrollY } from "../../context/DashboardUiContext";
-import { usePeriod } from "../../context/PeriodContext";
+import { useScrollY } from "../../context/DashboardUiContext";
 import { useTransactionsData, useTransactionsMutations } from "../../context/TransactionsContext";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
+import { useMonthInsights } from "../../hooks/useMonthInsights";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { buildAlerts } from "../../utils/budget/alerts";
-import { MONTH_NAMES } from "../../utils/dates";
-import { computeMonthProjection } from "../../utils/monthProjection";
 
+/** Início: o saldo, os atalhos e o que pede atenção; os detalhes ficam na tela de análises. */
 export default function DashboardHomeScreen() {
   const styles = useDashboardStyles();
-  const { selectedMonth, selectedYear } = usePeriod();
   const {
     totalBalance,
     totalIncome,
     totalExpense,
-    formattedTransactions,
     transactions,
     isLoadingTransactions,
   } = useTransactionsData();
-  const { budget, categoryBudgets, comparison, isLoadingComparison } =
-    useBudgetData();
+  const { budget, categoryBudgets } = useBudgetData();
   const { pendingDebts } = useDebtsContext();
   const { invoiceDues } = useCardsContext();
-  const { openLandscapePanorama } = usePanorama();
+  const { isCurrentPeriod } = useMonthInsights();
   const { refreshTransactions } = useTransactionsMutations();
   const scrollY = useScrollY();
   const [isTransferOpen, setIsTransferOpen] = useState(false);
@@ -55,24 +47,15 @@ export default function DashboardHomeScreen() {
     scrollY.set(event.contentOffset.y);
   });
 
-  // Previsão e avisos de gasto só fazem sentido no mês em curso.
-  const now = new Date();
-  const isCurrentPeriod =
-    selectedMonth === MONTH_NAMES[now.getMonth()] &&
-    selectedYear === String(now.getFullYear());
-
   const alerts = buildAlerts({
     budget,
     totalExpense,
     categories: categoryBudgets,
     pendingDebts,
     invoices: invoiceDues,
+    // Avisos de gasto só fazem sentido no mês em curso.
     includeSpendingAlerts: isCurrentPeriod,
   });
-  // Transferência entre contas não é receita nem despesa de verdade: fora da projeção do saldo.
-  const projection = isCurrentPeriod
-    ? computeMonthProjection(transactions.filter((item) => !item.transfer_group_id))
-    : null;
 
   return (
     <Animated.ScrollView
@@ -90,33 +73,19 @@ export default function DashboardHomeScreen() {
 
       <QuickActions onTransfer={() => setIsTransferOpen(true)} />
 
-      {showPlaceholder ? <SkeletonCard rows={2} /> : <AttentionCard alerts={alerts} />}
-
-      <AccountBalancesCard transactions={transactions} />
-
-      <FinancialHealthContainer />
-
-      <SubscriptionsCard />
-
-      {projection ? <MonthProjectionCard projection={projection} /> : null}
-
       {showPlaceholder ? (
-        <SkeletonCard rows={4} />
+        <>
+          <SkeletonCard rows={2} />
+          <SkeletonCard rows={3} />
+        </>
       ) : (
-        <GeneralBalanceCard
-          totalIncome={totalIncome}
-          totalExpense={totalExpense}
-          transactions={formattedTransactions}
-        />
+        <>
+          <AttentionCard alerts={alerts} />
+          <AccountBalancesCard transactions={transactions} />
+          <SummaryTiles />
+          <RecentTransactionsCard />
+        </>
       )}
-
-      <MonthComparisonCard
-        comparison={comparison}
-        isLoading={isLoadingComparison}
-        selectedMonth={selectedMonth}
-      />
-
-      <AnnualPanoramaCard onPress={openLandscapePanorama} />
 
       <TransferModal
         visible={isTransferOpen}

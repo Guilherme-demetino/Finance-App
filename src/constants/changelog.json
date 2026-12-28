@@ -850,5 +850,15 @@
       "Avisos como “Transação salva” saíram do meio da tela: agora aparecem embaixo, logo acima da barra de abas.",
       "Eles somem mais rápido, e dá para fechar antes arrastando para o lado. Os que têm “Desfazer” continuam por 6 segundos."
     ]
+  },
+  {
+    "id": 90,
+    "date": "28/12/2026",
+    "title": "Início mais curto",
+    "items": [
+      "O novo “Resumo” mostra em quatro blocos a previsão do mês, a saúde financeira, as assinaturas e a comparação com o mês anterior.",
+      "“Ver análises” abre a nova tela Análises, com os detalhes que antes ocupavam o Início: saúde financeira, previsão, gastos por categoria, comparativo e panorama anual.",
+      "Os três últimos lançamentos aparecem no fim do Início. Toque em um para editar, ou em “Histórico” para ver todos."
+    ]
   }
 ]

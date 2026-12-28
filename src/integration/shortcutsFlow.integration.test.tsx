@@ -2,6 +2,7 @@ import React from "react";
 import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
+import AnalysisScreen from "../app/dashboard/analysis";
 import DashboardHomeScreen from "../app/dashboard/index";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardProviders } from "../context/DashboardProviders";
@@ -10,9 +11,9 @@ import { useTransactionForm } from "../context/TransactionFormContext";
 import { createAccount } from "../database/accounts";
 import { createDebt } from "../database/debts";
 import { resetDatabase } from "../database/sqlite";
-import { getAllTransactions } from "../database/transactions";
+import { createTransaction, getAllTransactions } from "../database/transactions";
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import { formatDateToString, MONTH_NAMES } from "../utils/dates";
+import { addMonthsToDateString, formatDateToString, MONTH_NAMES } from "../utils/dates";
 
 /** Integração dos atalhos: setas de mês e "Hoje" no cabeçalho, avisos e transferência no Início, com o banco em memória. */
 const mockState: { db: unknown } = { db: null };
@@ -128,6 +129,17 @@ describe("cabeçalho", () => {
   });
 });
 
+describe("Análises", () => {
+  it("reúne os cartões de detalhe e volta para o Início", async () => {
+    const tree = await mount(<AnalysisScreen />);
+    for (const title of ["Análises", "Saúde financeira", "Previsão do mês", "Comparativo mensal", "Panorama anual"]) {
+      expect(textOf(tree)).toContain(title);
+    }
+    await press(tree, "Voltar");
+    expect(mockRouter.replace).toHaveBeenCalledWith("/dashboard");
+  });
+});
+
 describe("Início", () => {
   it("cada ação rápida abre o formulário no tipo certo; Recibo pede a câmera", async () => {
     const tree = await mount(<DashboardHomeScreen />);
@@ -151,6 +163,46 @@ describe("Início", () => {
     const tree = await mount(<DashboardHomeScreen />);
     await press(tree, "Pagar João");
     expect(mockRouter.navigate).toHaveBeenCalledWith("/dashboard/debts");
+  });
+
+  it("o resumo mostra os números do mês e abre as análises", async () => {
+    const today = formatDateToString(new Date());
+    await createTransaction({ description: "Salário", amount: 1000, type: "income", date: today, category: "Salário" });
+    await createTransaction({ description: "Feira", amount: 300, type: "expense", date: today, category: "Mercado" });
+    await createTransaction({ description: "Feira antiga", amount: 200, type: "expense", date: addMonthsToDateString(today, -1), category: "Mercado" });
+    const tree = await mount(<DashboardHomeScreen />);
+
+    expect(textOf(tree)).toContain("Previsão do mês | R$ 700,00");
+    expect(textOf(tree)).toMatch(/Saúde financeira \| \d+\/100/);
+    expect(textOf(tree)).toContain("+50,0% | gastou mais");
+    await press(tree, "Ver análises");
+    expect(mockRouter.push).toHaveBeenCalledWith("/dashboard/analysis");
+
+    // Fora do mês atual não há previsão: o bloco vira o maior gasto.
+    await press(tree, "Saúde financeira");
+    await act(async () => {
+      const previous = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
+      seen.period.setSelectedMonth(MONTH_NAMES[previous.getMonth()]);
+      seen.period.setSelectedYear(String(previous.getFullYear()));
+    });
+    await settle();
+    expect(textOf(tree)).toContain("Maior gasto | Mercado | R$ 200,00 no mês");
+  });
+
+  it("sem dados, o resumo não inventa número", async () => {
+    const tree = await mount(<DashboardHomeScreen />);
+    expect(textOf(tree)).toContain("nada para comparar");
+    expect(textOf(tree)).toContain("toque para cadastrar");
+    expect(textOf(tree)).not.toContain("Últimos lançamentos");
+  });
+
+  it("tocar num dos últimos lançamentos abre a edição", async () => {
+    await createTransaction({ description: "Feira", amount: 300, type: "expense", date: formatDateToString(new Date()), category: "Mercado" });
+    const tree = await mount(<DashboardHomeScreen />);
+    expect(textOf(tree)).toContain("Hoje · Mercado");
+    await press(tree, "Editar Feira");
+    expect(seen.form.isTransactionModalOpen).toBe(true);
+    expect(seen.form.transactionTitle).toBe("Feira");
   });
 
   it("transferir pelo Início grava as duas pontas e atualiza o saldo por conta", async () => {
