@@ -3,15 +3,20 @@ import { useState } from "react";
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 
 import { CheckChipGroup, toggleName } from "./CheckChipGroup";
+import { FilterSection } from "./FilterSection";
+import { AppButton } from "../common/AppButton";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { Text, TextInput, makeStyles, modalCard, modalScrim, useTheme } from "../../theme";
 import { formatCurrencyInput, parseCurrencyInput } from "../../utils/currency";
 import { parseDueDate } from "../../utils/dueReminders";
 import { formatDateToString } from "../../utils/dates";
 import {
+  activeFilterKinds,
+  describeFilters,
   PERIOD_PRESETS,
   presetRange,
   validateFilters,
+  type FilterKind,
   type HistoryFilters,
 } from "../../utils/history/historyFilters";
 
@@ -30,6 +35,14 @@ interface AdvancedFiltersModalProps {
 /** Valor em reais → o texto que o campo mostra ("1.250,50"); vazio para "sem limite". */
 const toFieldText = (amount: number | null) => (amount === null ? "" : formatCurrencyInput(String(Math.round(amount * 100))));
 
+/** O que a linha mostra quando não há nada escolhido nela. */
+const NOTHING_CHOSEN: Record<FilterKind, string> = {
+  period: "Mês selecionado",
+  value: "Qualquer valor",
+  categories: "Todas",
+  accounts: "Todas",
+};
+
 type CalendarTarget = "from" | "to" | null;
 
 function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<AdvancedFiltersModalProps, "visible">) {
@@ -44,6 +57,8 @@ function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<Adv
   const [maxText, setMaxText] = useState(toFieldText(value.maxAmount));
   const [selected, setSelected] = useState<string[]>(value.categories);
   const [selectedAccounts, setSelectedAccounts] = useState<string[]>(value.accounts);
+  // Uma linha aberta por vez, para tudo caber na tela: a do filtro já em uso ou, sem nenhum, Categorias.
+  const [openSection, setOpenSection] = useState<FilterKind | null>(activeFilterKinds(value)[0] ?? "categories");
   const [calendarFor, setCalendarFor] = useState<CalendarTarget>(null);
 
   const draft: HistoryFilters = {
@@ -54,6 +69,18 @@ function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<Adv
     period: useCustomPeriod ? { from: from ?? "", to: to ?? "" } : null,
   };
   const error = validateFilters(draft);
+
+  const section = (kind: FilterKind) => {
+    const chosen = describeFilters(draft).find((chip) => chip.kind === kind);
+    const isMissingDates = kind === "period" && useCustomPeriod && (from === null || to === null);
+    return {
+      isActive: chosen !== undefined,
+      // A etiqueta vem como "Valor: até R$ 50,00"; o título da linha já diz "Valor".
+      summary: isMissingDates ? "Escolha as datas" : (chosen?.label.replace(/^[^:]+: /, "") ?? NOTHING_CHOSEN[kind]),
+      isOpen: openSection === kind,
+      onToggle: () => setOpenSection((current) => (current === kind ? null : kind)),
+    };
+  };
 
   const reset = () => {
     setUseCustomPeriod(false);
@@ -77,145 +104,148 @@ function FiltersForm({ value, categories, accounts, onApply, onClose }: Omit<Adv
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.overlay, { backgroundColor: modalScrim(theme, 0.6) }]}>
         <View style={[styles.card, modalCard(theme)]}>
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {/* Título e botões ficam parados; só o miolo rola, se a lista de categorias for muito grande. */}
+          <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">
               Filtros avançados
             </Text>
+            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={8}>
+              <Ionicons name="close" size={24} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
 
-            {/* ------------------------------------------------------------ período */}
-            <Text style={styles.section}>Período</Text>
-            <View style={styles.row}>
-              {[
-                { custom: false, label: "Mês selecionado" },
-                { custom: true, label: "Personalizado" },
-              ].map((option) => {
-                const isActive = useCustomPeriod === option.custom;
-                return (
-                  <TouchableOpacity
-                    key={option.label}
-                    style={[styles.segment, isActive && styles.segmentActive]}
-                    onPress={() => setUseCustomPeriod(option.custom)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={`Período: ${option.label}`}
-                  >
-                    <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{option.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            {useCustomPeriod && (
-              <>
-                <View style={styles.row}>
-                  {(["from", "to"] as const).map((target) => {
-                    const date = target === "from" ? from : to;
-                    const label = target === "from" ? "De" : "Até";
-                    return (
-                      <TouchableOpacity
-                        key={target}
-                        style={styles.dateButton}
-                        onPress={() => setCalendarFor(target)}
-                        accessibilityRole="button"
-                        accessibilityLabel={date ? `${label}: ${date}` : `${label}: escolher data`}
-                      >
-                        <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
-                        <View>
-                          <Text style={styles.dateLabel}>{label}</Text>
-                          <Text style={styles.dateValue}>{date ?? "Escolher"}</Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-                <View style={styles.chips}>
-                  {PERIOD_PRESETS.map((preset) => (
+          <ScrollView style={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
+            <FilterSection title="Período" {...section("period")}>
+              <View style={styles.row}>
+                {[
+                  { custom: false, label: "Mês selecionado" },
+                  { custom: true, label: "Personalizado" },
+                ].map((option) => {
+                  const isActive = useCustomPeriod === option.custom;
+                  return (
                     <TouchableOpacity
-                      key={preset.id}
-                      style={styles.chip}
-                      onPress={() => applyPreset(presetRange(preset.id))}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Usar ${preset.label}`}
+                      key={option.label}
+                      style={[styles.segment, isActive && styles.segmentActive]}
+                      onPress={() => setUseCustomPeriod(option.custom)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isActive }}
+                      accessibilityLabel={`Período: ${option.label}`}
                     >
-                      <Text style={styles.chipText}>{preset.label}</Text>
+                      <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>{option.label}</Text>
                     </TouchableOpacity>
-                  ))}
+                  );
+                })}
+              </View>
+
+              {useCustomPeriod && (
+                <>
+                  <View style={styles.row}>
+                    {(["from", "to"] as const).map((target) => {
+                      const date = target === "from" ? from : to;
+                      const label = target === "from" ? "De" : "Até";
+                      return (
+                        <TouchableOpacity
+                          key={target}
+                          style={styles.dateButton}
+                          onPress={() => setCalendarFor(target)}
+                          accessibilityRole="button"
+                          accessibilityLabel={date ? `${label}: ${date}` : `${label}: escolher data`}
+                        >
+                          <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
+                          <View>
+                            <Text style={styles.dateLabel}>{label}</Text>
+                            <Text style={styles.dateValue}>{date ?? "Escolher"}</Text>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                  <View style={styles.chips}>
+                    {PERIOD_PRESETS.map((preset) => (
+                      <TouchableOpacity
+                        key={preset.id}
+                        style={styles.chip}
+                        onPress={() => applyPreset(presetRange(preset.id))}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Usar ${preset.label}`}
+                      >
+                        <Text style={styles.chipText}>{preset.label}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </>
+              )}
+            </FilterSection>
+
+            <FilterSection title="Valor" {...section("value")}>
+              <View style={styles.row}>
+                <View style={styles.field}>
+                  <Text style={styles.fieldLabel}>Mínimo (R$)</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={minText}
+                    onChangeText={(text) => setMinText(formatCurrencyInput(text))}
+                    keyboardType="numeric"
+                    placeholder="0,00"
+                    placeholderTextColor={colors.textPlaceholder}
+                    accessibilityLabel="Valor mínimo"
+                  />
                 </View>
-              </>
-            )}
-
-            {/* -------------------------------------------------------------- valor */}
-            <Text style={styles.section}>Valor</Text>
-            <View style={styles.row}>
-              <View style={styles.field}>
-                <Text style={styles.fieldLabel}>Mínimo (R$)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={minText}
-                  onChangeText={(text) => setMinText(formatCurrencyInput(text))}
-                  keyboardType="numeric"
-                  placeholder="0,00"
-                  placeholderTextColor={colors.textPlaceholder}
-                  accessibilityLabel="Valor mínimo"
-                />
+                <View style={styles.field}>
+                  <Text style={styles.fieldLabel}>Máximo (R$)</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={maxText}
+                    onChangeText={(text) => setMaxText(formatCurrencyInput(text))}
+                    keyboardType="numeric"
+                    placeholder="sem limite"
+                    placeholderTextColor={colors.textPlaceholder}
+                    accessibilityLabel="Valor máximo"
+                  />
+                </View>
               </View>
-              <View style={styles.field}>
-                <Text style={styles.fieldLabel}>Máximo (R$)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={maxText}
-                  onChangeText={(text) => setMaxText(formatCurrencyInput(text))}
-                  keyboardType="numeric"
-                  placeholder="sem limite"
-                  placeholderTextColor={colors.textPlaceholder}
-                  accessibilityLabel="Valor máximo"
-                />
-              </View>
-            </View>
+            </FilterSection>
 
-            <CheckChipGroup
-              title="Categorias"
-              noun="categoria"
-              names={categories}
-              selected={selected}
-              onToggle={(name) => setSelected((current) => toggleName(current, name))}
-              onClear={() => setSelected([])}
-              emptyText="Nenhuma categoria cadastrada ainda."
-            />
+            <FilterSection title="Categorias" {...section("categories")}>
+              <CheckChipGroup
+                noun="categoria"
+                names={categories}
+                selected={selected}
+                onToggle={(name) => setSelected((current) => toggleName(current, name))}
+                onClear={() => setSelected([])}
+                emptyText="Nenhuma categoria cadastrada ainda."
+              />
+            </FilterSection>
 
-            <CheckChipGroup
-              title="Contas"
-              noun="conta"
-              names={accounts}
-              selected={selectedAccounts}
-              onToggle={(name) => setSelectedAccounts((current) => toggleName(current, name))}
-              onClear={() => setSelectedAccounts([])}
-              emptyText="Nenhuma conta cadastrada ainda."
-            />
+            <FilterSection title="Contas" {...section("accounts")}>
+              <CheckChipGroup
+                noun="conta"
+                names={accounts}
+                selected={selectedAccounts}
+                onToggle={(name) => setSelectedAccounts((current) => toggleName(current, name))}
+                onClear={() => setSelectedAccounts([])}
+                emptyText="Nenhuma conta cadastrada ainda."
+              />
+            </FilterSection>
+          </ScrollView>
 
-            {error && (
-              <Text style={styles.error} accessibilityRole="alert">
-                {error}
-              </Text>
-            )}
-
-            <TouchableOpacity
-              style={[styles.primaryButton, error !== null && styles.disabled]}
+          {error && (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          )}
+          <View style={styles.footer}>
+            <AppButton label="Limpar tudo" onPress={reset} />
+            <AppButton
+              label="Aplicar filtros"
+              variant="primary"
               onPress={() => {
                 if (error === null) onApply(draft);
               }}
               disabled={error !== null}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryText}>Aplicar filtros</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryButton} onPress={reset} accessibilityRole="button">
-              <Text style={styles.secondaryText}>Limpar tudo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose} accessibilityRole="button">
-              <Text style={styles.closeText}>Cancelar</Text>
-            </TouchableOpacity>
-          </ScrollView>
+              style={styles.apply}
+            />
+          </View>
         </View>
       </View>
 
@@ -247,18 +277,20 @@ export function AdvancedFiltersModal({ visible, ...rest }: AdvancedFiltersModalP
 const useStyles = makeStyles(({ colors }) => ({
   overlay: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 16,
+    // No topo: ao trocar de linha o cartão cresce só para baixo, e o teclado não cobre os campos.
+    justifyContent: "flex-start",
+    paddingHorizontal: 16,
+    paddingTop: 48,
+    paddingBottom: 16,
   },
   card: {
-    width: "100%",
-    maxHeight: "92%",
-    borderRadius: 20,
+    flexShrink: 1,
+    borderRadius: 24,
     padding: 20,
   },
-  title: { color: colors.textPrimary, fontSize: 20, fontWeight: "700", marginBottom: 4 },
-  section: { color: colors.textPrimary, fontSize: 15, fontWeight: "700", marginTop: 18, marginBottom: 8 },
+  title: { color: colors.textPrimary, fontSize: 20, fontWeight: "700" },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  body: { flexGrow: 0, flexShrink: 1 },
   row: { flexDirection: "row", gap: 10 },
   segment: {
     flex: 1,
@@ -315,24 +347,6 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 15,
   },
   error: { color: colors.expense, fontSize: 14, fontWeight: "600", lineHeight: 20, marginTop: 14 },
-  primaryButton: {
-    backgroundColor: colors.accent,
-    borderRadius: 16,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 18,
-  },
-  primaryText: { color: colors.textOnColor, fontSize: 16, fontWeight: "700" },
-  secondaryButton: {
-    borderRadius: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: 10,
-  },
-  secondaryText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
-  closeButton: { paddingVertical: 14, alignItems: "center", marginTop: 4 },
-  closeText: { color: colors.textMuted, fontSize: 15, fontWeight: "600" },
-  disabled: { opacity: 0.4 },
+  footer: { flexDirection: "row", gap: 10, marginTop: 16 },
+  apply: { flex: 1 },
 }));

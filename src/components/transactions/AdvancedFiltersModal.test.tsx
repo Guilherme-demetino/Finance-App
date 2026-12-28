@@ -1,5 +1,5 @@
 import React from "react";
-import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
+import { ScrollView, Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { EMPTY_HISTORY_FILTERS, presetRange, type HistoryFilters } from "../../utils/history/historyFilters";
@@ -54,8 +54,27 @@ const textOf = (tree: ReactTestRenderer) =>
     .map((node) => flat(node.props.children))
     .join(" | ");
 
+/** Abre a linha do filtro onde está esse controle, se estiver fechada (como a pessoa faria). */
+function reveal(tree: ReactTestRenderer, label: string) {
+  const title = /^(Período:|Usar |De: |Até: )/.test(label)
+    ? "Período"
+    : label.startsWith("Valor m")
+      ? "Valor"
+      : /^Categoria |as categorias$/.test(label)
+        ? "Categorias"
+        : /^Conta |as contas$/.test(label)
+          ? "Contas"
+          : null;
+  if (title === null) return;
+  const row = tree.root
+    .findAllByType(TouchableOpacity)
+    .find((node) => String(node.props.accessibilityLabel).startsWith(`Filtro ${title}, `));
+  if (row && !row.props.accessibilityState.expanded) act(() => row.props.onPress());
+}
+
 /** O botão com esse texto ou descrição de acessibilidade (o mais interno). */
 function button(tree: ReactTestRenderer, label: string) {
+  reveal(tree, label);
   const matches = tree.root
     .findAllByType(TouchableOpacity)
     .filter(
@@ -66,19 +85,29 @@ function button(tree: ReactTestRenderer, label: string) {
   return matches[matches.length - 1];
 }
 
-const hasButton = (tree: ReactTestRenderer, label: string) =>
-  tree.root
+const hasButton = (tree: ReactTestRenderer, label: string) => {
+  reveal(tree, label);
+  return tree.root
     .findAllByType(TouchableOpacity)
     .some((node) => node.props.accessibilityLabel === label || node.findAllByType(RNText).some((t) => flat(t.props.children) === label));
+};
 
 const field = (tree: ReactTestRenderer, label: string) => {
+  reveal(tree, label);
   const found = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === label);
   if (!found) throw new Error(`campo "${label}" não encontrado`);
   return found;
 };
 
-const press = (tree: ReactTestRenderer, label: string) => act(() => button(tree, label).props.onPress());
-const type = (tree: ReactTestRenderer, label: string, digits: string) => act(() => field(tree, label).props.onChangeText(digits));
+// Acha o controle antes do act: abrir a linha dele já é um act à parte.
+const press = (tree: ReactTestRenderer, label: string) => {
+  const target = button(tree, label);
+  act(() => target.props.onPress());
+};
+const type = (tree: ReactTestRenderer, label: string, digits: string) => {
+  const target = field(tree, label);
+  act(() => target.props.onChangeText(digits));
+};
 const applied = (props: Props) => (props.onApply as jest.Mock).mock.calls[0][0] as HistoryFilters;
 
 describe("filtros avançados: abrir", () => {
@@ -94,7 +123,7 @@ describe("filtros avançados: abrir", () => {
 
     expect(text).toContain("Filtros avançados");
     expect(text).toContain("Mês selecionado");
-    expect(text).toContain("Personalizado");
+    expect(text).toContain("Qualquer valor");
     expect(button(tree, "Período: Mês selecionado").props.accessibilityState.selected).toBe(true);
     expect(field(tree, "Valor mínimo").props.value).toBe("");
     expect(field(tree, "Valor máximo").props.value).toBe("");
@@ -117,6 +146,38 @@ describe("filtros avançados: abrir", () => {
     expect(button(tree, "Período: Personalizado").props.accessibilityState.selected).toBe(true);
     expect(hasButton(tree, "De: 01/08/2026")).toBe(true);
     expect(hasButton(tree, "Até: 15/09/2026")).toBe(true);
+  });
+});
+
+describe("filtros avançados: cabe sem rolar", () => {
+  const rows = (tree: ReactTestRenderer) =>
+    tree.root.findAllByType(TouchableOpacity).filter((node) => String(node.props.accessibilityLabel).startsWith("Filtro "));
+  const openRows = (tree: ReactTestRenderer) =>
+    rows(tree).filter((node) => node.props.accessibilityState.expanded).map((node) => node.props.accessibilityLabel);
+
+  it("uma linha aberta por vez, começando por Categorias; tocar de novo fecha", () => {
+    const { tree } = mount();
+    expect(rows(tree)).toHaveLength(4);
+    expect(openRows(tree)).toEqual(["Filtro Categorias, Todas"]);
+    press(tree, "Filtro Contas, Todas");
+    expect(openRows(tree)).toEqual(["Filtro Contas, Todas"]);
+    press(tree, "Filtro Contas, Todas");
+    expect(openRows(tree)).toEqual([]);
+  });
+
+  it("começa pela linha do filtro em uso, e as fechadas mostram o que está escolhido", () => {
+    const { tree } = mount({ value: { ...EMPTY_HISTORY_FILTERS, maxAmount: 50, accounts: ["Carteira"] } });
+    expect(openRows(tree)).toEqual([expect.stringMatching(/^Filtro Valor, até R\$/)]);
+    expect(rows(tree).map((node) => node.props.accessibilityLabel)).toContain("Filtro Contas, Carteira");
+  });
+
+  it("os botões e o aviso ficam fora da parte que rola", () => {
+    const { tree } = mount({ value: { ...EMPTY_HISTORY_FILTERS, minAmount: 50, maxAmount: 10 } });
+    const scrolled = tree.root.findByType(ScrollView).findAllByType(RNText).map((node) => flat(node.props.children));
+    for (const text of ["Aplicar filtros", "Limpar tudo", "O valor mínimo é maior que o máximo."]) {
+      expect(textOf(tree)).toContain(text);
+      expect(scrolled).not.toContain(text);
+    }
   });
 });
 
@@ -213,6 +274,7 @@ describe("filtros avançados: várias contas", () => {
 
   it("sem contas cadastradas, avisa", () => {
     const { tree } = mount({ accounts: [] });
+    reveal(tree, "Conta Carteira");
 
     expect(textOf(tree)).toContain("Nenhuma conta cadastrada ainda.");
   });
@@ -309,11 +371,11 @@ describe("filtros avançados: botões", () => {
     expect(applied(props)).toEqual(EMPTY_HISTORY_FILTERS);
   });
 
-  it("'Cancelar' fecha sem aplicar", () => {
+  it("o X fecha sem aplicar", () => {
     const { tree, props } = mount();
     type(tree, "Valor mínimo", "999");
 
-    press(tree, "Cancelar");
+    press(tree, "Fechar");
 
     expect(props.onClose).toHaveBeenCalledTimes(1);
     expect(props.onApply).not.toHaveBeenCalled();

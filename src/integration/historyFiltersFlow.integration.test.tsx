@@ -98,8 +98,30 @@ const byLabel = (label: string) =>
         node.props.accessibilityLabel === label ||
         (node.props.accessibilityLabel === undefined && node.findAllByType(RNText).some((t) => flat(t.props.children) === label)),
     );
-const has = (label: string) => byLabel(label).length > 0;
+/** Abre a linha do filtro onde está esse controle, se estiver fechada (como a pessoa faria). */
+function reveal(label: string) {
+  const title = /^(Período:|Usar |De: |Até: )/.test(label)
+    ? "Período"
+    : label.startsWith("Valor m")
+      ? "Valor"
+      : /^Categoria |as categorias$/.test(label)
+        ? "Categorias"
+        : /^Conta |as contas$/.test(label)
+          ? "Contas"
+          : null;
+  if (title === null) return;
+  const row = tree.root
+    .findAllByType(TouchableOpacity)
+    .find((node) => String(node.props.accessibilityLabel).startsWith(`Filtro ${title}, `));
+  if (row && !row.props.accessibilityState.expanded) act(() => row.props.onPress());
+}
+
+const has = (label: string) => {
+  reveal(label);
+  return byLabel(label).length > 0;
+};
 const press = async (label: string) => {
+  reveal(label);
   const found = byLabel(label);
   if (found.length === 0) throw new Error(`botão "${label}" não encontrado`);
   await act(async () => {
@@ -108,6 +130,7 @@ const press = async (label: string) => {
   await settle();
 };
 const typeInto = async (label: string, digits: string) => {
+  reveal(label);
   const input = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === label);
   if (!input) throw new Error(`campo "${label}" não encontrado`);
   await act(async () => {
@@ -321,8 +344,10 @@ describe("histórico com filtros avançados (tela + banco)", () => {
 
     await press("Filtros avançados, 2 ativos");
 
+    reveal("Valor máximo");
     const max = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === "Valor máximo");
     expect(max?.props.value).toBe("1.000,00");
+    reveal("Categoria Moradia");
     expect(byLabel("Categoria Moradia")[0].props.accessibilityState.checked).toBe(true);
   });
 });

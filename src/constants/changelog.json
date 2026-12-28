@@ -804,5 +804,15 @@
       "Todas, Receitas ou Despesas e a ordem da lista agora ficam salvas: ao abrir o app de novo, o Histórico volta com as últimas que você usou.",
       "Os filtros de valor, categorias, contas e período continuam salvos, como já eram. A busca por texto começa sempre vazia."
     ]
+  },
+  {
+    "id": 85,
+    "date": "28/12/2026",
+    "title": "Filtros sem rolar a tela",
+    "items": [
+      "No Histórico, os filtros viraram quatro linhas: Período, Valor, Categorias e Contas. Toque em uma para abrir; a outra se fecha.",
+      "Cada linha mostra o que está escolhido nela, sem precisar abrir.",
+      "“Limpar tudo” e “Aplicar filtros” ficam sempre à vista, no fim da janela."
+    ]
   }
 ]

@@ -13,7 +13,6 @@ export const toggleName = (current: string[], name: string) =>
     : [...current, name];
 
 interface CheckChipGroupProps {
-  title: string;
   /** "categoria" / "conta": vai nos rótulos de acessibilidade ("Categoria Mercado", "Desmarcar todas as contas"). */
   noun: "categoria" | "conta";
   names: string[];
@@ -23,24 +22,22 @@ interface CheckChipGroupProps {
   emptyText: string;
 }
 
-/** Seção de fichas marcáveis (categorias ou contas), com "Desmarcar (n)" e a explicação embaixo. */
-export function CheckChipGroup({ title, noun, names, selected, onToggle, onClear, emptyText }: CheckChipGroupProps) {
+/** Fichas marcáveis (categorias ou contas), com a explicação e "Desmarcar (n)" em cima. */
+export function CheckChipGroup({ noun, names, selected, onToggle, onClear, emptyText }: CheckChipGroupProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const label = noun.charAt(0).toUpperCase() + noun.slice(1);
   return (
     <>
       <View style={styles.sectionRow}>
-        <Text style={styles.section}>{title}</Text>
+        <Text style={styles.hint}>{names.length === 0 ? emptyText : "Marque quantas quiser."}</Text>
         {selected.length > 0 && (
           <TouchableOpacity onPress={onClear} accessibilityRole="button" accessibilityLabel={`Desmarcar todas as ${noun}s`}>
             <Text style={styles.link}>Desmarcar ({selected.length})</Text>
           </TouchableOpacity>
         )}
       </View>
-      {names.length === 0 ? (
-        <Text style={styles.hint}>{emptyText}</Text>
-      ) : (
+      {names.length > 0 && (
         <View style={styles.chips}>
           {names.map((name) => {
             const checked = selected.some((item) => sameName(item, name));
@@ -60,13 +57,11 @@ export function CheckChipGroup({ title, noun, names, selected, onToggle, onClear
           })}
         </View>
       )}
-      <Text style={styles.hint}>Marque quantas quiser: aparecem as transações de qualquer uma delas.</Text>
     </>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  section: { color: colors.textPrimary, fontSize: 15, fontWeight: "700", marginTop: 18, marginBottom: 8 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   chip: {
@@ -83,6 +78,6 @@ const useStyles = makeStyles(({ colors }) => ({
   chipChecked: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   chipText: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
   chipTextChecked: { color: colors.textPrimary },
-  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 8 },
+  hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   link: { color: colors.accent, fontSize: 13, fontWeight: "600" },
 }));
