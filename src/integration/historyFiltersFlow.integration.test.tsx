@@ -183,7 +183,7 @@ describe("histórico com filtros avançados (tela + banco)", () => {
   it("sem filtros mostra só o mês selecionado, como sempre", () => {
     expect(listed()).toEqual(["Mercado", "Cinema", "Salário"]);
     expect(screenText()).toContain("Filtros");
-    expect(screenText()).not.toContain("Filtros (");
+    expect(screenText()).not.toContain("Filtros ·");
     expect(has("Apagar todas as transações do período")).toBe(true);
   });
 
@@ -195,7 +195,7 @@ describe("histórico com filtros avançados (tela + banco)", () => {
 
     expect(listed()).toEqual(["Cinema", "Salário"]);
     const text = screenText();
-    expect(text).toContain("Filtros (1)");
+    expect(text).toContain("Filtros · 1");
     expect(text).toContain("Valor: R$ 100,00 a R$ 5.000,00");
     expect(text).toContain("2 transações");
     expect(text).toContain("Receitas R$ 3.000,00");
@@ -254,7 +254,7 @@ describe("histórico com filtros avançados (tela + banco)", () => {
     await apply();
 
     expect(listed()).toEqual(["Pizza"]);
-    expect(screenText()).toContain("Filtros (3)");
+    expect(screenText()).toContain("Filtros · 3");
     expect(screenText()).toContain("1 transação");
   });
 
@@ -281,11 +281,11 @@ describe("histórico com filtros avançados (tela + banco)", () => {
 
     await press("Remover filtro: Valor: a partir de R$ 100,00");
     expect(listed()).toEqual(["Cinema"]); // ainda só Lazer
-    expect(screenText()).toContain("Filtros (1)");
+    expect(screenText()).toContain("Filtros · 1");
 
     await press("Limpar todos os filtros");
     expect(listed()).toEqual(["Mercado", "Cinema", "Salário"]);
-    expect(screenText()).not.toContain("Filtros (");
+    expect(screenText()).not.toContain("Filtros ·");
   });
 
   it("nada casa: mensagem de que nenhuma transação foi encontrada", async () => {
@@ -352,6 +352,11 @@ describe("histórico com filtros avançados (tela + banco)", () => {
   });
 });
 
+it("tipo, filtros e ordem ficam à vista: nada nessa parte desliza para o lado", () => {
+  expect(tree.root.findAll((node) => node.props.horizontal === true)).toHaveLength(0);
+  for (const label of ["Todas", "Receitas", "Despesas", "Filtros avançados", "Ordenar por Mais recente"]) expect(has(label)).toBe(true);
+});
+
 describe("reabrir o app mantém os últimos filtros usados", () => {
   const isSelected = (label: string) => byLabel(label)[0].props.accessibilityState.selected;
 
@@ -366,7 +371,7 @@ describe("reabrir o app mantém os últimos filtros usados", () => {
 
     expect(isSelected("Despesas")).toBe(true);
     expect(has("Ordenar por Maior valor")).toBe(true);
-    expect(screenText()).toContain("Filtros (1)");
+    expect(screenText()).toContain("Filtros · 1");
     expect(listed()).toEqual(["Cinema"]);
   });
 

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SortModal, type SortOption } from "./FilterModals";
 import { SeriesManagerModal } from "./SeriesManagerModal";
@@ -16,7 +16,7 @@ import type { HistorySort, HistoryType, HistoryView } from "../../utils/history/
 import { groupByDay } from "../../utils/history/historyGroups";
 import { Text, TextInput, makeStyles, useTheme } from "../../theme";
 
-/** Filtros rápidos por tipo, em pílula: a ativa fica destacada na cor do texto (como as abas do YouTube). */
+/** Filtro rápido por tipo, num controle só: o ativo fica destacado na cor do texto. */
 const TYPE_FILTERS: { key: HistoryType; label: string }[] = [
   { key: "all", label: "Todas" },
   { key: "income", label: "Receitas" },
@@ -43,9 +43,9 @@ interface TransactionsHistoryListProps {
   onAddTransaction?: () => void;
   /** Ação do estado vazio quando a busca/filtros escondem tudo: limpa os filtros avançados. */
   onClearFilters?: () => void;
-  /** Botão "Filtros", no começo da fileira de pílulas (filtros rápidos e ordem). */
+  /** Botão "Filtros", que divide a linha com a ordem. */
   filtersButton?: ReactNode;
-  /** Sob as pílulas: etiquetas dos filtros avançados ativos e o resumo. */
+  /** Embaixo dos botões: etiquetas dos filtros avançados ativos e o resumo. */
   filtersBar?: ReactNode;
   /** Esconde o "apagar tudo" (a busca e o tipo também escondem): com filtros ele apagaria o mês inteiro, não o que aparece na lista. */
   hideDeleteAll?: boolean;
@@ -159,14 +159,8 @@ export function TransactionsHistoryList({
         />
       </View>
 
-      {/* Fileira de pílulas: Filtros, filtros rápidos por tipo e a ordem. Desliza para o lado se não couber. */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.pillsScroll}
-        contentContainerStyle={styles.pills}
-      >
-        {filtersButton}
+      {/* Tudo à vista, sem deslizar: o tipo numa linha; os filtros e a ordem dividindo a de baixo. */}
+      <View style={styles.types}>
         {TYPE_FILTERS.map((option) => {
           const isActive = filter === option.key;
           return (
@@ -175,23 +169,30 @@ export function TransactionsHistoryList({
               onPress={() => setView({ ...view, type: option.key })}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
-              style={[styles.pill, isActive && styles.pillActive]}
+              style={[styles.type, isActive && styles.typeActive]}
             >
-              <Text style={[styles.pillText, isActive && styles.pillTextActive]}>{option.label}</Text>
+              <Text style={[styles.typeText, isActive && styles.typeTextActive]} numberOfLines={1}>
+                {option.label}
+              </Text>
             </ScalePressable>
           );
         })}
+      </View>
+      <View style={styles.actions}>
+        {filtersButton ? <View style={styles.action}>{filtersButton}</View> : null}
         <TouchableOpacity
           onPress={() => setIsSortModalOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`Ordenar por ${currentSortOption.label}`}
-          style={styles.pill}
+          style={[styles.action, styles.sortButton]}
         >
-          <Ionicons name="swap-vertical-outline" size={16} color={colors.textSecondary} />
-          <Text style={styles.pillText}>{currentSortOption.label}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+          <Ionicons name="swap-vertical-outline" size={16} color={colors.textPrimary} />
+          <Text style={styles.sortText} numberOfLines={1}>
+            {currentSortOption.label}
+          </Text>
+          <Ionicons name="chevron-down" size={14} color={colors.textPrimary} />
         </TouchableOpacity>
-      </ScrollView>
+      </View>
 
       {filtersBar}
 
@@ -265,7 +266,7 @@ export function TransactionsHistoryList({
   );
 }
 
-const useStyles = makeStyles(({ colors, highContrast }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   placeholder: { paddingTop: 8 },
   titleRow: {
     flexDirection: "row",
@@ -297,23 +298,35 @@ const useStyles = makeStyles(({ colors, highContrast }) => ({
     marginBottom: 12,
   },
   searchInput: { flex: 1, color: colors.textPrimary, fontSize: 15, paddingVertical: 10 },
-  // A fileira encosta na borda direita da tela, para ficar claro que dá para deslizar.
-  pillsScroll: { marginRight: -24, marginBottom: 12 },
-  pills: { flexDirection: "row", alignItems: "center", gap: 8, paddingRight: 24 },
-  pill: {
+  types: {
+    flexDirection: "row",
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 8,
+  },
+  type: { flex: 1, minHeight: 40, paddingHorizontal: 6, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  typeActive: { backgroundColor: colors.textPrimary },
+  typeText: { color: colors.textSecondary, fontSize: 14, fontWeight: "500" },
+  typeTextActive: { color: colors.background, fontWeight: "700" },
+  actions: { flexDirection: "row", gap: 8, marginBottom: 12 },
+  action: { flex: 1 },
+  // Igual ao botão "Filtros" ao lado (HistoryFiltersButton).
+  sortButton: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 14,
+    minHeight: 44,
+    paddingHorizontal: 10,
     borderRadius: 999,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: highContrast ? 1 : 0,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surface,
   },
-  pillActive: { backgroundColor: colors.textPrimary },
-  pillText: { color: colors.textPrimary, fontSize: 14, fontWeight: "500" },
-  pillTextActive: { color: colors.background, fontWeight: "700" },
+  sortText: { flexShrink: 1, color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   dayGroup: { marginBottom: 8 },
   dayHeader: {
     flexDirection: "row",

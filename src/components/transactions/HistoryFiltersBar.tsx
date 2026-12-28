@@ -22,7 +22,7 @@ interface HistoryFiltersBarProps {
   onClearAll: () => void;
   /**
    * Desenha o botão "Filtros" aqui mesmo (padrão). O Histórico passa `false` e põe o botão
-   * na fileira de pílulas (`HistoryFiltersButton`), ao lado dos filtros rápidos e da ordem.
+   * ao lado da ordem (`HistoryFiltersButton`).
    */
   showButton?: boolean;
 }
@@ -33,14 +33,14 @@ export function HistoryFiltersButton({ count, onOpen }: { count: number; onOpen:
   const styles = useStyles();
   return (
     <TouchableOpacity
-      style={[styles.button, count > 0 && styles.buttonActive]}
+      style={styles.button}
       onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={count > 0 ? `Filtros avançados, ${count} ativos` : "Filtros avançados"}
     >
-      <Ionicons name="options-outline" size={16} color={count > 0 ? colors.accent : colors.textPrimary} />
-      <Text style={[styles.buttonText, count > 0 && styles.buttonTextActive]}>
-        {count > 0 ? `Filtros (${count})` : "Filtros"}
+      <Ionicons name="options-outline" size={16} color={colors.textPrimary} />
+      <Text style={styles.buttonText} numberOfLines={1}>
+        {count > 0 ? `Filtros · ${count}` : "Filtros"}
       </Text>
     </TouchableOpacity>
   );
@@ -125,17 +125,16 @@ const useStyles = makeStyles(({ colors }) => ({
   button: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 14,
+    minHeight: 44,
+    paddingHorizontal: 10,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.surface,
   },
-  buttonActive: { borderColor: colors.accent, backgroundColor: `${colors.accent}26` },
   buttonText: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
-  buttonTextActive: { color: colors.textPrimary },
   link: { color: colors.accent, fontSize: 13, fontWeight: "600" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   // Etiqueta de filtro ativo: contorno e texto na cor de destaque, como no canvas.

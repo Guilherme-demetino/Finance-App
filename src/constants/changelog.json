@@ -814,5 +814,13 @@
       "Cada linha mostra o que está escolhido nela, sem precisar abrir.",
       "“Limpar tudo” e “Aplicar filtros” ficam sempre à vista, no fim da janela."
     ]
+  },
+  {
+    "id": 86,
+    "date": "28/12/2026",
+    "title": "Histórico com tudo à vista",
+    "items": [
+      "Todas, Receitas e Despesas ficam numa linha só, e Filtros e a ordem dividem a linha de baixo. Não é mais preciso deslizar para o lado para achar a ordem."
+    ]
   }
 ]

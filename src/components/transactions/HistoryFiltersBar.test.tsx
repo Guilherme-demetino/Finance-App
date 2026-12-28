@@ -75,7 +75,7 @@ describe("barra de filtros do histórico", () => {
     const { tree } = mount(ALL);
     const text = textOf(tree);
 
-    expect(text).toContain("Filtros (3)");
+    expect(text).toContain("Filtros · 3");
     expect(byLabel(tree, "Filtros avançados, 3 ativos")).toBeDefined();
     expect(text).toContain("Valor: R$ 50,00 a R$ 500,00");
     expect(text).toContain("Categorias: Alimentação, Lazer");
@@ -124,6 +124,6 @@ describe("barra de filtros do histórico", () => {
     const { tree } = mount({ ...EMPTY_HISTORY_FILTERS, categories: ["A", "B", "C"] });
 
     expect(textOf(tree)).toContain("3 categorias");
-    expect(textOf(tree)).toContain("Filtros (1)");
+    expect(textOf(tree)).toContain("Filtros · 1");
   });
 });
