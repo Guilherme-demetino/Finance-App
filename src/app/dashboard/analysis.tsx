@@ -4,12 +4,10 @@ import { ScrollView, TouchableOpacity, View } from "react-native";
 
 import { SkeletonCard } from "../../components/common/Skeleton";
 import { FinancialHealthContainer } from "../../components/dashboard/FinancialHealthContainer";
-import { AnnualPanoramaCard } from "../../components/overview/AnnualPanoramaCard";
 import { GeneralBalanceCard } from "../../components/overview/GeneralBalanceCard";
 import { MonthComparisonCard } from "../../components/overview/MonthComparisonCard";
 import { MonthProjectionCard } from "../../components/overview/MonthProjectionCard";
 import { useBudgetData } from "../../context/BudgetContext";
-import { usePanorama } from "../../context/DashboardUiContext";
 import { usePeriod } from "../../context/PeriodContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
 import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
@@ -26,7 +24,6 @@ export default function AnalysisScreen() {
   const { totalIncome, totalExpense, formattedTransactions, isLoadingTransactions } = useTransactionsData();
   const { comparison, isLoadingComparison } = useBudgetData();
   const { projection } = useMonthInsights();
-  const { openLandscapePanorama } = usePanorama();
   const showPlaceholder = useLoadingPlaceholder(isLoadingTransactions, formattedTransactions.length > 0);
 
   const goBack = () => {
@@ -56,8 +53,6 @@ export default function AnalysisScreen() {
       )}
 
       <MonthComparisonCard comparison={comparison} isLoading={isLoadingComparison} selectedMonth={selectedMonth} />
-
-      <AnnualPanoramaCard onPress={openLandscapePanorama} />
     </ScrollView>
   );
 }

@@ -3,7 +3,7 @@ import { act, create } from "react-test-renderer";
 
 import { useAlert, useAlertState } from "./AlertContext";
 import { useBudgetActions, useBudgetData } from "./BudgetContext";
-import { usePanorama, useScrollY } from "./DashboardUiContext";
+import { useScrollY } from "./DashboardUiContext";
 import { DashboardProviders, useReloadDashboard } from "./DashboardProviders";
 import { useDebtsContext } from "./DebtsContext";
 import { usePeriod, useToday } from "./PeriodContext";
@@ -29,7 +29,6 @@ const mockTransactionsHook = {
   isLoading: false,
   totalIncome: 0,
   totalExpense: 0,
-  monthsData: [],
   saveTransaction: mockSaveTransaction,
   removeTransaction: jest.fn(),
   removeAllForCurrentPeriod: jest.fn(),
@@ -100,10 +99,6 @@ jest.mock("../services/lastSelectionStorage", () => ({
   saveLastHistoryFilters: async () => {},
 }));
 jest.mock("expo-image-picker", () => ({}));
-jest.mock("expo-screen-orientation", () => ({
-  lockAsync: jest.fn(),
-  OrientationLock: { LANDSCAPE: 1, PORTRAIT_UP: 2 },
-}));
 jest.mock("react-native-reanimated", () => ({
   useSharedValue: (initial: number) => {
     // Um objeto só por montagem, como no Reanimated (identidade estável).
@@ -127,7 +122,6 @@ const HOOKS = {
   profile: useProfile,
   alert: useAlert,
   alertState: useAlertState,
-  panorama: usePanorama,
   scroll: useScrollY,
   formActions: useTransactionActions,
   form: useTransactionForm,
@@ -165,15 +159,7 @@ function setup() {
       .sort();
   };
 
-  const rerenderedAsync = async (action: () => Promise<void>): Promise<Name[]> => {
-    const before = { ...renders };
-    await act(action);
-    return (Object.keys(HOOKS) as Name[])
-      .filter((name) => renders[name] !== before[name])
-      .sort();
-  };
-
-  return { seen, renders, rerendered, rerenderedAsync };
+  return { seen, renders, rerendered };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -213,14 +199,6 @@ describe("DashboardProviders: isolamento entre domínios", () => {
     expect(
       rerendered(() => seen.form.setTransactionTitle("Mercado")),
     ).toEqual(["form"]);
-  });
-
-  it("abrir o painel em paisagem só re-renderiza o panorama", async () => {
-    const { seen, rerenderedAsync } = setup();
-    expect(
-      await rerenderedAsync(() => seen.panorama.openLandscapePanorama()),
-    ).toEqual(["panorama"]);
-    expect(seen.panorama.isLandscapePanoramaOpen).toBe(true);
   });
 
   it("trocar de mês não re-renderiza dívidas, metas, perfil nem avisos", () => {

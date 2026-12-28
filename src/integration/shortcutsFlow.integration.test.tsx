@@ -23,10 +23,6 @@ jest.mock("expo-sqlite", () => ({ openDatabaseSync: () => mockState.db }));
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 jest.mock("expo-image-picker", () => ({}));
-jest.mock("expo-screen-orientation", () => ({
-  lockAsync: jest.fn(),
-  OrientationLock: { LANDSCAPE: 1, PORTRAIT_UP: 2 },
-}));
 jest.mock("react-native-reanimated", () => ({
   ...jest.requireActual("../test/reanimatedMock").createReanimatedMock(),
   // O cabeçalho anima a borda conforme a rolagem; aqui não importa.
@@ -132,7 +128,7 @@ describe("cabeçalho", () => {
 describe("Análises", () => {
   it("reúne os cartões de detalhe e volta para o Início", async () => {
     const tree = await mount(<AnalysisScreen />);
-    for (const title of ["Análises", "Saúde financeira", "Previsão do mês", "Comparativo mensal", "Panorama anual"]) {
+    for (const title of ["Análises", "Saúde financeira", "Previsão do mês", "Comparativo mensal"]) {
       expect(textOf(tree)).toContain(title);
     }
     await press(tree, "Voltar");

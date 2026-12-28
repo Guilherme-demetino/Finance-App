@@ -31,10 +31,6 @@ jest.mock("expo-secure-store", () => ({
   deleteItemAsync: async () => {},
 }));
 jest.mock("expo-image-picker", () => ({}));
-jest.mock("expo-screen-orientation", () => ({
-  lockAsync: jest.fn(),
-  OrientationLock: { LANDSCAPE: 1, PORTRAIT_UP: 2 },
-}));
 jest.mock("react-native-reanimated", () => jest.requireActual("../test/reanimatedMock").createReanimatedMock());
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

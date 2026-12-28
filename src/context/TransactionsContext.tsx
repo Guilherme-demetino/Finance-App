@@ -22,7 +22,6 @@ interface TransactionsData {
   totalIncome: number;
   totalExpense: number;
   totalBalance: number;
-  monthsData: TransactionsHook["monthsData"];
   formattedTransactions: DisplayTransaction[];
   handleDeleteTransaction: (id: string) => Promise<void>;
   /** Marca ou desmarca como paga/recebida; diz se deu certo. */
@@ -58,7 +57,6 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     isLoading: isLoadingTransactions,
     totalIncome,
     totalExpense,
-    monthsData,
     saveTransaction,
     markPaid,
     removeTransaction,
@@ -160,7 +158,6 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
     totalIncome,
     totalExpense,
     totalBalance,
-    monthsData,
     formattedTransactions,
     handleDeleteTransaction,
     handleMarkPaid,

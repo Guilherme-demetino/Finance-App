@@ -21,10 +21,6 @@ const mockState: { db: unknown } = { db: null };
 jest.mock("expo-sqlite", () => ({ openDatabaseSync: () => mockState.db }));
 jest.mock("expo-image-picker", () => ({}));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
-jest.mock("expo-screen-orientation", () => ({
-  lockAsync: jest.fn(),
-  OrientationLock: { LANDSCAPE: 1, PORTRAIT_UP: 2 },
-}));
 jest.mock("react-native-reanimated", () => ({
   useSharedValue: (initial: number) => {
     const { useRef } = jest.requireActual<typeof import("react")>("react");

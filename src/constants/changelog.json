@@ -860,5 +860,13 @@
       "“Ver análises” abre a nova tela Análises, com os detalhes que antes ocupavam o Início: saúde financeira, previsão, gastos por categoria, comparativo e panorama anual.",
       "Os três últimos lançamentos aparecem no fim do Início. Toque em um para editar, ou em “Histórico” para ver todos."
     ]
+  },
+  {
+    "id": 91,
+    "date": "28/12/2026",
+    "title": "Análises sem o panorama anual",
+    "items": [
+      "O panorama anual saiu do app: ficava escondido e ajudava pouco. Os seus lançamentos continuam todos no Histórico."
+    ]
   }
 ]

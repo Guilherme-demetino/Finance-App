@@ -28,42 +28,6 @@ import { getMonthNumber } from "../utils/dates";
 import { logError } from "../utils/logger";
 import { notifyCardsChanged } from "../services/cardsEvents";
 
-interface MonthDatum {
-  label: string;
-  income: number;
-  expense: number;
-}
-
-const MONTH_LABELS = [
-  "JAN",
-  "FEV",
-  "MAR",
-  "ABR",
-  "MAI",
-  "JUN",
-  "JUL",
-  "AGO",
-  "SET",
-  "OUT",
-  "NOV",
-  "DEZ",
-];
-
-const MONTH_INDEX_BY_NUMBER: Record<string, number> = {
-  "01": 0,
-  "02": 1,
-  "03": 2,
-  "04": 3,
-  "05": 4,
-  "06": 5,
-  "07": 6,
-  "08": 7,
-  "09": 8,
-  "10": 9,
-  "11": 10,
-  "12": 11,
-};
-
 // Cores padrão para as categorias do sistema (usadas até o usuário criar
 // uma categoria customizada com cor própria, que sobrescreve estas).
 export const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
@@ -78,17 +42,12 @@ export const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
   outros: CATEGORY_COLORS.categoryNeutral,
 };
 
-function emptyMonthsData(): MonthDatum[] {
-  return MONTH_LABELS.map((label) => ({ label, income: 0, expense: 0 }));
-}
-
 interface PeriodData {
   transactions: EnrichedTransaction[];
   /** Pendentes de todos os meses (o cartão "Precisa de atenção" não depende do mês mostrado). */
   unpaidTransactions: TransactionRow[];
   totalIncome: number;
   totalExpense: number;
-  monthsData: MonthDatum[];
 }
 
 /** Junta a cor da categoria (a do usuário ou a padrão) a cada transação. */
@@ -130,8 +89,8 @@ async function loadPeriodData(
 
   const enriched = enrichTransactions(rawTransactions, rawCategories);
 
-  // A consulta já traz só o ano selecionado. Com uma conta em foco, o resto do painel (saldo, gráfico
-  // anual, gastos por categoria) já enxerga só ela — sem precisar mexer em cada lugar separado.
+  // A consulta já traz só o ano selecionado. Com uma conta em foco, o resto do painel (saldo,
+  // gastos por categoria) já enxerga só ela — sem precisar mexer em cada lugar separado.
   const yearTransactions = selectedAccount
     ? enriched.filter((item) => item.account === selectedAccount)
     : enriched;
@@ -141,7 +100,7 @@ async function loadPeriodData(
     item.date.includes(`/${monthNumber}/${selectedYear}`),
   );
   // Transferência entre contas não é receita nem despesa de verdade: conta no saldo de cada conta (por
-  // isso continua em "transactions", devolvida sem filtro), mas fica de fora dos totais e do gráfico anual.
+  // isso continua em "transactions", devolvida sem filtro), mas fica de fora dos totais.
   let income = 0;
   let expense = 0;
   monthTransactions.forEach((item) => {
@@ -149,27 +108,11 @@ async function loadPeriodData(
     if (item.type === "income") income += item.amount;
     else expense += item.amount;
   });
-  const calculatedMonthsData = emptyMonthsData();
-  yearTransactions.forEach((item) => {
-    if (item.transfer_group_id) return;
-    const parts = item.date.split("/");
-    if (parts.length === 3) {
-      const idx = MONTH_INDEX_BY_NUMBER[parts[1]];
-      if (idx !== undefined) {
-        if (item.type === "income") {
-          calculatedMonthsData[idx].income += item.amount;
-        } else {
-          calculatedMonthsData[idx].expense += item.amount;
-        }
-      }
-    }
-  });
   return {
     transactions: monthTransactions,
     unpaidTransactions,
     totalIncome: income,
     totalExpense: expense,
-    monthsData: calculatedMonthsData,
   };
 }
 
@@ -188,7 +131,6 @@ export function useTransactions(
   const [isLoading, setIsLoading] = useState(true);
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalExpense, setTotalExpense] = useState(0);
-  const [monthsData, setMonthsData] = useState<MonthDatum[]>(emptyMonthsData);
   // A última exclusão (uma transação, uma série ou o mês): dá pra desfazer enquanto isso ficar preenchido.
   const [pendingUndo, setPendingUndo] = useState<{ ids: number[]; message: string } | null>(null);
 
@@ -197,7 +139,6 @@ export function useTransactions(
     setUnpaidTransactions(data.unpaidTransactions);
     setTotalIncome(data.totalIncome);
     setTotalExpense(data.totalExpense);
-    setMonthsData(data.monthsData);
   };
 
   const refresh = async () => {
@@ -319,7 +260,6 @@ export function useTransactions(
     isLoading,
     totalIncome,
     totalExpense,
-    monthsData,
     refresh,
     saveTransaction,
     markPaid,

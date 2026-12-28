@@ -3,7 +3,6 @@ import { Modal } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import { ThemeProvider } from "../../theme";
-import { LandscapePanoramaModal } from "../overview/LandscapePanoramaModal";
 import { EditNameModal } from "../profile/EditNameModal";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
@@ -27,11 +26,5 @@ describe("botão voltar do Android", () => {
     pressBack(<EditNameModal visible onClose={onClose} newName="Ana" setNewName={() => {}} onSave={onSave} />);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onSave).not.toHaveBeenCalled();
-  });
-
-  it("fecha o panorama do ano", () => {
-    const onClose = jest.fn();
-    pressBack(<LandscapePanoramaModal visible selectedYear="2026" monthsData={[]} onClose={onClose} />);
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
