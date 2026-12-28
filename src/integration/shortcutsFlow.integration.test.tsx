@@ -139,6 +139,7 @@ describe("Análises", () => {
 describe("Início", () => {
   it("cada ação rápida abre o formulário no tipo certo; Recibo pede a câmera", async () => {
     const tree = await mount(<DashboardHomeScreen />);
+    expect(textOf(tree)).toContain("Receita | Despesa | Transferir | Recibo");
     await press(tree, "Nova receita");
     expect(seen.form.isTransactionModalOpen).toBe(true);
     expect(seen.form.transactionType).toBe("income");

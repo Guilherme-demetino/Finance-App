@@ -19,8 +19,8 @@ export function QuickActions({ onTransfer }: { onTransfer: () => void }) {
     color?: string;
     onPress: () => void;
   }[] = [
-    { label: "Despesa", hint: "Nova despesa", icon: "arrow-down-outline", color: colors.expense, onPress: () => openFromShortcut("expense") },
     { label: "Receita", hint: "Nova receita", icon: "arrow-up-outline", color: colors.income, onPress: () => openFromShortcut("income") },
+    { label: "Despesa", hint: "Nova despesa", icon: "arrow-down-outline", color: colors.expense, onPress: () => openFromShortcut("expense") },
     { label: "Transferir", hint: "Transferir entre contas", icon: "swap-horizontal-outline", onPress: onTransfer },
     { label: "Recibo", hint: "Fotografar recibo", icon: "scan-outline", onPress: () => openFromShortcut("receipt") },
   ];

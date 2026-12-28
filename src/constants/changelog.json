@@ -868,5 +868,13 @@
     "items": [
       "O panorama anual saiu do app: ficava escondido e ajudava pouco. Os seus lançamentos continuam todos no Histórico."
     ]
+  },
+  {
+    "id": 92,
+    "date": "28/12/2026",
+    "title": "Receita vem primeiro",
+    "items": [
+      "Nos atalhos do Início, Receita agora é o primeiro botão, antes de Despesa."
+    ]
   }
 ]
