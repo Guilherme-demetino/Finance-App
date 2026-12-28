@@ -41,5 +41,5 @@ export function SnackbarContainer() {
 }
 
 const styles = StyleSheet.create({
-  container: { position: "absolute", left: 16, right: 16, bottom: 200, gap: 8 },
+  container: { position: "absolute", left: 16, right: 16, bottom: 216, gap: 8 },
 });

@@ -833,5 +833,13 @@
       "Toque em “Paguei” ou “Recebi” para marcar a conta sem sair do Início. Se errar, é só tocar em “Desfazer”.",
       "O resumo das Contas do mês agora fica no fim desse cartão."
     ]
+  },
+  {
+    "id": 88,
+    "date": "28/12/2026",
+    "title": "“+” acima da barra",
+    "items": [
+      "O botão “+” não fica mais em cima da barra de abas: subiu e deixa o Histórico livre para tocar."
+    ]
   }
 ]

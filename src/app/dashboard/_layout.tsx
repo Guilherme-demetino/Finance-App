@@ -79,129 +79,133 @@ function DashboardChrome() {
     <SafeAreaView style={styles.container}>
       <DashboardHeader onOpenMenu={() => setIsMenuOpen(true)} />
 
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: colors.background },
-          tabBarActiveTintColor: colors.textPrimary,
-          tabBarInactiveTintColor: colors.textMuted,
-          // Sem espaço lateral extra em cada aba: "Orçamento" cabe inteiro.
-          tabBarItemStyle: { paddingHorizontal: 0 },
-          tabBarShowLabel: true,
-          // O rótulo é desenhado pelo react-navigation (não passa pelo Text do app):
-          // acompanha o tamanho da letra, e a barra cresce junto para não cortar.
-          tabBarLabelStyle: applyAppFont({
-            fontSize: 10.5 * fontScale,
-            fontWeight: "700",
-            letterSpacing: -0.2,
-            marginTop: 2,
-          }),
-          tabBarStyle: isSheetOpen
-            ? { display: "none" }
-            : {
-            position: "absolute",
-            left: 16,
-            right: 16,
-            bottom: 16,
-            height: 68 + Math.round((fontScale - 1) * 20),
-            borderRadius: 999,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderTopWidth: 1,
-            borderColor: colors.border,
-            paddingTop: 8,
-            paddingBottom: 8,
-            paddingHorizontal: 4,
-            elevation: 12,
-            shadowColor: colors.shadow,
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.45,
-            shadowRadius: 18,
-          },
-        }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: "Início",
-            tabBarIcon: ({ color, focused }) => (
-              <TabIcon
-                name="home-outline"
-                focusedName="home"
-                color={color}
-                focused={focused}
-                pillColor={colors.surfaceAlt}
-              />
-            ),
+      {/* A barra de abas e o "+" na mesma caixa: os dois contam a distância do rodapé a partir dos botões do
+          Android. Direto na SafeAreaView, o "+" contaria da borda da tela e ficaria em cima da barra. */}
+      <View style={{ flex: 1 }}>
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            sceneStyle: { backgroundColor: colors.background },
+            tabBarActiveTintColor: colors.textPrimary,
+            tabBarInactiveTintColor: colors.textMuted,
+            // Sem espaço lateral extra em cada aba: "Orçamento" cabe inteiro.
+            tabBarItemStyle: { paddingHorizontal: 0 },
+            tabBarShowLabel: true,
+            // O rótulo é desenhado pelo react-navigation (não passa pelo Text do app):
+            // acompanha o tamanho da letra, e a barra cresce junto para não cortar.
+            tabBarLabelStyle: applyAppFont({
+              fontSize: 10.5 * fontScale,
+              fontWeight: "700",
+              letterSpacing: -0.2,
+              marginTop: 2,
+            }),
+            tabBarStyle: isSheetOpen
+              ? { display: "none" }
+              : {
+              position: "absolute",
+              left: 16,
+              right: 16,
+              bottom: 16,
+              height: 68 + Math.round((fontScale - 1) * 20),
+              borderRadius: 999,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderTopWidth: 1,
+              borderColor: colors.border,
+              paddingTop: 8,
+              paddingBottom: 8,
+              paddingHorizontal: 4,
+              elevation: 12,
+              shadowColor: colors.shadow,
+              shadowOffset: { width: 0, height: 10 },
+              shadowOpacity: 0.45,
+              shadowRadius: 18,
+            },
           }}
-        />
-        <Tabs.Screen
-          name="budget"
-          options={{
-            title: "Orçamento",
-            tabBarIcon: ({ color, focused }) => (
-              <TabIcon
-                name="wallet-outline"
-                focusedName="wallet"
-                color={color}
-                focused={focused}
-                pillColor={colors.surfaceAlt}
-              />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="debts"
-          options={{
-            title: "Dívidas",
-            tabBarIcon: ({ color, focused }) => (
-              <TabIcon
-                name="people-outline"
-                focusedName="people"
-                color={color}
-                focused={focused}
-                pillColor={colors.surfaceAlt}
-              />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="cards"
-          options={{
-            title: "Cartões",
-            tabBarIcon: ({ color, focused }) => (
-              <TabIcon
-                name="card-outline"
-                focusedName="card"
-                color={color}
-                focused={focused}
-                pillColor={colors.surfaceAlt}
-              />
-            ),
-          }}
-        />
-        {/* Aberta pelo cartão "Assinaturas" do Início: fica fora da barra de baixo. */}
-        <Tabs.Screen name="subscriptions" options={{ href: null }} />
-        {/* Aberta pelo rodapé do "Precisa de atenção", no Início. */}
-        <Tabs.Screen name="bills" options={{ href: null }} />
-        <Tabs.Screen
-          name="history"
-          options={{
-            title: "Histórico",
-            tabBarIcon: ({ color, focused }) => (
-              <TabIcon
-                name="time-outline"
-                focusedName="time"
-                color={color}
-                focused={focused}
-                pillColor={colors.surfaceAlt}
-              />
-            ),
-          }}
-        />
-      </Tabs>
+        >
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: "Início",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon
+                  name="home-outline"
+                  focusedName="home"
+                  color={color}
+                  focused={focused}
+                  pillColor={colors.surfaceAlt}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="budget"
+            options={{
+              title: "Orçamento",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon
+                  name="wallet-outline"
+                  focusedName="wallet"
+                  color={color}
+                  focused={focused}
+                  pillColor={colors.surfaceAlt}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="debts"
+            options={{
+              title: "Dívidas",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon
+                  name="people-outline"
+                  focusedName="people"
+                  color={color}
+                  focused={focused}
+                  pillColor={colors.surfaceAlt}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="cards"
+            options={{
+              title: "Cartões",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon
+                  name="card-outline"
+                  focusedName="card"
+                  color={color}
+                  focused={focused}
+                  pillColor={colors.surfaceAlt}
+                />
+              ),
+            }}
+          />
+          {/* Aberta pelo cartão "Assinaturas" do Início: fica fora da barra de baixo. */}
+          <Tabs.Screen name="subscriptions" options={{ href: null }} />
+          {/* Aberta pelo rodapé do "Precisa de atenção", no Início. */}
+          <Tabs.Screen name="bills" options={{ href: null }} />
+          <Tabs.Screen
+            name="history"
+            options={{
+              title: "Histórico",
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon
+                  name="time-outline"
+                  focusedName="time"
+                  color={color}
+                  focused={focused}
+                  pillColor={colors.surfaceAlt}
+                />
+              ),
+            }}
+          />
+        </Tabs>
 
-      {isSheetOpen ? null : <NewTransactionFab />}
+        {isSheetOpen ? null : <NewTransactionFab />}
+      </View>
 
       <TransactionModalContainer />
       <DebtModalContainer />
