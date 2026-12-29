@@ -25,13 +25,13 @@ export default function DashboardBudgetScreen() {
   const {
     budget,
     budgetSpent,
-    updateBudget,
     categoryBudgets,
     isLoadingCategoryBudgets,
     saveCategoryGoal,
     removeCategoryGoal,
     handleCoverCategory,
     refreshCategoryBudgets,
+    setAmountEditor,
   } = useBudgetData();
   const { handleDeleteCategory } = useBudgetActions();
   const {
@@ -46,7 +46,7 @@ export default function DashboardBudgetScreen() {
     { month: getMonthNumber(selectedMonth), year: selectedYear },
     { day: currentDay, month: currentMonthNum, year: currentYearStr },
   );
-  // Trocar de mês fecha o que estava sendo editado: senão o valor digitado iria para o outro mês.
+  // Trocar de mês fecha o que estava sendo editado: senão o ajuste iria para o outro mês.
   const period = `${selectedMonth}/${selectedYear}`;
 
   const scrollHandler = useAnimatedScrollHandler((event) => {
@@ -64,12 +64,11 @@ export default function DashboardBudgetScreen() {
       </Text>
 
       <MonthlyBudgetCard
-        key={`total-${period}`}
         budget={budget}
         spent={budgetSpent}
         pace={pace}
         focusedAccount={selectedAccount}
-        onSaveBudget={updateBudget}
+        onEditBudget={() => setAmountEditor({ kind: "total" })}
       />
 
       <CategoryBudgetsCard
@@ -78,6 +77,7 @@ export default function DashboardBudgetScreen() {
         budget={budget}
         isLoading={isLoadingCategoryBudgets}
         onSaveGoal={saveCategoryGoal}
+        onTypeGoal={(category) => setAmountEditor({ kind: "goal", category })}
         onRemoveGoal={removeCategoryGoal}
         onCover={handleCoverCategory}
         onCategoryCreated={refreshCategoryBudgets}

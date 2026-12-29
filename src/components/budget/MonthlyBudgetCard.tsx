@@ -1,14 +1,11 @@
-import { useState } from "react";
 import { View } from "react-native";
 
-import { AppButton } from "../common/AppButton";
 import { EmptyState } from "../common/EmptyState";
 import { MoneyText } from "../common/MoneyText";
 import { ScalePressable } from "../common/ScalePressable";
-import { FormError, FormField } from "../forms/FormField";
 import { Text, makeStyles, useTheme } from "../../theme";
 import { usageLevel, usagePercent, type MonthPace } from "../../utils/budget/monthBudget";
-import { formatCurrencyInput, formatShortCurrency, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
+import { formatShortCurrency } from "../../utils/currency";
 import { usageColor } from "./usageColor";
 
 interface MonthlyBudgetCardProps {
@@ -18,7 +15,8 @@ interface MonthlyBudgetCardProps {
   pace: MonthPace;
   /** Conta em foco no painel: o orçamento é um só, então o cartão avisa que soma todas. */
   focusedAccount: string | null;
-  onSaveBudget: (amount: number) => void;
+  /** Abre o cartão de valor do total. */
+  onEditBudget: () => void;
 }
 
 function headline(remaining: number, pace: MonthPace): string {
@@ -27,50 +25,9 @@ function headline(remaining: number, pace: MonthPace): string {
 }
 
 /** O cartão principal do Orçamento: quanto ainda dá para gastar no mês, quanto isso dá por dia e a barra do gasto. */
-export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveBudget }: MonthlyBudgetCardProps) {
+export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onEditBudget }: MonthlyBudgetCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  /** Texto do campo enquanto edita; null = fechado. */
-  const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState(false);
-
-  const startEditing = () => {
-    setError(false);
-    setDraft(budget ? toCurrencyInput(budget) : "");
-  };
-  const save = () => {
-    const amount = parseCurrencyInput(draft ?? "");
-    if (amount === null || amount <= 0) {
-      setError(true);
-      return;
-    }
-    onSaveBudget(amount);
-    setDraft(null);
-  };
-
-  if (draft !== null) {
-    return (
-      <View style={styles.card}>
-        <FormField
-          label="Orçamento total do mês"
-          value={draft}
-          onChangeText={(text) => {
-            setError(false);
-            setDraft(formatCurrencyInput(text));
-          }}
-          placeholder="0,00"
-          keyboardType="numeric"
-          autoFocus
-        />
-        <FormError message={error ? "Digite um valor maior que zero." : null} />
-        <View style={styles.actions}>
-          <AppButton label="Cancelar" variant="ghost" size="sm" onPress={() => setDraft(null)} />
-          <AppButton label="Salvar" variant="primary" size="sm" onPress={save} accessibilityLabel="Salvar orçamento total" />
-        </View>
-      </View>
-    );
-  }
-
   if (budget === null || budget <= 0) {
     return (
       <View style={styles.card}>
@@ -84,7 +41,7 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
               : "Com um total, o app mostra quanto ainda dá para gastar por dia."
           }
           actionLabel="Definir orçamento"
-          onAction={startEditing}
+          onAction={onEditBudget}
         />
       </View>
     );
@@ -100,7 +57,7 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
         <Text style={styles.label}>{headline(remaining, pace)}</Text>
         <ScalePressable
           style={styles.total}
-          onPress={startEditing}
+          onPress={onEditBudget}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`Editar orçamento total, ${formatShortCurrency(budget)}`}
@@ -170,5 +127,4 @@ const useStyles = makeStyles(({ colors }) => ({
   footer: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", columnGap: 12 },
   detail: { color: colors.textSecondary, fontSize: 12 },
   note: { color: colors.textMuted, fontSize: 12 },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
 }));

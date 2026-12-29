@@ -13,7 +13,7 @@ const DEC_28: MonthPace = { kind: "current", daysLeft: 4, elapsedPercent: 90, la
 function textFor(over: Partial<React.ComponentProps<typeof MonthlyBudgetCard>> = {}) {
   let tree!: ReactTestRenderer;
   act(() => {
-    tree = create(<MonthlyBudgetCard budget={5000} spent={3960} pace={DEC_28} focusedAccount={null} onSaveBudget={jest.fn()} {...over} />);
+    tree = create(<MonthlyBudgetCard budget={5000} spent={3960} pace={DEC_28} focusedAccount={null} onEditBudget={jest.fn()} {...over} />);
   });
   const text = tree.root
     .findAllByType(RNText)

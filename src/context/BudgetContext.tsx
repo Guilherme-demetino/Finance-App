@@ -1,4 +1,4 @@
-import { createContext, useMemo, type ReactNode } from "react";
+import { createContext, useMemo, useState, type ReactNode } from "react";
 
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useBudget } from "../hooks/budget/useBudget";
@@ -17,12 +17,18 @@ type BudgetHook = ReturnType<typeof useBudget>;
 type CategoryBudgetsHook = ReturnType<typeof useCategoryBudgets>;
 type ComparisonHook = ReturnType<typeof useMonthComparison>;
 
+/** O que está sendo digitado no cartão de valor: o total do mês ou a meta de uma categoria. */
+export type AmountEditor = { kind: "total" } | { kind: "goal"; category: string };
+
 /** Orçamento do mês, metas por categoria e comparativo com o mês anterior. */
 interface BudgetData {
   budget: BudgetHook["budget"];
   /** Gasto do mês em todas as contas: o orçamento é um só, então não muda com a conta em foco. */
   budgetSpent: number;
   updateBudget: BudgetHook["updateBudget"];
+  /** Cartão de valor aberto (desenhado pela moldura, por cima da tela inteira); null = fechado. */
+  amountEditor: AmountEditor | null;
+  setAmountEditor: (editor: AmountEditor | null) => void;
   categoryBudgets: CategoryBudgetsHook["categoryBudgets"];
   isLoadingCategoryBudgets: boolean;
   saveCategoryGoal: CategoryBudgetsHook["saveCategoryGoal"];
@@ -48,6 +54,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const { transactions, monthExpenses } = useTransactionsData();
   const { showAlert, showToast } = useAlert();
 
+  const [amountEditor, setAmountEditor] = useState<AmountEditor | null>(null);
   const { budget, updateBudget } = useBudget(selectedMonth, selectedYear);
 
   const {
@@ -103,6 +110,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     budget,
     budgetSpent: monthExpenses.reduce((sum, item) => sum + item.amount, 0),
     updateBudget,
+    amountEditor,
+    setAmountEditor,
     categoryBudgets,
     isLoadingCategoryBudgets,
     saveCategoryGoal,

@@ -206,21 +206,21 @@ it("assinatura: avisa sem nome e salva", async () => {
 
 it("meta de economia: guarda, retira e não deixa retirar mais do que tem", async () => {
   const onConfirm = jest.fn();
-  mount(<SavingsDepositModal goal={GOAL} onClose={jest.fn()} onConfirm={onConfirm} formatCurrency={formatCurrencyInput} />);
-  await press("Guardar valor");
-  expect(screenText()).toContain("Informe um valor maior que zero.");
+  mount(<SavingsDepositModal goal={GOAL} onClose={jest.fn()} onConfirm={onConfirm} />);
+  const save = () => tree.root.findAllByType(TouchableOpacity).find((node) => /^(Guardar|Retirar) valor$/.test(node.props.accessibilityLabel))!;
+  expect(save().props.disabled).toBe(true);
 
-  type("R$ 0,00", "5000");
-  await press("Guardar valor");
+  for (const key of ["5", "0", "00"]) await press(key);
+  await press("Guardar R$ 50");
   expect(onConfirm).toHaveBeenLastCalledWith(GOAL, 50);
 
   await press("Retirar");
-  await press("Retirar valor");
+  await press("Retirar R$ 50");
   expect(onConfirm).toHaveBeenLastCalledWith(GOAL, -50);
 
-  type("R$ 0,00", "20000");
-  await press("Retirar valor");
+  for (const key of ["00", "00"]) await press(key);
   expect(screenText()).toContain("Você só tem");
+  expect(save().props.disabled).toBe(true);
   expect(onConfirm).toHaveBeenCalledTimes(2);
 });
 

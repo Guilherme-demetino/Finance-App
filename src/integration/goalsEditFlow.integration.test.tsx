@@ -3,12 +3,14 @@ import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import DashboardBudgetScreen from "../app/dashboard/budget";
+import { BudgetAmountContainer } from "../components/dashboard/BudgetAmountContainer";
 import { SavingsModalsContainer } from "../components/dashboard/SavingsModalsContainer";
 import { useAccountFilter } from "../context/AccountFilterContext";
 import { useAlertState } from "../context/AlertContext";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { getBudget } from "../database/budgets";
 import { getCategoryBudgets, setCategoryBudget } from "../database/categoryBudgets";
+import { createCategory, getAllCategories } from "../database/categories";
 import { createSavingsGoal, getAllSavingsGoals } from "../database/savingsGoals";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction } from "../database/transactions";
@@ -95,6 +97,12 @@ const typeInto = async (label: string, value: string) => {
   });
 };
 
+/** Digita no teclado do cartão de valor. */
+const keys = async (digits: string) => {
+  for (const digit of digits) await press(digit);
+};
+const isDisabled = (label: string) => buttons(label)[0].props.disabled === true;
+
 beforeAll(async () => {
   mockState.db = await createSqlJsDatabase();
 });
@@ -108,6 +116,7 @@ beforeEach(async () => {
       <DashboardProviders>
         <Probe />
         <DashboardBudgetScreen />
+        <BudgetAmountContainer />
         <SavingsModalsContainer />
       </DashboardProviders>,
     );
@@ -237,7 +246,7 @@ describe("cobrir com a sobra de outra categoria (tela + banco)", () => {
     await setCategoryBudget("Alimentação", MONTH, YEAR, 500, true);
     await press("Ver as categorias sem meta");
     await press("Editar meta de Lazer");
-    await typeInto("Valor da meta de Lazer", "20000");
+    await keys("20000");
     await press("Salvar meta de Lazer"); // relê as metas, mas não as transações
     await act(async () => seen.accounts.setSelectedAccount("Nubank")); // trocar de conta relê as transações
     await settle(80);
@@ -260,9 +269,10 @@ describe("editar metas por categoria (tela + banco)", () => {
   it("abre com a meta atual, salva o novo valor no banco e atualiza o cartão", async () => {
     await press("Editar meta de Alimentação");
     await press("Digitar a meta de Alimentação, R$ 500");
-    expect(field("Valor da meta de Alimentação").props.value).toBe("500,00");
+    expect(screenText()).toContain("Salvar R$ 500");
 
-    await typeInto("Valor da meta de Alimentação", "75000");
+    await keys("75000"); // o primeiro algarismo começa um valor novo
+    expect(screenText()).toContain("Gastou R$ 300 · resta R$ 450");
     await press("Salvar meta de Alimentação");
     await settle(80);
 
@@ -276,12 +286,14 @@ describe("editar metas por categoria (tela + banco)", () => {
 
     await press("Ver as categorias sem meta");
     await press("Editar meta de Lazer");
-    expect(field("Valor da meta de Lazer").props.value).toBe("");
-    await typeInto("Valor da meta de Lazer", "20000");
+    expect(isDisabled("Salvar meta de Lazer")).toBe(true);
+    await keys("20000");
     await press("Salvar meta de Lazer");
     await settle(80);
 
-    expect(await categoryGoal("Lazer")).toMatchObject({ amount: 200 });
+    // Meta nova já vem para repetir todo mês.
+    expect(await categoryGoal("Lazer")).toMatchObject({ amount: 200, repeat_monthly: 1 });
+    expect(has("Salvar meta de Lazer")).toBe(false);
     expect(screenText()).toContain("R$ 50 de R$ 200");
   });
 
@@ -308,15 +320,32 @@ describe("editar metas por categoria (tela + banco)", () => {
     expect(await categoryGoal("Alimentação")).toMatchObject({ amount: 500 });
   });
 
-  it("salvar vazio avisa e não mexe na meta que existe", async () => {
+  it("apagar tudo não salva, e fechar deixa a meta como estava", async () => {
     await press("Editar meta de Alimentação");
     await press("Digitar a meta de Alimentação, R$ 500");
-    await typeInto("Valor da meta de Alimentação", "");
+    await press("Apagar");
+    await press("Repetir a meta de Alimentação todo mês");
+    for (let i = 0; i < 5; i++) await press("Apagar");
+    expect(isDisabled("Salvar meta de Alimentação")).toBe(true);
 
-    await press("Salvar meta de Alimentação");
+    await press("Fechar");
+    expect(await categoryGoal("Alimentação")).toMatchObject({ amount: 500, repeat_monthly: 0 });
+  });
 
-    expect(screenText()).toContain('Digite um valor maior que zero, ou use "Remover meta".');
-    expect(await categoryGoal("Alimentação")).toMatchObject({ amount: 500 });
+  it("sem meta, dá para excluir a categoria pelo cartão de valor, com confirmação", async () => {
+    await createCategory("Pets", "#111111", "expense");
+    await createTransaction({ description: "Ração", amount: 10, type: "expense", category: "Pets", date: firstOfMonth });
+    await act(async () => seen.accounts.setSelectedAccount("Nubank")); // relê as transações e as categorias
+    await settle(80);
+    await press("Ver as categorias sem meta");
+    await press("Editar meta de Pets");
+    await press("Excluir categoria Pets");
+    expect(screenText()).toContain('Excluir a categoria "Pets"?');
+    await press("Excluir");
+    await settle(80);
+
+    expect((await getAllCategories()).map((row) => row.name)).not.toContain("Pets");
+    expect(has("Salvar meta de Pets")).toBe(false);
   });
 
   it("remover a meta de uma categoria não mexe nas de outras", async () => {
@@ -326,6 +355,7 @@ describe("editar metas por categoria (tela + banco)", () => {
         <DashboardProviders>
           <Probe />
           <DashboardBudgetScreen />
+          <BudgetAmountContainer />
           <SavingsModalsContainer />
         </DashboardProviders>,
       );
@@ -342,7 +372,7 @@ describe("editar metas por categoria (tela + banco)", () => {
 
 describe("orçamento total (tela + banco)", () => {
   const setTotal = async (digits: string) => {
-    await typeInto("Orçamento total do mês", digits);
+    await keys(digits);
     await press("Salvar orçamento total");
     await settle(80);
   };
@@ -357,11 +387,11 @@ describe("orçamento total (tela + banco)", () => {
     expect(screenText()).toContain("R$ 500 livres");
   });
 
-  it("zero não é salvo, e cancelar não muda nada", async () => {
+  it("zero não é salvo, e fechar não muda nada", async () => {
     await press("Definir orçamento");
-    await setTotal("");
-    expect(screenText()).toContain("Digite um valor maior que zero.");
-    await press("Cancelar");
+    expect(isDisabled("Salvar orçamento total")).toBe(true);
+    await keys("5");
+    await press("Fechar");
 
     expect(await getBudget(MONTH, YEAR)).toBeNull();
     expect(has("Definir orçamento")).toBe(true);

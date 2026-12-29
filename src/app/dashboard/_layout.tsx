@@ -8,6 +8,7 @@ import { AlertContainer } from "../../components/dashboard/AlertContainer";
 import { AutoBackupRunner } from "../../components/dashboard/AutoBackupRunner";
 import { BudgetAlertsRunner } from "../../components/dashboard/BudgetAlertsRunner";
 import { DashboardHeader } from "../../components/dashboard/DashboardHeader";
+import { BudgetAmountContainer } from "../../components/dashboard/BudgetAmountContainer";
 import { DebtModalContainer } from "../../components/dashboard/DebtModalContainer";
 import { DueRemindersRunner } from "../../components/dashboard/DueRemindersRunner";
 import { NewTransactionFab } from "../../components/dashboard/NewTransactionFab";
@@ -76,7 +77,7 @@ function DashboardChrome() {
   return (
     <FormSheetHostContext.Provider value={sheetHost}>
     <SafeAreaView style={styles.container}>
-      {/* Caixa dentro das margens do sistema: o formulário de transação cobre o cabeçalho, mas não a hora nem os botões do Android. */}
+      {/* Caixa dentro das margens do sistema: os formulários cobrem o cabeçalho, mas não a hora nem os botões do Android. */}
       <View style={{ flex: 1 }}>
       <DashboardHeader onOpenMenu={() => setIsMenuOpen(true)} />
 
@@ -210,10 +211,10 @@ function DashboardChrome() {
         <SnackbarContainer />
       </View>
       <TransactionFormContainer />
-      </View>
-
+      <BudgetAmountContainer />
       <DebtModalContainer />
       <SavingsModalsContainer />
+      </View>
 
       <ProfileMenuContainer
         isMenuOpen={isMenuOpen}

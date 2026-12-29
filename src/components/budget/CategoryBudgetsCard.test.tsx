@@ -1,5 +1,5 @@
 import React from "react";
-import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
+import { Text as RNText, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
@@ -37,6 +37,7 @@ function mount(items: CategoryBudgetItem[], over: Partial<Props> = {}) {
     budget: null,
     isLoading: false,
     onSaveGoal: jest.fn(),
+    onTypeGoal: jest.fn(),
     onRemoveGoal: jest.fn(),
     onCover: jest.fn(),
     onCategoryCreated: jest.fn(),
@@ -68,157 +69,53 @@ function byText(tree: ReactTestRenderer, label: string) {
   return matches[matches.length - 1];
 }
 
-const input = (tree: ReactTestRenderer, category: string) => {
-  const found = tree.root.findAllByType(TextInput).find((node) => node.props.accessibilityLabel === `Valor da meta de ${category}`);
-  if (!found) throw new Error(`campo da meta de ${category} não encontrado`);
-  return found;
-};
-
 const openRow = (tree: ReactTestRenderer, category: string) => act(() => byLabel(tree, `Editar meta de ${category}`)?.props.onPress());
-/** Abre a linha e, se a categoria já tem meta, toca no valor para digitar. */
-const edit = (tree: ReactTestRenderer, category: string) => {
-  openRow(tree, category);
-  const amount = tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel?.startsWith(`Digitar a meta de ${category}`));
-  if (amount) act(() => amount.props.onPress());
-};
-const type = (tree: ReactTestRenderer, category: string, digits: string) => act(() => input(tree, category).props.onChangeText(digits));
-
 describe("cartão Metas por Categoria: editar", () => {
-  it("toda linha abre o ajuste, e só dá para excluir as categorias que existem na tabela", () => {
-    const { tree } = mount([item(), item({ id: 2, category: "Lazer", goal: null }), item({ id: null, category: "Outros", goal: null })]);
+  it("com meta a linha abre o ajuste; sem meta abre direto o cartão de valor", () => {
+    const { tree, props } = mount([item(), item({ id: 2, category: "Lazer", goal: null })]);
+
+    openRow(tree, "Alimentação");
+    expect(byLabel(tree, "Fechar a edição da meta de Alimentação")).toBeDefined();
+    expect(byLabel(tree, "Remover meta de Alimentação")).toBeDefined();
+    expect(props.onTypeGoal).not.toHaveBeenCalled();
 
     act(() => byLabel(tree, "Ver as categorias sem meta")?.props.onPress());
-    for (const name of ["Alimentação", "Lazer", "Outros"]) expect(byLabel(tree, `Editar meta de ${name}`)).toBeDefined();
-    edit(tree, "Alimentação");
+    openRow(tree, "Lazer");
+    expect(props.onTypeGoal).toHaveBeenCalledWith("Lazer");
+    expect(byLabel(tree, "Editar meta de Lazer")).toBeDefined();
+  });
+
+  it("só dá para excluir as categorias que existem na tabela", () => {
+    const { tree } = mount([item(), item({ id: null, category: "Outros", goal: 100 })]);
+    openRow(tree, "Alimentação");
     expect(byLabel(tree, "Excluir categoria Alimentação")).toBeDefined();
-    edit(tree, "Outros");
-    expect(byLabel(tree, "Excluir categoria Outros")).toBeUndefined(); // id nulo: não dá para excluir
+    openRow(tree, "Outros"); // e abrir outra fecha a anterior
+    expect(byLabel(tree, "Editar meta de Alimentação")).toBeDefined();
+    expect(byLabel(tree, "Excluir categoria Outros")).toBeUndefined();
   });
 
-  it("Editar abre o campo já preenchido com a meta atual, e a linha passa a fechar", () => {
-    const { tree } = mount([item()]);
-
-    edit(tree, "Alimentação");
-
-    expect(input(tree, "Alimentação").props.value).toBe("500,00");
-    expect(byLabel(tree, "Fechar a edição da meta de Alimentação")).toBeDefined();
-  });
-
-  it("categoria sem meta abre o campo vazio", () => {
-    const { tree } = mount([item({ goal: null })]);
-
-    edit(tree, "Alimentação");
-
-    expect(input(tree, "Alimentação").props.value).toBe("");
-    expect(textOf(tree)).not.toContain("Remover meta"); // não há meta para remover
-  });
-
-  it("salva o novo valor em reais e fecha o editor", () => {
-    const { tree, props } = mount([item({ repeatMonthly: false })]);
-    edit(tree, "Alimentação");
-    type(tree, "Alimentação", "125050");
-
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 1250.5, false);
-    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
-  });
-
-  it("Fechar sai sem salvar", () => {
+  it("tocar no valor abre o cartão de valor e fecha o ajuste", () => {
     const { tree, props } = mount([item()]);
-    edit(tree, "Alimentação");
-    type(tree, "Alimentação", "999900");
-
-    act(() => byLabel(tree, "Fechar a edição da meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).not.toHaveBeenCalled();
-    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
-  });
-
-  it("salvar vazio ou zero avisa e mantém o editor aberto (antes fechava em silêncio)", () => {
-    const { tree, props } = mount([item()]);
-    edit(tree, "Alimentação");
-    type(tree, "Alimentação", "");
-
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).not.toHaveBeenCalled();
-    expect(textOf(tree)).toContain('Digite um valor maior que zero, ou use "Remover meta".');
-    expect(input(tree, "Alimentação")).toBeDefined();
-
-    // Ao digitar de novo o aviso some.
-    type(tree, "Alimentação", "100");
-    expect(textOf(tree)).not.toContain("Digite um valor maior que zero");
-  });
-
-  it("categoria sem meta e valor vazio: pede o valor", () => {
-    const { tree } = mount([item({ goal: null })]);
-    edit(tree, "Alimentação");
-
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(textOf(tree)).toContain("Digite o valor da meta.");
+    openRow(tree, "Alimentação");
+    act(() => byLabel(tree, "Digitar a meta de Alimentação, R$ 500")?.props.onPress());
+    expect(props.onTypeGoal).toHaveBeenCalledWith("Alimentação");
+    expect(byLabel(tree, "Editar meta de Alimentação")).toBeDefined();
   });
 
   it("a linha sem meta mostra o gasto e convida a definir", () => {
-    const { tree } = mount([item({ goal: null, spent: 40 })]);
+    const { tree, props } = mount([item({ goal: null, spent: 40 })]);
 
     expect(textOf(tree)).toContain("R$ 40 gastos, sem meta");
     act(() => byText(tree, "Definir meta").props.onPress());
 
-    expect(input(tree, "Alimentação")).toBeDefined();
-  });
-
-  it("abrir a edição de outra categoria fecha a anterior", () => {
-    const { tree } = mount([item(), item({ id: 2, category: "Lazer", goal: 200 })]);
-
-    edit(tree, "Alimentação");
-    edit(tree, "Lazer");
-
-    expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
-    expect(input(tree, "Lazer").props.value).toBe("200,00");
+    expect(props.onTypeGoal).toHaveBeenCalledWith("Alimentação");
   });
 });
 
 describe("cartão Metas por Categoria: repetir todo mês", () => {
   const checkbox = (tree: ReactTestRenderer, category: string) => byLabel(tree, `Repetir a meta de ${category} todo mês`);
 
-  it("categoria sem meta ainda: o padrão é repetir", () => {
-    const { tree, props } = mount([item({ goal: null, repeatMonthly: false })]);
-    edit(tree, "Alimentação");
-
-    expect(checkbox(tree, "Alimentação")?.props.accessibilityState).toEqual({ checked: true });
-
-    type(tree, "Alimentação", "50000");
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 500, true);
-  });
-
-  it("categoria com meta que já repete: abre marcado, e desmarcar salva sem repetir", () => {
-    const { tree, props } = mount([item({ goal: 500, repeatMonthly: true })]);
-    edit(tree, "Alimentação");
-    expect(checkbox(tree, "Alimentação")?.props.accessibilityState).toEqual({ checked: true });
-
-    act(() => checkbox(tree, "Alimentação")?.props.onPress());
-    expect(checkbox(tree, "Alimentação")?.props.accessibilityState).toEqual({ checked: false });
-
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 500, false);
-  });
-
-  it("categoria com meta que não repete: abre desmarcado, e marcar salva repetindo", () => {
-    const { tree, props } = mount([item({ goal: 500, repeatMonthly: false })]);
-    edit(tree, "Alimentação");
-
-    act(() => checkbox(tree, "Alimentação")?.props.onPress());
-    act(() => byLabel(tree, "Salvar meta de Alimentação")?.props.onPress());
-
-    expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 500, true);
-  });
-
-  it("sem digitar, a chave salva na hora", () => {
+  it("a chave salva na hora", () => {
     const { tree, props } = mount([item({ goal: 500, repeatMonthly: true })]);
     openRow(tree, "Alimentação");
 
@@ -231,7 +128,7 @@ describe("cartão Metas por Categoria: repetir todo mês", () => {
 describe("cartão Metas por Categoria: remover meta", () => {
   it("'Remover meta' pede confirmação e só então remove a meta daquela categoria", () => {
     const { tree, props } = mount([item(), item({ id: 2, category: "Lazer", goal: 200 })]);
-    edit(tree, "Alimentação");
+    openRow(tree, "Alimentação");
 
     act(() => byLabel(tree, "Remover meta de Alimentação")?.props.onPress());
     expect(props.onRemoveGoal).not.toHaveBeenCalled();
@@ -241,18 +138,18 @@ describe("cartão Metas por Categoria: remover meta", () => {
 
     expect(props.onRemoveGoal).toHaveBeenCalledTimes(1);
     expect(props.onRemoveGoal).toHaveBeenCalledWith("Alimentação");
-    expect(tree.root.findAllByType(TextInput)).toHaveLength(0); // o editor fecha
+    expect(byLabel(tree, "Editar meta de Alimentação")).toBeDefined(); // o editor fecha
   });
 
   it("cancelar a confirmação não remove nada e mantém o editor", () => {
     const { tree, props } = mount([item()]);
-    edit(tree, "Alimentação");
+    openRow(tree, "Alimentação");
     act(() => byLabel(tree, "Remover meta de Alimentação")?.props.onPress());
 
     act(() => byText(tree, "Cancelar").props.onPress());
 
     expect(props.onRemoveGoal).not.toHaveBeenCalled();
-    expect(input(tree, "Alimentação")).toBeDefined();
+    expect(byLabel(tree, "Fechar a edição da meta de Alimentação")).toBeDefined();
   });
 });
 
@@ -272,7 +169,7 @@ describe("cartão Metas por Categoria: o resto continua igual", () => {
 
   it("excluir categoria continua pedindo confirmação", () => {
     const { tree, props } = mount([item()]);
-    edit(tree, "Alimentação");
+    openRow(tree, "Alimentação");
 
     act(() => byLabel(tree, "Excluir categoria Alimentação")?.props.onPress());
     expect(props.onDeleteCategory).not.toHaveBeenCalled();

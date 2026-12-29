@@ -12,6 +12,7 @@ import { EmptyState } from "../common/EmptyState";
 import { SkeletonRows } from "../common/Skeleton";
 import { CategoryModal } from "../forms/CategoryModal";
 import { BudgetSection } from "./BudgetSection";
+import { DeleteCategoryConfirm } from "./DeleteCategoryConfirm";
 import { CategoryGoalAdjuster, CategoryGoalRow } from "./CategoryGoalParts";
 
 interface CategoryBudgetsCardProps {
@@ -20,6 +21,8 @@ interface CategoryBudgetsCardProps {
   budget: number | null;
   isLoading: boolean;
   onSaveGoal: (category: string, amount: number, repeat: boolean) => void;
+  /** Abre o cartão de valor da categoria. */
+  onTypeGoal: (category: string) => void;
   /** Tira a meta da categoria no mês mostrado (a categoria e os gastos continuam). */
   onRemoveGoal: (category: string) => void;
   /** Cobre o que passou com a sobra de outra categoria, só no mês mostrado. */
@@ -56,6 +59,7 @@ export function CategoryBudgetsCard({
   budget,
   isLoading,
   onSaveGoal,
+  onTypeGoal,
   onRemoveGoal,
   onCover,
   onCategoryCreated,
@@ -78,19 +82,23 @@ export function CategoryBudgetsCard({
   };
   const withGoal = editing ? [...sorted.withGoal].sort((a, b) => position(a) - position(b)) : sorted.withGoal;
   const free = unassignedBudget(budget, items);
-  // Sem nenhuma meta ainda, ou com uma delas sendo criada, a lista aparece sem precisar do "Ver".
-  const showWithoutGoal =
-    isWithoutGoalOpen || withGoal.length === 0 || withoutGoal.some((item) => item.category === editing?.category);
+  // Sem nenhuma meta ainda, a lista aparece sem precisar do "Ver".
+  const showWithoutGoal = isWithoutGoalOpen || withGoal.length === 0;
 
   const open = (category: string) => setEditing({ category, order: withGoal.map((item) => item.category) });
   const close = () => setEditing(null);
+  // Fecha o ajuste ao digitar: ele guarda o valor de antes, e depois de salvar mostraria a meta antiga.
+  const typeGoal = (category: string) => {
+    close();
+    onTypeGoal(category);
+  };
 
   const renderRow = (item: CategoryBudgetItem, index: number) => {
     const isEditing = editing?.category === item.category;
     return (
       <View key={item.category} style={index > 0 && styles.divider}>
-        <CategoryGoalRow item={item} isOpen={isEditing} onPress={() => (isEditing ? close() : open(item.category))} />
-        {isEditing ? (
+        <CategoryGoalRow item={item} isOpen={isEditing} onPress={() => (isEditing ? close() : item.goal ? open(item.category) : typeGoal(item.category))} />
+        {isEditing && item.goal ? (
           <CategoryGoalAdjuster
             item={item}
             cover={coverSuggestion(item, items)}
@@ -99,7 +107,7 @@ export function CategoryBudgetsCard({
               onCover(item, suggestion);
             }}
             onSave={(amount, repeat) => onSaveGoal(item.category, amount, repeat)}
-            onClose={close}
+            onType={() => typeGoal(item.category)}
             onRemoveGoal={() => setGoalToRemove(item)}
             onDeleteCategory={item.id !== null ? () => setCategoryToDelete(item) : undefined}
           />
@@ -167,7 +175,7 @@ export function CategoryBudgetsCard({
         onSave={async (categoryName) => {
           setIsAddCategoryOpen(false);
           await onCategoryCreated();
-          open(categoryName);
+          typeGoal(categoryName);
         }}
       />
 
@@ -189,16 +197,8 @@ export function CategoryBudgetsCard({
         }}
       />
 
-      <ConfirmModal
-        visible={!!categoryToDelete}
-        title="Excluir categoria"
-        message={
-          categoryToDelete
-            ? `Excluir a categoria "${categoryToDelete.category}"? As transações e metas já registradas com ela continuam existindo, só deixam de aparecer atreladas a essa categoria.`
-            : ""
-        }
-        confirmLabel="Excluir"
-        destructive
+      <DeleteCategoryConfirm
+        category={categoryToDelete?.category ?? null}
         onCancel={() => setCategoryToDelete(null)}
         onConfirm={() => {
           if (categoryToDelete && categoryToDelete.id !== null) onDeleteCategory(categoryToDelete.id);

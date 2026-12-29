@@ -2,13 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
-import { AppButton, IconButton } from "../common/AppButton";
-import { FormError, FormField } from "../forms/FormField";
+import { IconButton } from "../common/AppButton";
 import { Pill } from "../forms/Pill";
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
 import { Text, makeStyles, useTheme } from "../../theme";
 import { usageLevel, usagePercent, type CoverSuggestion } from "../../utils/budget/monthBudget";
-import { formatCurrencyInput, formatShortCurrency, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
+import { formatShortCurrency } from "../../utils/currency";
 import { usageColor } from "./usageColor";
 
 /** Quanto os botões − e + mudam a meta por toque. */
@@ -20,42 +19,27 @@ interface CategoryGoalAdjusterProps {
   cover: CoverSuggestion | null;
   onCover: (suggestion: CoverSuggestion) => void;
   onSave: (amount: number, repeat: boolean) => void;
-  onClose: () => void;
+  /** Toque no valor: abre o cartão com o teclado. */
+  onType: () => void;
   onRemoveGoal: () => void;
   /** Ausente quando a categoria não existe na tabela (só aparece por causa de gastos antigos). */
   onDeleteCategory?: () => void;
 }
 
-/** O ajuste da meta, dentro da própria linha: − e +, valor digitado, média, repetir e "Cobrir com…". */
-export function CategoryGoalAdjuster({ item, cover, onCover, onSave, onClose, onRemoveGoal, onDeleteCategory }: CategoryGoalAdjusterProps) {
+/** O ajuste de uma meta que já existe, dentro da própria linha: − e +, média, repetir e "Cobrir com…". */
+export function CategoryGoalAdjuster({ item, cover, onCover, onSave, onType, onRemoveGoal, onDeleteCategory }: CategoryGoalAdjusterProps) {
   const styles = useAdjusterStyles();
   const { category, average } = item;
-  const hasGoal = item.goal !== null && item.goal > 0;
   // O valor fica aqui (e não só no item) para vários toques seguidos somarem sem esperar a releitura.
   const [amount, setAmount] = useState(item.goal ?? 0);
-  // Sem meta ainda, o padrão é repetir: a maioria dos gastos se repete todo mês.
-  const [repeat, setRepeat] = useState(hasGoal ? item.repeatMonthly : true);
-  /** Texto do campo enquanto digita; null = botões − e +. */
-  const [draft, setDraft] = useState<string | null>(hasGoal ? null : "");
-  const [error, setError] = useState<string | null>(null);
+  const [repeat, setRepeat] = useState(item.repeatMonthly);
 
   const change = (next: number, nextRepeat = repeat) => {
     if (next <= 0) return;
     setAmount(next);
     setRepeat(nextRepeat);
-    setDraft(null);
     onSave(next, nextRepeat);
   };
-  const saveDraft = () => {
-    const typed = parseCurrencyInput(draft ?? "");
-    if (typed === null || typed <= 0) {
-      setError(hasGoal ? 'Digite um valor maior que zero, ou use "Remover meta".' : "Digite o valor da meta.");
-      return;
-    }
-    onSave(typed, repeat);
-    onClose();
-  };
-
   return (
     <View style={styles.box}>
       {cover ? (
@@ -68,39 +52,19 @@ export function CategoryGoalAdjuster({ item, cover, onCover, onSave, onClose, on
         />
       ) : null}
 
-      {draft === null ? (
-        <View style={styles.stepper}>
-          <IconButton icon="remove" onPress={() => change(amount - STEP)} accessibilityLabel={`Diminuir a meta de ${category} em R$ ${STEP}`} />
-          <TouchableOpacity
-            style={styles.amount}
-            onPress={() => setDraft(toCurrencyInput(amount))}
-            accessibilityRole="button"
-            accessibilityLabel={`Digitar a meta de ${category}, ${formatShortCurrency(amount)}`}
-          >
-            <Text style={styles.amountText}>{`Meta ${formatShortCurrency(amount)}`}</Text>
-            <Ionicons name="create-outline" size={15} color={styles.icon.color} />
-          </TouchableOpacity>
-          <IconButton icon="add" onPress={() => change(amount + STEP)} accessibilityLabel={`Aumentar a meta de ${category} em R$ ${STEP}`} />
-        </View>
-      ) : (
-        <View style={styles.typing}>
-          <FormField
-            label="Meta do mês"
-            value={draft}
-            onChangeText={(text) => {
-              setError(null);
-              setDraft(formatCurrencyInput(text));
-            }}
-            keyboardType="numeric"
-            placeholder="0,00"
-            accessibilityLabel={`Valor da meta de ${category}`}
-            autoFocus
-            style={styles.field}
-          />
-          <AppButton size="sm" variant="primary" label="Salvar" onPress={saveDraft} accessibilityLabel={`Salvar meta de ${category}`} />
-        </View>
-      )}
-      <FormError message={error} />
+      <View style={styles.stepper}>
+        <IconButton icon="remove" onPress={() => change(amount - STEP)} accessibilityLabel={`Diminuir a meta de ${category} em R$ ${STEP}`} />
+        <TouchableOpacity
+          style={styles.amount}
+          onPress={onType}
+          accessibilityRole="button"
+          accessibilityLabel={`Digitar a meta de ${category}, ${formatShortCurrency(amount)}`}
+        >
+          <Text style={styles.amountText}>{`Meta ${formatShortCurrency(amount)}`}</Text>
+          <Ionicons name="create-outline" size={15} color={styles.icon.color} />
+        </TouchableOpacity>
+        <IconButton icon="add" onPress={() => change(amount + STEP)} accessibilityLabel={`Aumentar a meta de ${category} em R$ ${STEP}`} />
+      </View>
 
       <View style={styles.pills}>
         {average ? (
@@ -115,12 +79,12 @@ export function CategoryGoalAdjuster({ item, cover, onCover, onSave, onClose, on
           highlighted={repeat}
           checked={repeat}
           accessibilityLabel={`Repetir a meta de ${category} todo mês`}
-          onPress={() => (draft === null ? change(amount, !repeat) : setRepeat(!repeat))}
+          onPress={() => change(amount, !repeat)}
         />
       </View>
 
       <View style={styles.actions}>
-        {hasGoal ? <TextAction label="Remover meta" accessibilityLabel={`Remover meta de ${category}`} onPress={onRemoveGoal} /> : null}
+        <TextAction label="Remover meta" accessibilityLabel={`Remover meta de ${category}`} onPress={onRemoveGoal} />
         {onDeleteCategory ? (
           <TextAction label="Excluir categoria" accessibilityLabel={`Excluir categoria ${category}`} onPress={onDeleteCategory} />
         ) : null}
@@ -155,8 +119,6 @@ const useAdjusterStyles = makeStyles(({ colors }) => ({
   },
   amountText: { color: colors.textPrimary, fontSize: 16, fontWeight: "700" },
   icon: { color: colors.textMuted },
-  typing: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  field: { flex: 1, marginBottom: 0 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 24 },
   action: { paddingVertical: 10 },
@@ -169,7 +131,7 @@ interface CategoryGoalRowProps {
   onPress: () => void;
 }
 
-/** A linha de uma categoria: nome, quanto resta (ou passou) e a barra. O toque abre ou fecha o ajuste. */
+/** A linha de uma categoria: nome, quanto resta (ou passou) e a barra. O toque abre o ajuste (ou, sem meta, o cartão de valor). */
 export function CategoryGoalRow({ item, isOpen, onPress }: CategoryGoalRowProps) {
   const { colors } = useTheme();
   const styles = useRowStyles();

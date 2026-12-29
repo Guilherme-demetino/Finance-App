@@ -64,7 +64,6 @@ export function SavingsModalsContainer() {
       <SavingsDepositModal
         goal={depositGoal}
         onClose={() => setDepositGoal(null)}
-        formatCurrency={formatCurrencyInput}
         onConfirm={(goal, delta) => {
           setDepositGoal(null);
           handleChangeSavings(goal, delta);

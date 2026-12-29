@@ -946,5 +946,15 @@
       "Passou da meta? “Cobrir com…” usa a sobra de outra categoria, só neste mês, e dá para desfazer.",
       "As metas de economia viraram blocos com o botão Guardar. Toque num bloco para editar, ver a previsão completa ou excluir a meta."
     ]
+  },
+  {
+    "id": 100,
+    "date": "28/12/2026",
+    "title": "Valor da meta com teclado grande",
+    "items": [
+      "Definir a meta de uma categoria ou o orçamento do mês agora abre um cartão igual ao de lançar transação: valor grande, teclado próprio e Salvar sempre à vista.",
+      "Enquanto você digita, o cartão mostra quanto já gastou e quanto resta com aquele valor.",
+      "Guardar ou retirar dinheiro das metas de economia usa o mesmo cartão."
+    ]
   }
 ]
