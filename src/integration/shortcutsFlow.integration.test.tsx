@@ -7,7 +7,7 @@ import DashboardHomeScreen from "../app/dashboard/index";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { usePeriod } from "../context/PeriodContext";
-import { useTransactionForm } from "../context/TransactionFormContext";
+import { useTransactionActions, useTransactionForm } from "../context/TransactionFormContext";
 import { createAccount } from "../database/accounts";
 import { createDebt } from "../database/debts";
 import { resetDatabase } from "../database/sqlite";
@@ -60,11 +60,12 @@ const settle = () =>
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
 
-const seen = {} as { period: ReturnType<typeof usePeriod>; form: ReturnType<typeof useTransactionForm> };
+const seen = {} as { period: ReturnType<typeof usePeriod>; form: ReturnType<typeof useTransactionForm>; actions: ReturnType<typeof useTransactionActions> };
 function createProbe(target: typeof seen) {
   return function PeriodProbe() {
     target.period = usePeriod();
     target.form = useTransactionForm();
+    target.actions = useTransactionActions();
     return null;
   };
 }
@@ -137,9 +138,10 @@ describe("Análises", () => {
 });
 
 describe("Início", () => {
-  it("cada ação rápida abre o formulário no tipo certo; Recibo pede a câmera", async () => {
+  it("cada ação rápida abre o formulário no tipo certo", async () => {
     const tree = await mount(<DashboardHomeScreen />);
-    expect(textOf(tree)).toContain("Receita | Despesa | Transferir | Recibo");
+    expect(textOf(tree)).toContain("Receita | Despesa | Transferir");
+    expect(textOf(tree)).not.toContain("Recibo");
     await press(tree, "Nova receita");
     expect(seen.form.isTransactionModalOpen).toBe(true);
     expect(seen.form.transactionType).toBe("income");
@@ -149,7 +151,7 @@ describe("Início", () => {
     await press(tree, "Nova despesa");
     expect(seen.form.transactionType).toBe("expense");
 
-    await press(tree, "Fotografar recibo");
+    act(() => seen.actions.openFromShortcut("receipt"));
     expect(seen.form.scanOnOpen).toBe(true);
     expect(seen.form.transactionType).toBe("expense");
   });

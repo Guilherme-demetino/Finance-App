@@ -915,5 +915,13 @@
       "Nas parceladas e recorrentes, a ficha “Só esta” permite levar a mudança também para as próximas.",
       "A lixeira das categorias e contas que você criou fica em “Outras…” e na ficha da conta."
     ]
+  },
+  {
+    "id": 97,
+    "date": "28/12/2026",
+    "title": "Recibo fora por enquanto",
+    "items": [
+      "O atalho Recibo saiu do Início por enquanto. Ficam Receita, Despesa e Transferir."
+    ]
   }
 ]

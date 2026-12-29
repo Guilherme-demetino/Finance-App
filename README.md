@@ -6,7 +6,7 @@ App de finanças pessoais para Android, feito com [Expo](https://expo.dev). Tudo
 
 ## Funcionalidades
 
-- **Transações**: receitas e despesas com categoria, conta, recorrência mensal e parcelamento. Escaneie um recibo pela câmera (OCR no aparelho, sem internet) para preencher o formulário sozinho.
+- **Transações**: receitas e despesas com categoria, conta, recorrência mensal e parcelamento. Leitura de recibo pela câmera (OCR no aparelho, sem internet; sem botão no app por enquanto) para preencher o formulário sozinho.
 - **Múltiplas contas/carteiras**: saldo separado por conta, seletor global no topo do painel e transferência entre contas.
 - **Orçamento**: meta por categoria (com opção de repetir todo mês), alerta quando bate 80%/100%, comparação com o mês anterior e projeção de fechamento do mês.
 - **Cartões de crédito**: compras parceladas, faturas calculadas automaticamente, importação de fatura em PDF/CSV com dedupe.
