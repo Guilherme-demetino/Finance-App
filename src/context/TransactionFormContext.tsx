@@ -234,8 +234,8 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     setIsQuickForm(true);
     setEditingTransactionId(null);
     setScanOnOpen(false);
-    // Quase todo lançamento é uma despesa.
-    setTransactionType("expense");
+    // O "+" abre em Receita (escolha do Guilherme), na mesma ordem dos atalhos do Início.
+    setTransactionType("income");
     setTransactionTitle("");
     setTransactionAmount("");
     // Sem categoria de propósito: escolher é um dos três toques, e uma já marcada seria salva sem querer.
@@ -272,7 +272,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const openFromShortcut = useCallback(
     (shortcut: TransactionType | "receipt") => {
       openNewTransactionModal();
-      if (shortcut === "income") setTransactionType("income");
+      setTransactionType(shortcut === "income" ? "income" : "expense");
       if (shortcut === "receipt") {
         setIsQuickForm(false);
         setTransactionCategory("Alimentação");

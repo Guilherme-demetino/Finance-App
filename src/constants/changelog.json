@@ -887,5 +887,13 @@
       "A descrição agora é opcional: sem ela, o lançamento aparece com o nome da categoria.",
       "Para parcelar, repetir todo mês ou ler um recibo, toque em “Mais opções”: o formulário completo abre com o que você já digitou."
     ]
+  },
+  {
+    "id": 94,
+    "date": "28/12/2026",
+    "title": "O “+” abre em Receita",
+    "items": [
+      "O botão “+” agora começa em Receita. Para lançar uma despesa, toque em Despesa no topo do formulário ou use o atalho do Início."
+    ]
   }
 ]

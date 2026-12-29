@@ -114,7 +114,7 @@ describe("TransactionFormProvider", () => {
     expect(seen.form!.transactionTitle).toBe("");
     expect(seen.form!.transactionAmount).toBe("");
     expect(seen.form!.editingTransactionId).toBeNull();
-    expect(seen.form!.transactionType).toBe("expense");
+    expect(seen.form!.transactionType).toBe("income");
     expect(seen.form!.transactionDate).toBe("19/09/2026");
     expect(seen.form!.isTransactionModalOpen).toBe(true);
   });

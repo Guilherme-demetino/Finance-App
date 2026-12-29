@@ -153,6 +153,7 @@ describe("Início", () => {
     await press(tree, "Fotografar recibo");
     expect(seen.form.scanOnOpen).toBe(true);
     expect(seen.form.isQuickForm).toBe(false);
+    expect(seen.form.transactionType).toBe("expense");
     expect(seen.form.transactionCategory).toBe("Alimentação");
   });
 
