@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
@@ -12,27 +11,29 @@ import { useTitleSuggestions } from "../../hooks/useTitleSuggestions";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { TransactionType } from "../../types";
 import { categoryNames, topCategories } from "../../utils/categoryChoices";
-import { formatCurrency, parseCurrencyInput } from "../../utils/currency";
+import { parseCurrencyInput } from "../../utils/currency";
 import { formatDateToString, parseDateString } from "../../utils/dates";
 import { shortDay } from "../../utils/history/historyGroups";
+import { repeatLabel, saveLabel } from "../../utils/repeatLabel";
 import { AppButton } from "../common/AppButton";
 import { MoneyText } from "../common/MoneyText";
-import { ScalePressable } from "../common/ScalePressable";
 import { AccountModal } from "../forms/AccountModal";
 import { AmountKeypad } from "../forms/AmountKeypad";
 import { CalendarPicker } from "../forms/CalendarPicker";
 import { CategoryModal } from "../forms/CategoryModal";
 import { TypeTabs } from "../forms/ChoiceTabs";
 import { FormField } from "../forms/FormField";
+import { Pill } from "../forms/Pill";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { RepeatPanel } from "./RepeatPanel";
 import { TitleSuggestions } from "./TransactionFormParts";
 
 /** O que ocupa a parte de baixo: o teclado de valor ou, no lugar dele, a escolha que a pessoa abriu. */
-type Panel = "amount" | "title" | "category" | "account";
+type Panel = "amount" | "title" | "category" | "account" | "repeat";
 
 /**
  * Lançamento em três toques: valor, categoria e Salvar. Montado só enquanto está aberto, então sempre começa pelo
- * teclado. Parcelar, repetir e o resto ficam em "Mais opções", que abre o formulário completo com o que já foi digitado.
+ * teclado. Descrição, conta, parcelas e repetição ficam em fichas, e cada escolha ocupa o lugar do teclado.
  */
 export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
   const { colors } = useTheme();
@@ -94,6 +95,7 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
   const value = parseCurrencyInput(amount) ?? 0;
   const trimmedTitle = title.trim();
   const isReady = value > 0 && category !== "";
+  const repeat = repeatLabel(form, value);
   const hint =
     value <= 0
       ? "Digite o valor"
@@ -107,13 +109,12 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
       <View style={styles.footer}>
         <AmountKeypad value={amount} onChange={form.setTransactionAmount} />
         <AppButton
-          label={isReady ? `Salvar ${formatCurrency(value)}` : "Salvar"}
+          label={isReady ? saveLabel(form, value) : "Salvar"}
           variant={isReady ? "primary" : "secondary"}
           disabled={!isReady}
           onPress={form.handleSaveTransaction}
           style={isReady ? styles.save : undefined}
         />
-        <AppButton label="Mais opções: parcelar, repetir" variant="ghost" size="sm" onPress={form.openFullForm} />
       </View>
     ) : null;
 
@@ -167,6 +168,13 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
                 icon="wallet-outline"
                 accessibilityLabel={`Conta: ${account}`}
                 onPress={() => setPanel("account")}
+              />
+              <Pill
+                label={repeat ?? "Repetir"}
+                icon="repeat-outline"
+                highlighted={repeat !== null}
+                accessibilityLabel={repeat ? `Repetição: ${repeat}` : "Parcelar ou repetir"}
+                onPress={() => setPanel("repeat")}
               />
               <Pill
                 label={type === "income" ? "Já recebi" : "Já paguei"}
@@ -228,6 +236,8 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
             <Pill label="Nova" icon="add" accessibilityLabel="Nova conta" onPress={() => setIsCreatingAccount(true)} />
           </Choices>
         ) : null}
+
+        {panel === "repeat" ? <RepeatPanel onDone={showAmount} /> : null}
       </TopFormSheet>
 
       <CalendarPicker
@@ -276,37 +286,6 @@ function Choices({ label, onBack, children }: { label: string; onBack: () => voi
   );
 }
 
-interface PillProps {
-  label: string;
-  onPress: () => void;
-  icon?: keyof typeof Ionicons.glyphMap;
-  iconColor?: string;
-  selected?: boolean;
-  /** Presente = a ficha liga e desliga. */
-  checked?: boolean;
-  accessibilityLabel?: string;
-}
-
-function Pill({ label, onPress, icon, iconColor, selected = false, checked, accessibilityLabel }: PillProps) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <ScalePressable
-      style={[styles.pill, selected && styles.pillSelected]}
-      onPress={onPress}
-      hitSlop={4}
-      accessibilityRole={checked === undefined ? "button" : "checkbox"}
-      accessibilityState={checked === undefined ? { selected } : { checked }}
-      accessibilityLabel={accessibilityLabel ?? label}
-    >
-      {icon ? <Ionicons name={icon} size={15} color={iconColor ?? colors.textMuted} /> : null}
-      <Text style={[styles.pillText, selected && styles.pillTextSelected]} numberOfLines={1}>
-        {label}
-      </Text>
-    </ScalePressable>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
   // Os botões de tipo já trazem espaço embaixo; no cabeçalho ele sobra.
   tabs: { flex: 1, marginRight: 12, marginBottom: -20 },
@@ -316,21 +295,6 @@ const useStyles = makeStyles(({ colors }) => ({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   categories: { minHeight: 84, alignContent: "flex-start", marginBottom: 12 },
   choices: { marginBottom: 12 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 38,
-    maxWidth: "100%",
-    paddingHorizontal: 13,
-    borderRadius: 999,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pillSelected: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
-  pillText: { color: colors.textPrimary, fontSize: 13, fontWeight: "600", flexShrink: 1 },
-  pillTextSelected: { color: colors.background },
   footer: { gap: 10 },
   save: { backgroundColor: colors.income, borderColor: colors.income },
 }));

@@ -3,10 +3,9 @@ import { useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
 import { Text, useTheme } from "../../theme";
+import { REPEAT_COUNTS } from "../../utils/repeatLabel";
 import { FormField } from "../forms/FormField";
 
-const INSTALLMENT_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
-const RECURRING_MONTHS_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
 const MIN_INSTALLMENTS = 2;
 
 interface InstallmentRecurrenceFieldsProps {
@@ -132,7 +131,7 @@ export function InstallmentRecurrenceFields({
           style={{ marginTop: 12 }}
         >
           <View style={{ flexDirection: "row", gap: 8 }}>
-            {RECURRING_MONTHS_OPTIONS.map((n) => (
+            {REPEAT_COUNTS.map((n) => (
               <TouchableOpacity
                 key={n}
                 onPress={() => setRecurringMonths(n)}
@@ -167,7 +166,7 @@ export function InstallmentRecurrenceFields({
           style={{ marginTop: 12 }}
         >
           <View style={{ flexDirection: "row", gap: 8 }}>
-            {INSTALLMENT_OPTIONS.map((n) => (
+            {REPEAT_COUNTS.map((n) => (
               <TouchableOpacity
                 key={n}
                 onPress={() => {

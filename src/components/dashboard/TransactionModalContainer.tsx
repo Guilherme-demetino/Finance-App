@@ -3,7 +3,7 @@ import { useTransactionForm } from "../../context/TransactionFormContext";
 import { formatCurrencyInput } from "../../utils/currency";
 import { TransactionModal } from "../transactions/TransactionModal";
 
-/** Formulário completo (editar, recibo e "Mais opções"), ligado ao contexto do formulário. */
+/** Formulário completo (editar e recibo), ligado ao contexto do formulário. */
 export function TransactionModalContainer() {
   const {
     isTransactionModalOpen,

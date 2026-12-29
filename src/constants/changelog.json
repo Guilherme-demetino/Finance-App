@@ -895,5 +895,14 @@
     "items": [
       "O botão “+” agora começa em Receita. Para lançar uma despesa, toque em Despesa no topo do formulário ou use o atalho do Início."
     ]
+  },
+  {
+    "id": 95,
+    "date": "28/12/2026",
+    "title": "Parcelar e repetir no formulário novo",
+    "items": [
+      "A ficha “Repetir” abre as parcelas e a repetição todo mês ali mesmo, sem passar para o formulário antigo.",
+      "Depois de escolher, a ficha e o botão Salvar mostram o resultado, como “3x de R$ 400,00”."
+    ]
   }
 ]

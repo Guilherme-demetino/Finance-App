@@ -10,7 +10,7 @@ import { createCategory } from "../database/categories";
 import { resetDatabase } from "../database/sqlite";
 import { createTransaction, getAllTransactions } from "../database/transactions";
 import { createSqlJsDatabase } from "../test/sqliteFake";
-import { formatDateToString } from "../utils/dates";
+import { addMonthsToDateString, formatDateToString } from "../utils/dates";
 
 /** Integração do lançamento rápido: do toque no teclado até o banco em memória. */
 const mockState: { db: unknown } = { db: null };
@@ -144,11 +144,11 @@ it("a descrição usa o lugar do teclado, sugere e o voltar do Android só fecha
   });
   await open();
   await press("Adicionar descrição");
-  expect(text()).not.toContain("Mais opções: parcelar, repetir");
+  expect(text()).not.toContain("Já paguei");
   // O Android chama o último registrado primeiro.
   act(() => void handlers[handlers.length - 1](back));
   expect(seen.form.isTransactionModalOpen).toBe(true);
-  expect(text()).toContain("Mais opções: parcelar, repetir");
+  expect(text()).toContain("Já paguei");
 
   await press("Adicionar descrição");
   await act(async () => tree.root.findByType(TextInput).props.onChangeText("ub"));
@@ -161,17 +161,42 @@ it("a descrição usa o lugar do teclado, sugere e o voltar do Android só fecha
   jest.restoreAllMocks();
 });
 
-it("“Mais opções” leva tudo para o formulário completo, que também salva sem título", async () => {
-  await open("income");
-  await press("1", "00", "00", "Investimentos", "Mais opções: parcelar, repetir");
+it("parcelar pela ficha Repetir: mostra a parcela, a última data e grava a série", async () => {
+  await open();
+  await press("1", "2", "00", "00", "Lazer", "Parcelar ou repetir", "Parcelar", "3x");
+  expect(text()).toContain("3x de R$ 400,00");
+  expect(text()).toContain(`A última parcela cai em ${addMonthsToDateString(today(), 2)}.`);
+  await press("Pronto");
+  expect(button("Repetição: 3x de R$ 400,00")).toBeTruthy();
+  await press("Salvar 3x de R$ 400,00");
   await settle();
-  expect(text()).toContain("Nova transação");
-  expect(text()).not.toContain("Outras…");
-  expect(tree.root.findAllByType(TextInput).map((input) => input.props.value)).toContain("100,00");
 
-  await press("Salvar transação");
+  const saved = await getAllTransactions();
+  expect(saved.map((row) => row.amount)).toEqual([400, 400, 400]);
+  expect(saved.map((row) => row.date)).toContain(addMonthsToDateString(today(), 2));
+});
+
+it("“Outro” aceita qualquer número de parcelas e continua escolhido ao voltar", async () => {
+  await open();
+  await press("9", "00", "00", "Lazer", "Parcelar ou repetir", "Parcelar", "Outro");
+  await act(async () => tree.root.findByType(TextInput).props.onChangeText("36"));
+  await press("Pronto", "Repetição: 36x de R$ 25,00");
+  expect(tree.root.findByType(TextInput).props.value).toBe("36");
+  await press("12x");
+  expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+  expect(seen.form.installmentCount).toBe(12);
+});
+
+it("todo mês e parcelar não se misturam, e “Uma vez” desfaz os dois", async () => {
+  await open("income");
+  await press("5", "00", "00", "Salário", "Parcelar ou repetir", "Parcelar", "Todo mês", "6 meses");
+  expect(seen.form).toMatchObject({ isRecurring: true, recurringMonths: 6, installmentCount: 1 });
+  await press("Uma vez", "Pronto");
+  expect(seen.form).toMatchObject({ isRecurring: false, installmentCount: 1 });
+
+  await press("Parcelar ou repetir", "Todo mês", "6 meses", "Pronto", "Salvar R$ 500,00 por 6 meses");
   await settle();
-  expect(await getAllTransactions()).toMatchObject([{ description: "Investimentos", amount: 100, type: "income" }]);
+  expect(await getAllTransactions()).toHaveLength(6);
 });
 
 it("editar abre direto o formulário completo", async () => {

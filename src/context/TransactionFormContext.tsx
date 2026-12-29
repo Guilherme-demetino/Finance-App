@@ -30,10 +30,8 @@ import { logError } from "../utils/logger";
 interface TransactionFormContextValue {
   isTransactionModalOpen: boolean;
   setIsTransactionModalOpen: (value: boolean) => void;
-  /** Lançamento novo no formulário rápido; editar, Recibo e "Mais opções" usam o completo. */
+  /** Lançamento novo no formulário rápido; editar e Recibo usam o completo. */
   isQuickForm: boolean;
-  /** "Mais opções": troca para o completo com tudo o que já foi digitado. */
-  openFullForm: () => void;
   editingTransactionId: string | null;
   setEditingTransactionId: (value: string | null) => void;
   transactionType: TransactionType;
@@ -282,10 +280,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     [openNewTransactionModal],
   );
   const clearScanOnOpen = useCallback(() => setScanOnOpen(false), []);
-  const openFullForm = () => {
-    if (!transactionCategory) setTransactionCategory(transactionType === "income" ? "Salário" : "Alimentação");
-    setIsQuickForm(false);
-  };
 
   const actions = useMemo(
     () => ({ handleOpenEditTransaction, openNewTransactionModal, openFromShortcut }),
@@ -296,7 +290,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     isTransactionModalOpen,
     setIsTransactionModalOpen,
     isQuickForm,
-    openFullForm,
     editingTransactionId,
     setEditingTransactionId,
     transactionType,
