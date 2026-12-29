@@ -24,6 +24,7 @@ import type {
   TransactionRepeatMode,
   TransactionRow,
 } from "../types";
+import { isBudgetExpense } from "../utils/budget/monthBudget";
 import { getMonthNumber } from "../utils/dates";
 import { logError } from "../utils/logger";
 import { notifyCardsChanged } from "../services/cardsEvents";
@@ -113,7 +114,7 @@ async function loadPeriodData(
   return {
     transactions: monthTransactions,
     monthExpenses: enriched.filter(
-      (item) => item.type === "expense" && !item.transfer_group_id && item.date.includes(`/${monthNumber}/${selectedYear}`),
+      (item) => isBudgetExpense(item) && item.date.includes(`/${monthNumber}/${selectedYear}`),
     ),
     unpaidTransactions,
     totalIncome: income,
@@ -187,7 +188,8 @@ export function useTransactions(
     editingId: number | null,
     data: TransactionInput,
     repeatMode: TransactionRepeatMode = { kind: "single" },
-  ) => {
+  ): Promise<number | null> => {
+    let createdId: number | null = null;
     if (editingId) {
       // Editar afeta só essa ocorrência, a não ser que a pessoa peça "esta e as próximas".
       await (repeatMode.kind === "following" ? updateTransactionAndFollowing : updateTransaction)(editingId, data);
@@ -196,11 +198,13 @@ export function useTransactions(
     } else if (repeatMode.kind === "installment") {
       await createInstallmentTransactions(data, repeatMode.count);
     } else {
-      await createTransaction(data);
+      createdId = await createTransaction(data);
     }
     await refresh();
     // Editar uma despesa que é compra de cartão também muda a compra: a tela de cartões relê.
     if (editingId) notifyCardsChanged();
+    // Só um lançamento novo e avulso tem um id para devolver (ver o "Desfazer" das dívidas).
+    return createdId;
   };
 
   // Depois de mandar para a Lixeira: relê e oferece "Desfazer".

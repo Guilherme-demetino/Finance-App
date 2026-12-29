@@ -7,7 +7,7 @@ import { formatCurrencyInput } from "../../utils/currency";
 import { CardFormModal } from "../creditCards/CardFormModal";
 import { PurchaseFormModal } from "../creditCards/PurchaseFormModal";
 import { DebtModal } from "../debts/DebtModal";
-import { SettleDebtModal } from "../debts/SettleDebtModal";
+import { SettleDebtSheet } from "../debts/SettleDebtSheet";
 import { OnboardingInstallmentModal } from "../onboarding/OnboardingInstallmentModal";
 import { OnboardingRecurringModal } from "../onboarding/OnboardingRecurringModal";
 import { SavingsDepositModal } from "../savings/SavingsDepositModal";
@@ -94,60 +94,43 @@ it("editar dívida: abre preenchida; o total não pode ficar abaixo do que já f
   });
 });
 
-describe("quitar dívida", () => {
-  it("confirma na conta escolhida, e começa na padrão", async () => {
-    const onConfirm = jest.fn();
-    mount(<SettleDebtModal debt={DEBT} onCancel={jest.fn()} onConfirm={onConfirm} />);
-    expect(screenText()).toMatch(/Receber de João: .*150,00/);
-    await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal", 150);
-    await press("Poupança");
-    await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Poupança", 150);
-  });
-
+describe("quitar dívida com outro valor", () => {
   it("aceita só uma parte do que falta, nunca zero nem a mais", async () => {
     const onConfirm = jest.fn();
-    mount(<SettleDebtModal debt={{ ...DEBT, paid_amount: 50 }} onCancel={jest.fn()} onConfirm={onConfirm} />);
-    expect(screenText()).toMatch(/Receber de João: .*100,00/);
-    type("0,00", "10001");
-    await press("Confirmar");
-    type("0,00", "");
-    await press("Confirmar");
-    expect(onConfirm).not.toHaveBeenCalled();
-    type("0,00", "3050");
-    expect(screenText()).toMatch(/Ainda vão faltar .*69,50/);
-    await press("Confirmar");
-    expect(onConfirm).toHaveBeenCalledWith("Conta principal", 30.5);
+    mount(<SettleDebtSheet debt={{ ...DEBT, paid_amount: 50 }} account="Poupança" onClose={jest.fn()} onConfirm={onConfirm} />);
+    expect(screenText()).toContain("Quanto João te pagou?");
+    expect(screenText()).toContain("Falta R$ 100 · entra em Poupança");
+    const save = () => tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === "Confirmar recebimento")!;
+    expect(save().props.disabled).toBe(true);
+
+    for (const key of ["1", "0", "0", "0", "1"]) await press(key);
+    expect(screenText()).toContain("Passa do que falta (R$ 100)");
+    expect(save().props.disabled).toBe(true);
+
+    for (let i = 0; i < 5; i++) act(() => tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === "Apagar")!.props.onPress());
+    for (const key of ["3", "0", "5", "0"]) await press(key);
+    expect(screenText()).toContain("Ainda vai faltar R$ 69,50");
+    await press("Recebi R$ 30,50");
+    expect(onConfirm).toHaveBeenCalledWith(30.5);
   });
 
-  it("outra dívida volta para a conta padrão; cancelar não confirma", async () => {
-    const onConfirm = jest.fn();
-    const onCancel = jest.fn();
-    const element = (debt: DebtRow | null) => <SettleDebtModal debt={debt} onCancel={onCancel} onConfirm={onConfirm} />;
-    mount(element(DEBT));
-    await press("Poupança");
-    await press("Cancelar");
-    expect(onCancel).toHaveBeenCalledTimes(1);
-    expect(onConfirm).not.toHaveBeenCalled();
-    act(() => tree.update(element(null)));
-    expect(tree.toJSON()).toBeNull();
-    act(() => tree.update(element({ ...DEBT, id: 4, type: "borrowed" })));
-    expect(screenText()).toContain("Pagar a João");
-    await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Conta principal", 150);
+  it("dívida sua: fala em pagar, e o valor cheio quita", async () => {
+    mount(<SettleDebtSheet debt={{ ...DEBT, type: "borrowed" }} account="Poupança" onClose={jest.fn()} onConfirm={jest.fn()} />);
+    expect(screenText()).toContain("Quanto você pagou a João?");
+    for (const key of ["1", "5", "0", "00"]) await press(key);
+    expect(screenText()).toContain("Quita a dívida · sai de Poupança");
   });
+});
 
-  it("conta criada na hora já fica escolhida", async () => {
-    const onConfirm = jest.fn();
-    mount(<SettleDebtModal debt={DEBT} onCancel={jest.fn()} onConfirm={onConfirm} />);
-    await press("Nova");
-    type("Ex: Carteira, Nubank, Poupança", "Inter");
-    await press("Salvar conta");
-    expect(mockRefresh).toHaveBeenCalled();
-    await press("Confirmar");
-    expect(onConfirm).toHaveBeenLastCalledWith("Inter", 150);
-  });
+it("escolher conta: a conta criada na hora já fica escolhida", async () => {
+  const onConfirm = jest.fn();
+  mount(<AccountChoiceModal title="Importar" message="2 novas" confirmLabel="Importar agora" onCancel={jest.fn()} onConfirm={onConfirm} />);
+  await press("Nova");
+  type("Ex: Carteira, Nubank, Poupança", "Inter");
+  await press("Salvar conta");
+  expect(mockRefresh).toHaveBeenCalled();
+  await press("Importar agora");
+  expect(onConfirm).toHaveBeenLastCalledWith("Inter");
 });
 
 it("importar extrato: mostra o resumo e importa na conta escolhida", async () => {

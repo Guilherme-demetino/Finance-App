@@ -490,6 +490,33 @@ describe("fluxo de dívidas e orçamento (interface + dados + banco)", () => {
     expect(seen.transactions.totalIncome).toBe(90);
   });
 
+  it("desfazer um pagamento devolve a dívida e tira o lançamento; pagar dívida não conta no orçamento", async () => {
+    await mountApp();
+    await act(async () => {
+      await seen.debts.handleAddDebt({ person: "Caio", amount: 100, type: "borrowed", description: null, date: today(), dueDate: null });
+    });
+    await settle();
+    const pay = async (amount?: number) => {
+      await act(async () => {
+        await seen.debts.handleSettleDebt(seen.debts.pendingDebts[0], "Conta principal", amount);
+      });
+      await settle();
+    };
+
+    await pay(40);
+    await pay();
+    expect(seen.debts.pendingDebts).toHaveLength(0);
+    expect(seen.transactions.totalExpense).toBe(100);
+    expect(seen.budget.budgetSpent).toBe(0);
+
+    // Desfaz só o último: a parte de antes continua paga e lançada.
+    await act(async () => seen.alert.toast?.onUndo?.());
+    await settle();
+    expect(seen.debts.pendingDebts[0]).toMatchObject({ paid_amount: 40, status: "pending", settled_date: null });
+    expect(seen.debts.totalToPay).toBe(60);
+    expect(seen.transactions.totalExpense).toBe(40);
+  });
+
   it("quitar numa conta específica: a transação criada entra nela; cancelar não cria nada", async () => {
     await mountApp();
     await act(async () => {
@@ -505,8 +532,8 @@ describe("fluxo de dívidas e orçamento (interface + dados + banco)", () => {
     await settle();
     const debt = seen.debts.pendingDebts[0];
 
-    act(() => seen.debts.requestSettleDebt(debt));
-    expect(seen.debts.pendingSettleDebt).toEqual(debt);
+    act(() => seen.debts.requestSettleDebt(debt, "Poupança"));
+    expect(seen.debts.pendingSettleDebt).toEqual({ debt, account: "Poupança" });
 
     act(() => seen.debts.cancelSettleDebt());
     expect(seen.debts.pendingSettleDebt).toBeNull();

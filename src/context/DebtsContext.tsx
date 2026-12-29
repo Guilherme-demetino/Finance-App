@@ -4,7 +4,7 @@ import type { DebtInput, DebtUpdate } from "../database/debts";
 import { useDebts } from "../hooks/useDebts";
 import type { DebtRow, TransactionType } from "../types";
 import { formatCurrency } from "../utils/currency";
-import { debtRemaining } from "../utils/debts";
+import { DEBT_CATEGORY, debtRemaining } from "../utils/debts";
 import { logError } from "../utils/logger";
 import { useAlert } from "./AlertContext";
 import { useToday } from "./PeriodContext";
@@ -26,11 +26,11 @@ interface DebtsContextValue {
   editingDebt: DebtRow | null;
   setEditingDebt: (debt: DebtRow | null) => void;
   handleEditDebt: (id: number, data: DebtUpdate) => Promise<void>;
-  /** A dívida esperando a escolha do valor e da conta antes de registrar o pagamento (ver requestSettleDebt). */
-  pendingSettleDebt: DebtRow | null;
-  requestSettleDebt: (debt: DebtRow) => void;
+  /** A dívida (e a conta já escolhida) esperando a pessoa digitar quanto foi pago. */
+  pendingSettleDebt: { debt: DebtRow; account: string } | null;
+  requestSettleDebt: (debt: DebtRow, account: string) => void;
   cancelSettleDebt: () => void;
-  /** Sem valor, quita o que falta; com um valor menor, registra só essa parte. */
+  /** Sem valor, quita o que falta; com um valor menor, registra só essa parte. O aviso oferece "Desfazer". */
   handleSettleDebt: (debt: DebtRow, account: string, amount?: number) => Promise<void>;
   handleDeleteDebt: (id: number) => Promise<void>;
 }
@@ -52,14 +52,14 @@ function buildSettlementTransaction(debt: DebtRow, amount: number, date: string,
       ? `Recebimento de ${debt.person}`
       : `Pagamento a ${debt.person}`,
     type,
-    category: "Empréstimos",
+    category: DEBT_CATEGORY,
     account,
   };
 }
 
 export function DebtsProvider({ children }: { children: ReactNode }) {
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
-  const { saveTransaction } = useTransactionsMutations();
+  const { saveTransaction, refreshTransactions } = useTransactionsMutations();
   const { showAlert, showToast } = useAlert();
 
   const {
@@ -71,11 +71,12 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
     addDebt,
     editDebt,
     payDebt,
+    undoPayment,
     removeDebt,
   } = useDebts();
   const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
   const [editingDebt, setEditingDebt] = useState<DebtRow | null>(null);
-  const [pendingSettleDebt, setPendingSettleDebt] = useState<DebtRow | null>(null);
+  const [pendingSettleDebt, setPendingSettleDebt] = useState<{ debt: DebtRow; account: string } | null>(null);
 
   const handleAddDebt = async (data: DebtInput) => {
     try {
@@ -97,8 +98,18 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const requestSettleDebt = (debt: DebtRow) => setPendingSettleDebt(debt);
+  const requestSettleDebt = (debt: DebtRow, account: string) => setPendingSettleDebt({ debt, account });
   const cancelSettleDebt = () => setPendingSettleDebt(null);
+
+  const undoSettle = async (id: number, amount: number, transactionId: number | null) => {
+    try {
+      await undoPayment(id, amount, transactionId);
+      await refreshTransactions();
+    } catch (error) {
+      logError("Erro ao desfazer o pagamento:", error);
+      showAlert("Erro", "Não foi possível desfazer o pagamento.");
+    }
+  };
 
   const handleSettleDebt = async (debt: DebtRow, account: string, amount: number = debtRemaining(debt)) => {
     const left = debtRemaining({ amount: debtRemaining(debt), paid_amount: amount });
@@ -108,9 +119,9 @@ export function DebtsProvider({ children }: { children: ReactNode }) {
       await payDebt(debt.id, amount, todayStr);
 
       // Só a partir de agora o valor entra no saldo.
-      await saveTransaction(null, buildSettlementTransaction(debt, amount, todayStr, account));
+      const transactionId = await saveTransaction(null, buildSettlementTransaction(debt, amount, todayStr, account));
 
-      showToast(done);
+      showToast(done, () => void undoSettle(debt.id, amount, transactionId));
     } catch (error) {
       logError("Erro ao quitar dívida:", error);
       showAlert("Erro", "Não foi possível registrar o pagamento.");

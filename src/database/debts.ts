@@ -53,6 +53,22 @@ export async function registerDebtPayment(id: number, amount: number, date: stri
   );
 }
 
+/**
+ * Desfaz um pagamento: a dívida volta a dever esse valor e o lançamento criado some de vez (na Lixeira, restaurar
+ * contaria o dinheiro sem abater a dívida).
+ */
+export async function undoDebtPayment(id: number, amount: number, transactionId: number | null): Promise<void> {
+  const db = await getDatabase();
+  db.withTransactionSync(() => {
+    db.runSync(
+      "UPDATE debts SET paid_amount = MAX(0, ROUND(paid_amount - ?, 2)), status = 'pending', settled_date = NULL WHERE id = ?",
+      amount,
+      id,
+    );
+    if (transactionId !== null) db.runSync("DELETE FROM transactions WHERE id = ?", transactionId);
+  });
+}
+
 export async function deleteDebt(id: number): Promise<void> {
   const db = await getDatabase();
   await db.runAsync("DELETE FROM debts WHERE id = ?", [id]);

@@ -1,5 +1,5 @@
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
-import { coverSuggestion, monthlyAverages, monthPace, splitByGoal, unassignedBudget, usageLevel, usagePercent } from "./monthBudget";
+import { coverSuggestion, isBudgetExpense, monthlyAverages, monthPace, splitByGoal, unassignedBudget, usageLevel, usagePercent } from "./monthBudget";
 
 const item = (category: string, spent: number, goal: number | null): CategoryBudgetItem => ({
   id: 1,
@@ -8,6 +8,13 @@ const item = (category: string, spent: number, goal: number | null): CategoryBud
   spent,
   goal,
   repeatMonthly: false,
+});
+
+it("o orçamento não soma receitas, transferências nem acerto de dívidas", () => {
+  expect(isBudgetExpense({ type: "expense", category_id: "Lazer" })).toBe(true);
+  expect(isBudgetExpense({ type: "income", category_id: "Lazer" })).toBe(false);
+  expect(isBudgetExpense({ type: "expense", category_id: "Lazer", transfer_group_id: "t1" })).toBe(false);
+  expect(isBudgetExpense({ type: "expense", category_id: "Empréstimos" })).toBe(false);
 });
 
 describe("monthPace", () => {

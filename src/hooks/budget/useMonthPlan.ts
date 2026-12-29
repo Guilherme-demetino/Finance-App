@@ -6,8 +6,11 @@ import { getBudget } from "../../database/budgets";
 import { getAllCategories } from "../../database/categories";
 import { getCategoryBudgets } from "../../database/categoryBudgets";
 import { getTransactionsByMonth } from "../../database/transactions";
+import type { TransactionRow } from "../../types";
+import { isBudgetExpense } from "../../utils/budget/monthBudget";
 import { buildMonthPlan, type MonthPlan, type PlanMonth } from "../../utils/budget/monthPlan";
 import { getMonthNumber, getPreviousMonth, MONTH_NAMES } from "../../utils/dates";
+import { isDebtTransaction } from "../../utils/debts";
 import { logError } from "../../utils/logger";
 import { DEFAULT_CATEGORY_COLORS } from "../useTransactions";
 
@@ -36,8 +39,7 @@ async function loadMonthPlan(target: PlanMonth): Promise<MonthPlan | null> {
     getBudget(getMonthNumber(last.month), last.year),
     Promise.all(periods.map(({ month, year }) => getTransactionsByMonth(getMonthNumber(month), year))),
   ]);
-  const only = (type: "expense" | "income") =>
-    months.map((rows) => rows.filter((row) => row.type === type && !row.transfer_group_id));
+  const isIncome = (row: TransactionRow) => row.type === "income" && !row.transfer_group_id && !isDebtTransaction(row);
 
   return buildMonthPlan({
     target,
@@ -51,8 +53,8 @@ async function loadMonthPlan(target: PlanMonth): Promise<MonthPlan | null> {
     lastGoals,
     targetGoals,
     lastBudget,
-    expenses: only("expense"),
-    incomes: only("income"),
+    expenses: months.map((rows) => rows.filter(isBudgetExpense)),
+    incomes: months.map((rows) => rows.filter(isIncome)),
   });
 }
 

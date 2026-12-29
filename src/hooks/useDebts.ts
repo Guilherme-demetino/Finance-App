@@ -4,6 +4,7 @@ import {
   deleteDebt,
   getAllDebts,
   registerDebtPayment,
+  undoDebtPayment,
   updateDebt,
   type DebtInput,
   type DebtUpdate,
@@ -65,6 +66,11 @@ export function useDebts() {
     await refreshDebts();
   };
 
+  const undoPayment = async (id: number, amount: number, transactionId: number | null) => {
+    await undoDebtPayment(id, amount, transactionId);
+    await refreshDebts();
+  };
+
   const removeDebt = async (id: number) => {
     await deleteDebt(id);
     await refreshDebts();
@@ -86,6 +92,7 @@ export function useDebts() {
     addDebt,
     editDebt,
     payDebt,
+    undoPayment,
     removeDebt,
   };
 }

@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native";
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { ScalePressable } from "../common/ScalePressable";
+import { useDebtsContext } from "../../context/DebtsContext";
 import { useScrollY } from "../../context/DashboardUiContext";
 import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useFabLayout } from "../../hooks/useFabLayout";
@@ -12,16 +13,28 @@ import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { useTheme } from "../../theme";
 import { FAB_SHOWN, nextFabScroll } from "../../utils/fabScroll";
 
-/** Botão "+" flutuante; no Início dá lugar às ações rápidas. Só usa as ações (estáveis), então nunca re-renderiza por dados. */
+/** Botão "+" flutuante; no Início dá lugar às ações rápidas, e em Dívidas cria uma dívida. */
 export function NewTransactionFab() {
   const { isVisible, bottom } = useFabLayout();
-  return isVisible ? <Fab bottom={bottom} /> : null;
+  const pathname = usePathname();
+  if (!isVisible) return null;
+  return pathname === "/dashboard/debts" ? <DebtFab bottom={bottom} /> : <TransactionFab bottom={bottom} />;
 }
 
-function Fab({ bottom }: { bottom: number }) {
+// Só usa as ações (estáveis), então nunca re-renderiza por dados.
+function TransactionFab({ bottom }: { bottom: number }) {
+  const { openNewTransactionModal } = useTransactionActions();
+  return <Fab bottom={bottom} label="Nova transação" onPress={openNewTransactionModal} />;
+}
+
+function DebtFab({ bottom }: { bottom: number }) {
+  const { setIsDebtModalOpen } = useDebtsContext();
+  return <Fab bottom={bottom} label="Nova dívida" onPress={() => setIsDebtModalOpen(true)} />;
+}
+
+function Fab({ bottom, label, onPress }: { bottom: number; label: string; onPress: () => void }) {
   const { colors } = useTheme();
   const styles = useDashboardStyles();
-  const { openNewTransactionModal } = useTransactionActions();
   const pathname = usePathname();
   const scrollY = useScrollY();
   const scroll = useSharedValue(FAB_SHOWN);
@@ -46,9 +59,9 @@ function Fab({ bottom }: { bottom: number }) {
     <Animated.View style={[styles.fab, { bottom }, animated]}>
       <ScalePressable
         style={fabStyles.button}
-        onPress={openNewTransactionModal}
+        onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel="Nova transação"
+        accessibilityLabel={label}
       >
         <Ionicons name="add" size={28} color={colors.background} />
       </ScalePressable>

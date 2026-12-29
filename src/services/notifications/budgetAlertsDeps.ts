@@ -5,6 +5,7 @@ import { getMeta, setMeta } from "../../database/appMeta";
 import { getBudget } from "../../database/budgets";
 import { getCategoryBudgets } from "../../database/categoryBudgets";
 import { getTransactionsByMonth } from "../../database/transactions";
+import { isBudgetExpense } from "../../utils/budget/monthBudget";
 import type { BudgetAlertDeps, BudgetAlertNotifier } from "./budgetAlerts";
 
 const CHANNEL_ID = "budget-alerts";
@@ -57,8 +58,7 @@ export const realBudgetAlertDeps: BudgetAlertDeps = {
       getBudget(month, year),
     ]);
     return {
-      // Transferência entre contas não é gasto de verdade: fora do alerta de orçamento.
-      expenses: transactions.filter((row) => row.type === "expense" && !row.transfer_group_id),
+      expenses: transactions.filter(isBudgetExpense),
       goals,
       budget,
     };

@@ -9,7 +9,7 @@ import {
 } from "../../database/categoryBudgets";
 import type { EnrichedTransaction } from "../../types";
 import { getTransactionsByMonth } from "../../database/transactions";
-import { monthlyAverages, type CoverSuggestion } from "../../utils/budget/monthBudget";
+import { isBudgetExpense, monthlyAverages, type CoverSuggestion } from "../../utils/budget/monthBudget";
 import { getMonthNumber, getPreviousMonth } from "../../utils/dates";
 import { DEFAULT_CATEGORY_COLORS } from "../useTransactions";
 import { logError } from "../../utils/logger";
@@ -38,7 +38,7 @@ async function loadAverages(selectedMonth: string, selectedYear: string): Promis
     periods.push(period);
   }
   const months = await Promise.all(periods.map(({ month, year }) => getTransactionsByMonth(getMonthNumber(month), year)));
-  return monthlyAverages(months.map((rows) => rows.filter((row) => row.type === "expense" && !row.transfer_group_id)));
+  return monthlyAverages(months.map((rows) => rows.filter(isBudgetExpense)));
 }
 
 async function buildCategoryBudgets(

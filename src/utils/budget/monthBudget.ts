@@ -1,5 +1,11 @@
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
+import { isDebtTransaction } from "../debts";
 import { WARNING_THRESHOLD } from "./alerts";
+
+/** O que o orçamento, as metas e as médias somam: despesas, sem transferências entre contas nem acerto de dívidas. */
+export function isBudgetExpense(row: { type: string; transfer_group_id?: string | null; category_id: string }): boolean {
+  return row.type === "expense" && !row.transfer_group_id && !isDebtTransaction(row);
+}
 
 /** Onde o mês mostrado está em relação a hoje. Fora do mês atual não há "por dia" nem marca de hoje. */
 export type MonthPace =

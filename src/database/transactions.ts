@@ -167,11 +167,12 @@ export interface TransactionInput {
   paid?: boolean;
 }
 
+/** Cria a transação e devolve o id dela. */
 export async function createTransaction(
   data: TransactionInput,
-): Promise<void> {
+): Promise<number> {
   const db = await getDatabase();
-  db.runSync(
+  const { lastInsertRowId } = db.runSync(
     "INSERT INTO transactions (amount, date, description, type, category_id, account, paid) VALUES (?, ?, ?, ?, ?, ?, ?)",
     data.amount,
     data.date,
@@ -181,6 +182,7 @@ export async function createTransaction(
     resolveAccount(data.account),
     resolvePaid(data.paid, data.date),
   );
+  return lastInsertRowId;
 }
 
 /** Marca (ou desmarca) uma transação como paga/recebida. */

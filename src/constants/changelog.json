@@ -985,5 +985,17 @@
       "Comece pela média dos últimos 3 meses ou repita o mês anterior, ajuste os valores e veja quanto sobra da sua renda.",
       "Só o mês escolhido muda, e dá para desfazer."
     ]
+  },
+  {
+    "id": 104,
+    "date": "29/12/2026",
+    "title": "Dívidas mais fáceis de ler",
+    "items": [
+      "Cada dívida diz quem deve a quem e quanto falta, com as atrasadas primeiro. Use as abas para ver só o que te devem ou só o que você deve.",
+      "“Recebi” e “Paguei” abrem no próprio cartão: tudo, metade ou outro valor, na conta que você escolher. Se errar, toque em “Desfazer”.",
+      "“Lembrar” prepara uma mensagem para mandar pelo WhatsApp ou outro app.",
+      "Em Dívidas, o botão + cria uma dívida. Editar e excluir ficam nos três pontinhos.",
+      "Pagar uma dívida não conta mais como gasto no Orçamento."
+    ]
   }
 ]

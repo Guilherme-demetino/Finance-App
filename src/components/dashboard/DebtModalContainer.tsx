@@ -2,7 +2,7 @@ import { useDebtsContext } from "../../context/DebtsContext";
 import { useToday } from "../../context/PeriodContext";
 import { formatCurrencyInput } from "../../utils/currency";
 import { DebtModal } from "../debts/DebtModal";
-import { SettleDebtModal } from "../debts/SettleDebtModal";
+import { SettleDebtSheet } from "../debts/SettleDebtSheet";
 
 export function DebtModalContainer() {
   const {
@@ -43,15 +43,16 @@ export function DebtModalContainer() {
         }}
       />
 
-      <SettleDebtModal
-        debt={pendingSettleDebt}
-        onCancel={cancelSettleDebt}
-        onConfirm={(account, amount) => {
-          const debt = pendingSettleDebt;
-          cancelSettleDebt();
-          if (debt) handleSettleDebt(debt, account, amount);
-        }}
-      />
+      {pendingSettleDebt ? (
+        <SettleDebtSheet
+          {...pendingSettleDebt}
+          onClose={cancelSettleDebt}
+          onConfirm={(amount) => {
+            cancelSettleDebt();
+            void handleSettleDebt(pendingSettleDebt.debt, pendingSettleDebt.account, amount);
+          }}
+        />
+      ) : null}
     </>
   );
 }
