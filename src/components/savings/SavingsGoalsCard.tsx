@@ -4,7 +4,7 @@ import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
 import { Text, makeStyles, useTheme } from "../../theme";
 import type { SavingsGoalRow } from "../../types";
 import { formatShortCurrency } from "../../utils/currency";
-import { monthlyDepositNeeded, monthsUntilDeadline, savingsProgress } from "../../utils/savings/savings";
+import { isDeadlineThisMonth, monthlyDepositNeeded, monthsUntilDeadline, savingsProgress } from "../../utils/savings/savings";
 import { expectedSavingsPercent, savingsOutlook, shortOutlook } from "../../utils/savings/savingsOutlook";
 import { BudgetSection } from "../budget/BudgetSection";
 import { AppButton } from "../common/AppButton";
@@ -79,8 +79,10 @@ function GoalTile({ goal, today, onEdit, onDeposit }: { goal: SavingsGoalRow; to
   const isDone = goal.saved_amount >= goal.target_amount;
   const expected = isDone ? null : expectedSavingsPercent(goal, today);
   const outlook = shortOutlook(savingsOutlook(goal, today));
-  const isOverdue = !isDone && goal.deadline !== null && monthsUntilDeadline(goal.deadline).isOverdue;
-  const monthly = monthlyDepositNeeded(goal.saved_amount, goal.target_amount, goal.deadline);
+  const isOverdue = !isDone && goal.deadline !== null && monthsUntilDeadline(goal.deadline, today).isOverdue;
+  const monthly = monthlyDepositNeeded(goal.saved_amount, goal.target_amount, goal.deadline, today);
+  const isLastMonth = !isDone && goal.deadline !== null && isDeadlineThisMonth(goal.deadline, today);
+  const missing = goal.target_amount - goal.saved_amount;
 
   return (
     <View style={styles.tile}>
@@ -113,10 +115,14 @@ function GoalTile({ goal, today, onEdit, onDeposit }: { goal: SavingsGoalRow; to
         </Text>
         {goal.deadline && !isDone ? (
           <Text style={[styles.detail, isOverdue && { color: colors.expense }]}>
-            {isOverdue ? `Venceu em ${goal.deadline}` : `Até ${goal.deadline}`}
+            {isOverdue
+              ? `Venceu em ${goal.deadline}`
+              : isLastMonth
+                ? `${missing < 2 ? "Falta" : "Faltam"} ${formatShortCurrency(missing)} até ${goal.deadline.slice(0, 5)}`
+                : `Até ${goal.deadline}`}
           </Text>
         ) : null}
-        {!isDone && !isOverdue && monthly !== null ? (
+        {!isDone && !isOverdue && !isLastMonth && monthly !== null ? (
           <Text style={styles.detail}>{`Guarde ${formatShortCurrency(Math.ceil(monthly))} por mês`}</Text>
         ) : null}
         {outlook ? (

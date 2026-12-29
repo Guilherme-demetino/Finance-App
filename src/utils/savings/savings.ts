@@ -28,6 +28,16 @@ export function monthsUntilDeadline(
   return { monthsLeft: Math.max(1, months), isOverdue };
 }
 
+/** O prazo acaba no mês de hoje (e ainda não passou): "por mês" não faz mais sentido. */
+export function isDeadlineThisMonth(deadline: string, today: Date = new Date()): boolean {
+  const end = parseDateString(deadline);
+  return (
+    end.getFullYear() === today.getFullYear() &&
+    end.getMonth() === today.getMonth() &&
+    !monthsUntilDeadline(deadline, today).isOverdue
+  );
+}
+
 /**
  * Quanto guardar por mês pra chegar na meta no prazo. Retorna null quando
  * não há prazo, a meta já foi batida ou o prazo passou.

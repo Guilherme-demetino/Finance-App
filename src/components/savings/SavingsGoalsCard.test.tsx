@@ -97,6 +97,19 @@ describe("cartão Metas de Economia", () => {
     expect(props.onOpenDeposit).toHaveBeenCalledWith(first);
   });
 
+  it("com o prazo neste mês diz quanto falta até o dia, e não quanto por mês", () => {
+    const late = { saved_amount: 0, target_amount: 100, created_date: "28/12/2026", deadline: "31/12/2026" };
+    const text = textOf(mount([goal(late)], { today: new Date(2026, 11, 28) }).tree);
+    expect(text).toContain("Faltam R$ 100 até 31/12");
+    expect(text).not.toContain("por mês");
+
+    const before = textOf(mount([goal(late)], { today: new Date(2026, 10, 28) }).tree);
+    expect(before).toContain("Até 31/12/2026");
+    expect(before).toContain("Guarde R$ 100 por mês");
+
+    expect(textOf(mount([goal(late)], { today: new Date(2027, 0, 2) }).tree)).toContain("Venceu em 31/12/2026");
+  });
+
   it("mostra o progresso e o prazo da meta", () => {
     const { tree } = mount([goal({ deadline: "31/12/2030" })]);
     const text = textOf(tree);

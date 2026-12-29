@@ -35,7 +35,7 @@ interface CategoryBudgetsCardProps {
 function withoutGoalSummary(items: CategoryBudgetItem[]): string {
   const withSpending = items.filter((item) => item.spent > 0);
   const count = (total: number) => `${total} ${total === 1 ? "categoria" : "categorias"}`;
-  if (withSpending.length === 0) return `${count(items.length)}, sem gastos no mês`;
+  if (withSpending.length === 0) return `${count(items.length)}, sem gastos`;
   const spent = withSpending.reduce((sum, item) => sum + item.spent, 0);
   return `${formatShortCurrency(spent)} em ${count(withSpending.length)}`;
 }

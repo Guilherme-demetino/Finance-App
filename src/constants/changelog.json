@@ -956,5 +956,14 @@
       "Enquanto você digita, o cartão mostra quanto já gastou e quanto resta com aquele valor.",
       "Guardar ou retirar dinheiro das metas de economia usa o mesmo cartão."
     ]
+  },
+  {
+    "id": 101,
+    "date": "28/12/2026",
+    "title": "Botão + sai da frente",
+    "items": [
+      "No Orçamento, nas Dívidas e no Histórico, o + some quando você rola para baixo e volta quando rola para cima.",
+      "Meta de economia com prazo neste mês agora diz quanto falta até o dia, em vez de quanto guardar por mês."
+    ]
   }
 ]
