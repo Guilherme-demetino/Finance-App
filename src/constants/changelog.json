@@ -923,5 +923,17 @@
     "items": [
       "O atalho Recibo saiu do Início por enquanto. Ficam Receita, Despesa e Transferir."
     ]
+  },
+  {
+    "id": 98,
+    "date": "28/12/2026",
+    "title": "Quanto ainda posso gastar",
+    "items": [
+      "O Orçamento agora começa pelo que importa: quanto ainda dá para gastar no mês e quanto isso dá por dia. A marca na barra mostra em que ponto do mês você está.",
+      "As categorias mais perto do limite vêm primeiro. Toque numa delas para ajustar a meta.",
+      "As categorias sem meta ficam juntas no fim da lista, com quanto você já gastou nelas.",
+      "O app mostra quanto do orçamento ficou livre, ou avisa se as metas somam mais que o total.",
+      "Com uma conta em foco, o orçamento e as metas continuam somando todas as contas."
+    ]
   }
 ]

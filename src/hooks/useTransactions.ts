@@ -44,6 +44,8 @@ export const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
 
 interface PeriodData {
   transactions: EnrichedTransaction[];
+  /** Despesas do mês em todas as contas, sem transferências (orçamento e metas não seguem a conta em foco). */
+  monthExpenses: EnrichedTransaction[];
   /** Pendentes de todos os meses (o cartão "Precisa de atenção" não depende do mês mostrado). */
   unpaidTransactions: TransactionRow[];
   totalIncome: number;
@@ -110,6 +112,9 @@ async function loadPeriodData(
   });
   return {
     transactions: monthTransactions,
+    monthExpenses: enriched.filter(
+      (item) => item.type === "expense" && !item.transfer_group_id && item.date.includes(`/${monthNumber}/${selectedYear}`),
+    ),
     unpaidTransactions,
     totalIncome: income,
     totalExpense: expense,
@@ -127,6 +132,7 @@ export function useTransactions(
   selectedAccount: string | null = null,
 ) {
   const [transactions, setTransactions] = useState<EnrichedTransaction[]>([]);
+  const [monthExpenses, setMonthExpenses] = useState<EnrichedTransaction[]>([]);
   const [unpaidTransactions, setUnpaidTransactions] = useState<TransactionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalIncome, setTotalIncome] = useState(0);
@@ -136,6 +142,7 @@ export function useTransactions(
 
   const applyPeriodData = (data: PeriodData) => {
     setTransactions(data.transactions);
+    setMonthExpenses(data.monthExpenses);
     setUnpaidTransactions(data.unpaidTransactions);
     setTotalIncome(data.totalIncome);
     setTotalExpense(data.totalExpense);
@@ -254,6 +261,7 @@ export function useTransactions(
 
   return {
     transactions,
+    monthExpenses,
     unpaidTransactions: selectedAccount
       ? unpaidTransactions.filter((item) => item.account === selectedAccount)
       : unpaidTransactions,

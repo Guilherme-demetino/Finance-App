@@ -12,6 +12,8 @@ interface BalanceCardProps {
   totalExpense: number;
   /** Orçamento do mês; null = não definido (a barra não aparece). */
   budget: number | null;
+  /** Gasto comparado com o orçamento (todas as contas); padrão, as despesas do cartão. */
+  budgetSpent?: number;
   /** Lendo o mês: mantém o cartão e os rótulos, com blocos cinza no lugar dos valores. */
   isLoading?: boolean;
 }
@@ -46,10 +48,10 @@ export function budgetBarColor(usage: number, colors: ThemeColors): string {
  * Cartão principal do Início: o saldo do mês em destaque, entradas e saídas logo abaixo e,
  * com orçamento definido, quanto dele já foi usado. O mês e o ano estão no cabeçalho.
  */
-export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, isLoading = false }: BalanceCardProps) {
+export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, budgetSpent = totalExpense, isLoading = false }: BalanceCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const usage = budgetUsage(totalExpense, budget);
+  const usage = budgetUsage(budgetSpent, budget);
   const percent = usage === null ? 0 : Math.round(usage * 100);
 
   if (isLoading) {
@@ -105,7 +107,7 @@ export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, i
         <View
           style={styles.budget}
           accessible
-          accessibilityLabel={`Orçamento usado: ${percent}%. ${formatCurrency(totalExpense)} de ${formatCurrency(budget)}.`}
+          accessibilityLabel={`Orçamento usado: ${percent}%. ${formatCurrency(budgetSpent)} de ${formatCurrency(budget)}.`}
         >
           <View style={styles.budgetHeader}>
             <Text style={styles.budgetLabel}>Orçamento usado</Text>
@@ -120,7 +122,7 @@ export function BalanceCard({ totalBalance, totalIncome, totalExpense, budget, i
             />
           </View>
           <Text style={styles.budgetDetail}>
-            {formatCurrency(totalExpense)} de {formatCurrency(budget)}
+            {formatCurrency(budgetSpent)} de {formatCurrency(budget)}
           </Text>
         </View>
       )}

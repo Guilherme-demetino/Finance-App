@@ -16,6 +16,8 @@ type TransactionsHook = ReturnType<typeof useTransactions>;
 /** Transações do período e o que se calcula a partir delas. Muda quando os dados carregam ou o período troca. */
 interface TransactionsData {
   transactions: TransactionsHook["transactions"];
+  /** Despesas do mês em todas as contas, sem transferências: o que o orçamento e as metas somam. */
+  monthExpenses: TransactionsHook["monthExpenses"];
   /** Pendentes de qualquer mês, da conta em foco. */
   unpaidTransactions: TransactionsHook["unpaidTransactions"];
   isLoadingTransactions: boolean;
@@ -53,6 +55,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
 
   const {
     transactions,
+    monthExpenses,
     unpaidTransactions,
     isLoading: isLoadingTransactions,
     totalIncome,
@@ -153,6 +156,7 @@ export function TransactionsProvider({ children }: { children: ReactNode }) {
 
   const data: TransactionsData = {
     transactions,
+    monthExpenses,
     unpaidTransactions,
     isLoadingTransactions,
     totalIncome,

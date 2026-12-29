@@ -32,7 +32,7 @@ export default function DashboardHomeScreen() {
     transactions,
     isLoadingTransactions,
   } = useTransactionsData();
-  const { budget, categoryBudgets } = useBudgetData();
+  const { budget, budgetSpent, categoryBudgets } = useBudgetData();
   const { pendingDebts } = useDebtsContext();
   const { invoiceDues } = useCardsContext();
   const { isCurrentPeriod } = useMonthInsights();
@@ -49,7 +49,7 @@ export default function DashboardHomeScreen() {
 
   const alerts = buildAlerts({
     budget,
-    totalExpense,
+    totalExpense: budgetSpent,
     categories: categoryBudgets,
     pendingDebts,
     invoices: invoiceDues,
@@ -68,6 +68,7 @@ export default function DashboardHomeScreen() {
         totalIncome={totalIncome}
         totalExpense={totalExpense}
         budget={budget}
+        budgetSpent={budgetSpent}
         isLoading={showPlaceholder}
       />
 

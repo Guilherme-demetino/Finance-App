@@ -3,9 +3,10 @@ import { TouchableOpacity, View } from "react-native";
 
 import { AppButton } from "../common/AppButton";
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
-import { Text, TextInput, useTheme } from "../../theme";
-import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
-import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
+import { Text, TextInput, makeStyles, useTheme } from "../../theme";
+import { usageLevel, usagePercent } from "../../utils/budget/monthBudget";
+import { formatCurrency } from "../../utils/currency";
+import { usageColor } from "./usageColor";
 
 interface CategoryGoalEditorProps {
   category: string;
@@ -18,9 +19,11 @@ interface CategoryGoalEditorProps {
   onToggleRepeat: () => void;
   error: string | null;
   onRemoveGoal: () => void;
+  /** Ausente quando a categoria não existe na tabela (só aparece por causa de gastos antigos). */
+  onDeleteCategory?: () => void;
 }
 
-/** Editor da meta de uma categoria (valor, repetir todo mês, remover), aberto pelo lápis da linha. */
+/** Editor da meta de uma categoria (valor, repetir todo mês, remover), aberto pelo toque na linha. */
 export function CategoryGoalEditor({
   category,
   hasGoal,
@@ -31,10 +34,11 @@ export function CategoryGoalEditor({
   onToggleRepeat,
   error,
   onRemoveGoal,
+  onDeleteCategory,
 }: CategoryGoalEditorProps) {
   const { colors } = useTheme();
   return (
-    <View>
+    <View style={{ paddingBottom: 12 }}>
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
       >
@@ -86,79 +90,90 @@ export function CategoryGoalEditor({
         </Text>
       ) : null}
 
-      {hasGoal ? (
-        <TouchableOpacity
-          onPress={onRemoveGoal}
-          style={{ alignSelf: "flex-start", paddingVertical: 10, marginTop: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel={`Remover meta de ${category}`}
-        >
-          <Text style={{ color: colors.expense, fontSize: 13, fontWeight: "600" }}>
-            Remover meta
-          </Text>
-        </TouchableOpacity>
-      ) : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 24 }}>
+        {hasGoal ? <TextAction label="Remover meta" accessibilityLabel={`Remover meta de ${category}`} onPress={onRemoveGoal} /> : null}
+        {onDeleteCategory ? (
+          <TextAction label="Excluir categoria" accessibilityLabel={`Excluir categoria ${category}`} onPress={onDeleteCategory} />
+        ) : null}
+      </View>
     </View>
   );
 }
 
-/** Barra de quanto da meta já foi gasto, com "R$ X de R$ Y" e quanto falta (ou passou). */
-export function CategoryGoalProgress({ item }: { item: CategoryBudgetItem }) {
+function TextAction({ label, accessibilityLabel, onPress }: { label: string; accessibilityLabel: string; onPress: () => void }) {
   const { colors } = useTheme();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{ paddingVertical: 12, marginTop: 4 }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <Text style={{ color: colors.expense, fontSize: 13, fontWeight: "600" }}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+interface CategoryGoalRowProps {
+  item: CategoryBudgetItem;
+  isOpen: boolean;
+  onPress: () => void;
+}
+
+/** A linha de uma categoria: nome, quanto resta (ou passou) e a barra. O toque abre ou fecha o ajuste. */
+export function CategoryGoalRow({ item, isOpen, onPress }: CategoryGoalRowProps) {
+  const { colors } = useTheme();
+  const styles = useRowStyles();
   const goal = item.goal ?? 0;
-  const percent = goal > 0 ? item.spent / goal : 0;
+  const hasGoal = goal > 0;
   const remaining = goal - item.spent;
-  const isOverBudget = remaining < 0;
-  // Mesmo limite dos avisos do Início e das notificações (80%).
-  const barColor = percent < WARNING_THRESHOLD ? colors.income : percent < 1 ? colors.categoryAmber : colors.expense;
+  const percent = usagePercent(item.spent, goal);
+  const color = usageColor(usageLevel(item.spent, goal), colors);
+  const status = !hasGoal
+    ? "Definir meta"
+    : remaining < 0
+      ? `Passou ${formatCurrency(-remaining)}`
+      : `Resta ${formatCurrency(remaining)}`;
+  const detail = hasGoal
+    ? `${formatCurrency(item.spent)} de ${formatCurrency(goal)} · ${percent}%${item.repeatMonthly ? " · Repete todo mês" : ""}`
+    : item.spent > 0
+      ? `${formatCurrency(item.spent)} gastos, sem meta`
+      : "Sem gastos no mês";
 
   return (
-    <View>
-      <View
-        style={{
-          height: 8,
-          borderRadius: 4,
-          backgroundColor: colors.surfaceAlt,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            height: "100%",
-            width: `${Math.min(percent * 100, 100)}%`,
-            backgroundColor: barColor,
-            borderRadius: 4,
-          }}
-        />
+    <TouchableOpacity
+      onPress={onPress}
+      style={styles.row}
+      accessibilityRole="button"
+      accessibilityLabel={isOpen ? `Fechar a edição da meta de ${item.category}` : `Editar meta de ${item.category}`}
+      accessibilityValue={{ text: hasGoal ? `${status}. ${detail}` : detail }}
+      accessibilityState={{ expanded: isOpen }}
+    >
+      <View style={styles.header}>
+        <View style={[styles.dot, { backgroundColor: item.color }]} />
+        <Text style={styles.name} numberOfLines={1}>
+          {item.category}
+        </Text>
+        <Text style={[styles.status, { color: hasGoal ? color : colors.accent }]}>{status}</Text>
+        <Ionicons name={isOpen ? "chevron-up" : "chevron-down"} size={16} color={colors.textMuted} />
       </View>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          marginTop: 6,
-        }}
-      >
-        <Text style={{ fontSize: 11, color: colors.textMuted }}>
-          {formatCurrencyDisplay(item.spent)} de{" "}
-          {formatCurrencyDisplay(goal)}
-        </Text>
-        <Text
-          style={{
-            fontSize: 11,
-            fontWeight: "bold",
-            color: isOverBudget ? colors.expense : colors.income,
-          }}
-        >
-          {isOverBudget
-            ? `${formatCurrencyDisplay(Math.abs(remaining))} acima`
-            : `${formatCurrencyDisplay(remaining)} restantes`}
-        </Text>
-      </View>
-      {item.repeatMonthly ? (
-        <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>
-          Repete todo mês
-        </Text>
+      {hasGoal ? (
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${Math.min(percent, 100)}%`, backgroundColor: color }]} />
+        </View>
       ) : null}
-    </View>
+      <Text style={styles.detail}>{detail}</Text>
+    </TouchableOpacity>
   );
 }
+
+const useRowStyles = makeStyles(({ colors }) => ({
+  row: { paddingVertical: 12, gap: 8 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  name: { flex: 1, minWidth: 0, color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
+  status: { fontSize: 13, fontWeight: "700" },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: 4 },
+  detail: { color: colors.textMuted, fontSize: 12 },
+}));

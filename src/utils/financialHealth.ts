@@ -160,6 +160,8 @@ export interface HealthInput {
   expense: number;
   /** Orçamento do mês; null quando não foi definido. */
   budget: number | null;
+  /** Gasto comparado com o orçamento (todas as contas); padrão, `expense`. */
+  budgetSpent?: number;
   /** Dívidas pendentes (das duas direções: a pagar e a receber). */
   pendingDebts: DebtRow[];
   /** As dívidas em aberto são "de agora": só entram na nota do mês atual. */
@@ -168,7 +170,7 @@ export interface HealthInput {
 }
 
 export function computeFinancialHealth(input: HealthInput): FinancialHealth {
-  const { income, expense, budget, pendingDebts, includeDebts, today = new Date() } = input;
+  const { income, expense, budget, budgetSpent = expense, pendingDebts, includeDebts, today = new Date() } = input;
   const hasActivity = income > 0 || expense > 0;
   const hints: string[] = [];
   const pillars: HealthPillar[] = [];
@@ -177,7 +179,7 @@ export function computeFinancialHealth(input: HealthInput): FinancialHealth {
   if (cashflow) pillars.push(cashflow);
 
   if (hasActivity) {
-    if (budget !== null && budget > 0) pillars.push(budgetPillar(expense, budget));
+    if (budget !== null && budget > 0) pillars.push(budgetPillar(budgetSpent, budget));
     else hints.push("Defina o orçamento do mês para ele entrar na nota.");
   }
 

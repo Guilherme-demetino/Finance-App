@@ -4,8 +4,10 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import DashboardBudgetScreen from "../app/dashboard/budget";
 import { SavingsModalsContainer } from "../components/dashboard/SavingsModalsContainer";
+import { useAccountFilter } from "../context/AccountFilterContext";
 import { useAlertState } from "../context/AlertContext";
 import { DashboardProviders } from "../context/DashboardProviders";
+import { getBudget } from "../database/budgets";
 import { getCategoryBudgets, setCategoryBudget } from "../database/categoryBudgets";
 import { createSavingsGoal, getAllSavingsGoals } from "../database/savingsGoals";
 import { resetDatabase } from "../database/sqlite";
@@ -44,9 +46,9 @@ async function seed() {
   await setCategoryBudget("Alimentação", MONTH, YEAR, 500, false);
 }
 
-const seen = {} as { alert: ReturnType<typeof useAlertState> };
+const seen = {} as { alert: ReturnType<typeof useAlertState>; accounts: ReturnType<typeof useAccountFilter> };
 function Probe() {
-  Object.assign(seen, { alert: useAlertState() });
+  Object.assign(seen, { alert: useAlertState(), accounts: useAccountFilter() });
   return null;
 }
 
@@ -126,7 +128,8 @@ const categoryGoal = async (category: string) =>
   (await getCategoryBudgets(MONTH, YEAR)).find((row) => row.category.toLowerCase() === category.toLowerCase());
 
 describe("botões de editar na tela do Orçamento", () => {
-  it("cada meta de economia e cada categoria têm o botão Editar", () => {
+  it("cada meta de economia e cada categoria abrem para editar", async () => {
+    await press("Ver as categorias sem meta");
     for (const name of ["Viagem", "Carro"]) expect(has(`Editar meta ${name}`)).toBe(true);
     for (const name of ["Alimentação", "Lazer"]) expect(has(`Editar meta de ${name}`)).toBe(true);
   });
@@ -224,12 +227,13 @@ describe("editar metas por categoria (tela + banco)", () => {
 
     expect(await categoryGoal("Alimentação")).toMatchObject({ amount: 750 });
     expect(screenText()).toContain("R$ 300,00 de R$ 750,00");
-    expect(screenText()).toContain("R$ 450,00 restantes");
+    expect(screenText()).toContain("Resta R$ 450,00");
   });
 
   it("define a meta de uma categoria que ainda não tinha", async () => {
     expect(await categoryGoal("Lazer")).toBeUndefined();
 
+    await press("Ver as categorias sem meta");
     await press("Editar meta de Lazer");
     expect(field("Valor da meta de Lazer").props.value).toBe("");
     await typeInto("Valor da meta de Lazer", "20000");
@@ -249,7 +253,7 @@ describe("editar metas por categoria (tela + banco)", () => {
     await settle(80);
 
     expect(await categoryGoal("Alimentação")).toBeUndefined();
-    expect(screenText()).toContain("R$ 300,00 gastos • toque para definir uma meta");
+    expect(screenText()).toContain("R$ 300,00 gastos, sem meta");
     // A categoria e os gastos continuam.
     expect(has("Editar meta de Alimentação")).toBe(true);
   });
@@ -291,5 +295,45 @@ describe("editar metas por categoria (tela + banco)", () => {
 
     expect(await categoryGoal("Alimentação")).toBeUndefined();
     expect(await categoryGoal("Lazer")).toMatchObject({ amount: 200 });
+  });
+});
+
+describe("orçamento total (tela + banco)", () => {
+  const setTotal = async (digits: string) => {
+    await typeInto("Orçamento total do mês", digits);
+    await press("Salvar orçamento total");
+    await settle(80);
+  };
+
+  it("define o total e passa a mostrar quanto ainda pode gastar", async () => {
+    await press("Definir orçamento");
+    await setTotal("100000");
+
+    expect(await getBudget(MONTH, YEAR)).toBe(1000);
+    expect(screenText()).toContain("Ainda pode gastar");
+    expect(screenText()).toContain("Gastou R$ 350,00 (35%)");
+    expect(screenText()).toContain("R$ 500,00 livres, fora das metas");
+  });
+
+  it("zero não é salvo, e cancelar não muda nada", async () => {
+    await press("Definir orçamento");
+    await setTotal("");
+    expect(screenText()).toContain("Digite um valor maior que zero.");
+    await press("Cancelar");
+
+    expect(await getBudget(MONTH, YEAR)).toBeNull();
+    expect(has("Definir orçamento")).toBe(true);
+  });
+
+  it("com uma conta em foco continua somando todas, e avisa", async () => {
+    await createTransaction({ description: "Farmácia", amount: 150, type: "expense", category: "Alimentação", date: firstOfMonth, account: "Nubank" });
+    await press("Definir orçamento");
+    await setTotal("100000");
+    await act(async () => seen.accounts.setSelectedAccount("Nubank"));
+    await settle(80);
+
+    expect(screenText()).toContain("Gastou R$ 500,00 (50%)");
+    expect(screenText()).toContain("Soma todas as contas, não só Nubank.");
+    expect(screenText()).toContain("R$ 450,00 de R$ 500,00");
   });
 });

@@ -18,6 +18,8 @@ type ComparisonHook = ReturnType<typeof useMonthComparison>;
 /** Orçamento do mês, metas por categoria e comparativo com o mês anterior. */
 interface BudgetData {
   budget: BudgetHook["budget"];
+  /** Gasto do mês em todas as contas: o orçamento é um só, então não muda com a conta em foco. */
+  budgetSpent: number;
   updateBudget: BudgetHook["updateBudget"];
   categoryBudgets: CategoryBudgetsHook["categoryBudgets"];
   isLoadingCategoryBudgets: boolean;
@@ -39,7 +41,7 @@ const BudgetActionsContext = createContext<BudgetActions | null>(null);
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { selectedMonth, selectedYear } = usePeriod();
   const { selectedAccount } = useAccountFilter();
-  const { transactions } = useTransactionsData();
+  const { transactions, monthExpenses } = useTransactionsData();
   const { showAlert } = useAlert();
 
   const { budget, updateBudget } = useBudget(selectedMonth, selectedYear);
@@ -51,7 +53,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     removeCategoryGoal,
     removeCategory,
     refreshCategoryBudgets,
-  } = useCategoryBudgets(selectedMonth, selectedYear, transactions);
+  } = useCategoryBudgets(selectedMonth, selectedYear, monthExpenses);
 
   const { comparison, isLoadingComparison } = useMonthComparison(
     selectedMonth,
@@ -76,6 +78,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
   const data: BudgetData = {
     budget,
+    budgetSpent: monthExpenses.reduce((sum, item) => sum + item.amount, 0),
     updateBudget,
     categoryBudgets,
     isLoadingCategoryBudgets,

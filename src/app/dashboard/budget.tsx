@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Animated, {
   useAnimatedScrollHandler,
 } from "react-native-reanimated";
@@ -8,17 +7,23 @@ import { MonthlyBudgetCard } from "../../components/budget/MonthlyBudgetCard";
 import { SavingsGoalsCard } from "../../components/savings/SavingsGoalsCard";
 
 import { useBudgetActions, useBudgetData } from "../../context/BudgetContext";
+import { useAccountFilter } from "../../context/AccountFilterContext";
 import { useScrollY } from "../../context/DashboardUiContext";
+import { usePeriod, useToday } from "../../context/PeriodContext";
 import { useSavingsContext } from "../../context/SavingsContext";
-import { useTransactionsData } from "../../context/TransactionsContext";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
+import { monthPace } from "../../utils/budget/monthBudget";
 import { formatCurrencyInput } from "../../utils/currency";
+import { getMonthNumber } from "../../utils/dates";
 
 export default function DashboardBudgetScreen() {
   const styles = useDashboardStyles();
-  const { totalExpense } = useTransactionsData();
+  const { selectedMonth, selectedYear } = usePeriod();
+  const { selectedAccount } = useAccountFilter();
+  const { currentDay, currentMonthNum, currentYearStr } = useToday();
   const {
     budget,
+    budgetSpent,
     updateBudget,
     categoryBudgets,
     isLoadingCategoryBudgets,
@@ -36,8 +41,12 @@ export default function DashboardBudgetScreen() {
     handleDeleteSavingsGoal,
   } = useSavingsContext();
   const scrollY = useScrollY();
-  // Só o cartão de orçamento usa esse estado, então não precisa ficar num contexto.
-  const [isEditingBudget, setIsEditingBudget] = useState(false);
+  const pace = monthPace(
+    { month: getMonthNumber(selectedMonth), year: selectedYear },
+    { day: currentDay, month: currentMonthNum, year: currentYearStr },
+  );
+  // Trocar de mês fecha o que estava sendo editado: senão o valor digitado iria para o outro mês.
+  const period = `${selectedMonth}/${selectedYear}`;
 
   const scrollHandler = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
@@ -50,16 +59,18 @@ export default function DashboardBudgetScreen() {
       contentContainerStyle={[styles.scrollContent, { paddingTop: 10 }]}
     >
       <MonthlyBudgetCard
+        key={`total-${period}`}
         budget={budget}
-        totalExpense={totalExpense}
-        isEditingBudget={isEditingBudget}
-        setIsEditingBudget={setIsEditingBudget}
+        spent={budgetSpent}
+        pace={pace}
+        focusedAccount={selectedAccount}
         onSaveBudget={updateBudget}
-        formatCurrency={formatCurrencyInput}
       />
 
       <CategoryBudgetsCard
+        key={`categories-${period}`}
         items={categoryBudgets}
+        budget={budget}
         isLoading={isLoadingCategoryBudgets}
         onSaveGoal={saveCategoryGoal}
         onRemoveGoal={removeCategoryGoal}

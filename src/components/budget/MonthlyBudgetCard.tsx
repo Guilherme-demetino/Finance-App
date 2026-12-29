@@ -1,227 +1,155 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+
+import { AppButton } from "../common/AppButton";
+import { EmptyState } from "../common/EmptyState";
+import { MoneyText } from "../common/MoneyText";
+import { FormError, FormField } from "../forms/FormField";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
-import { WARNING_THRESHOLD } from "../../utils/budget/alerts";
-import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
-import { Text, TextInput, useTheme } from "../../theme";
+import { Text, makeStyles, useTheme } from "../../theme";
+import { usageLevel, usagePercent, type MonthPace } from "../../utils/budget/monthBudget";
+import { formatCurrency, formatCurrencyInput, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
+import { usageColor } from "./usageColor";
 
 interface MonthlyBudgetCardProps {
   budget: number | null;
-  totalExpense: number;
-  isEditingBudget: boolean;
-  setIsEditingBudget: (val: boolean) => void;
+  /** Gasto do mês em todas as contas. */
+  spent: number;
+  pace: MonthPace;
+  /** Conta em foco no painel: o orçamento é um só, então o cartão avisa que soma todas. */
+  focusedAccount: string | null;
   onSaveBudget: (amount: number) => void;
-  formatCurrency: (val: string) => string;
 }
 
-export function MonthlyBudgetCard({
-  budget,
-  totalExpense,
-  isEditingBudget,
-  setIsEditingBudget,
-  onSaveBudget,
-  formatCurrency,
-}: MonthlyBudgetCardProps) {
+function headline(remaining: number, pace: MonthPace): string {
+  if (remaining < 0) return "Passou do orçamento";
+  return pace.kind === "past" ? "Sobrou do orçamento" : "Ainda pode gastar";
+}
+
+/** O cartão principal do Orçamento: quanto ainda dá para gastar no mês, quanto isso dá por dia e a barra do gasto. */
+export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveBudget }: MonthlyBudgetCardProps) {
   const { colors } = useTheme();
-  const styles = useDashboardStyles();
-  const [draftAmount, setDraftAmount] = useState("");
+  const cardStyles = useDashboardStyles();
+  const styles = useStyles();
+  /** Texto do campo enquanto edita; null = fechado. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
-  // Ao entrar no modo de edição, o rascunho parte do orçamento atual (durante a renderização, sem setState no effect).
-  const [wasEditing, setWasEditing] = useState(false);
-  if (isEditingBudget !== wasEditing) {
-    setWasEditing(isEditingBudget);
-    if (isEditingBudget) {
-      const cents = budget ? Math.round(budget * 100).toString() : "";
-      setDraftAmount(cents ? formatCurrency(cents) : "");
+  const startEditing = () => {
+    setError(false);
+    setDraft(budget ? toCurrencyInput(budget) : "");
+  };
+  const save = () => {
+    const amount = parseCurrencyInput(draft ?? "");
+    if (amount === null || amount <= 0) {
+      setError(true);
+      return;
     }
-  }
-
-  const handleSave = () => {
-    const numericValue = Number(
-      draftAmount.replace(/\./g, "").replace(",", "."),
-    );
-    if (!isNaN(numericValue) && numericValue > 0) {
-      onSaveBudget(numericValue);
-    }
-    setIsEditingBudget(false);
+    onSaveBudget(amount);
+    setDraft(null);
   };
 
-  const hasBudget = budget !== null && budget > 0;
-  const percent = hasBudget ? totalExpense / budget : 0;
-  const remaining = hasBudget ? budget - totalExpense : 0;
-  const isOverBudget = remaining < 0;
-  const barColor =
-    percent < WARNING_THRESHOLD
-      ? colors.income
-      : percent < 1
-        ? colors.categoryAmber
-        : colors.expense;
+  if (draft !== null) {
+    return (
+      <View style={[cardStyles.chartCard, styles.card]}>
+        <FormField
+          label="Orçamento total do mês"
+          value={draft}
+          onChangeText={(text) => {
+            setError(false);
+            setDraft(formatCurrencyInput(text));
+          }}
+          placeholder="0,00"
+          keyboardType="numeric"
+          autoFocus
+        />
+        <FormError message={error ? "Digite um valor maior que zero." : null} />
+        <View style={styles.actions}>
+          <AppButton label="Cancelar" variant="ghost" size="sm" onPress={() => setDraft(null)} />
+          <AppButton label="Salvar" variant="primary" size="sm" onPress={save} accessibilityLabel="Salvar orçamento total" />
+        </View>
+      </View>
+    );
+  }
+
+  if (budget === null || budget <= 0) {
+    return (
+      <View style={cardStyles.chartCard}>
+        <EmptyState
+          compact
+          icon="wallet-outline"
+          title="Quanto você quer gastar neste mês?"
+          message={
+            spent > 0
+              ? `Você já gastou ${formatCurrency(spent)}. Com um total, o app mostra quanto ainda dá para gastar por dia.`
+              : "Com um total, o app mostra quanto ainda dá para gastar por dia."
+          }
+          actionLabel="Definir orçamento"
+          onAction={startEditing}
+        />
+      </View>
+    );
+  }
+
+  const remaining = Math.round((budget - spent) * 100) / 100;
+  const percent = usagePercent(spent, budget);
+  const level = usageLevel(spent, budget);
 
   return (
-    <View style={styles.chartCard}>
-      <View style={styles.chartHeader}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Orçamento mensal</Text>
-          <Text style={styles.chartSubtitle}>
-            {hasBudget
-              ? "Quanto você já gastou neste mês"
-              : "Defina uma meta de gastos para este mês"}
-          </Text>
+    <View style={[cardStyles.chartCard, styles.card]}>
+      <View style={styles.header}>
+        <Text style={styles.label}>{headline(remaining, pace)}</Text>
+        <AppButton
+          size="sm"
+          label={`Total ${formatCurrency(budget)}`}
+          onPress={startEditing}
+          accessibilityLabel={`Editar orçamento total, ${formatCurrency(budget)}`}
+        />
+      </View>
+
+      <MoneyText
+        value={Math.abs(remaining)}
+        fontSize={34}
+        style={[styles.value, { color: remaining < 0 ? colors.expense : colors.income }]}
+      />
+      {pace.kind === "current" && remaining > 0 ? (
+        <Text style={styles.perDay}>
+          {pace.daysLeft === 1
+            ? "Hoje é o último dia do mês"
+            : `≈ ${formatCurrency(remaining / pace.daysLeft)} por dia até ${pace.lastDay}`}
+        </Text>
+      ) : null}
+
+      <View style={styles.bar}>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${Math.min(percent, 100)}%`, backgroundColor: usageColor(level, colors) }]} />
         </View>
-
-        <TouchableOpacity
-          style={{
-            backgroundColor: colors.surfaceAlt,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 20,
-            width: 40,
-            height: 40,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-          onPress={() => setIsEditingBudget(!isEditingBudget)}
-        >
-          <Ionicons
-            name={isEditingBudget ? "close-outline" : "create-outline"}
-            size={20}
-            color={colors.textPrimary}
-          />
-        </TouchableOpacity>
+        {pace.kind === "current" ? <View style={[styles.today, { left: `${pace.elapsedPercent}%` }]} /> : null}
       </View>
-
-      <View style={{ marginTop: 12 }}>
-        {isEditingBudget ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <TextInput
-              style={{
-                flex: 1,
-                backgroundColor: colors.surface,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 16,
-                padding: 12,
-                color: colors.textPrimary,
-                fontSize: 16,
-              }}
-              keyboardType="numeric"
-              value={draftAmount}
-              onChangeText={(text) => setDraftAmount(formatCurrency(text))}
-              placeholder="R$ 0,00"
-              placeholderTextColor={colors.textPlaceholder}
-              autoFocus
-            />
-            <TouchableOpacity
-              style={{
-                backgroundColor: colors.surfaceAlt,
-                borderWidth: 1,
-                borderColor: colors.border,
-                paddingVertical: 12,
-                paddingHorizontal: 16,
-                borderRadius: 16,
-              }}
-              onPress={handleSave}
-            >
-              <Text style={{ color: colors.textPrimary, fontWeight: "bold" }}>
-                Salvar
-              </Text>
-            </TouchableOpacity>
-          </View>
-        ) : hasBudget ? (
-          <View>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                marginBottom: 10,
-              }}
-            >
-              <Text style={{ fontSize: 22, fontWeight: "bold", color: barColor }}>
-                {formatCurrencyDisplay(totalExpense)}
-              </Text>
-              <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-                de {formatCurrencyDisplay(budget)}
-              </Text>
-            </View>
-
-            <View
-              style={{
-                height: 10,
-                borderRadius: 5,
-                backgroundColor: colors.surfaceAlt,
-                overflow: "hidden",
-              }}
-            >
-              <View
-                style={{
-                  height: "100%",
-                  width: `${Math.min(percent * 100, 100)}%`,
-                  backgroundColor: barColor,
-                  borderRadius: 5,
-                }}
-              />
-            </View>
-
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginTop: 8,
-              }}
-            >
-              <Text style={{ fontSize: 12, color: colors.textMuted }}>
-                {Math.round(percent * 100)}% usado
-              </Text>
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: "bold",
-                  color: isOverBudget ? colors.expense : colors.income,
-                }}
-              >
-                {isOverBudget
-                  ? `${formatCurrencyDisplay(Math.abs(remaining))} acima do orçamento`
-                  : `${formatCurrencyDisplay(remaining)} restantes`}
-              </Text>
-            </View>
-          </View>
-        ) : (
-          <TouchableOpacity
-            onPress={() => setIsEditingBudget(true)}
-            style={{
-              alignItems: "center",
-              paddingVertical: 16,
-              borderWidth: 1,
-              borderColor: colors.surfaceAlt,
-              borderStyle: "dashed",
-              borderRadius: 16,
-            }}
-          >
-            <Ionicons name="wallet-outline" size={24} color={colors.textMuted} />
-            <Text
-              style={{
-                color: colors.textPrimary,
-                fontWeight: "bold",
-                fontSize: 14,
-                marginTop: 8,
-              }}
-            >
-              Nenhum orçamento definido
-            </Text>
-            <Text
-              style={{
-                color: colors.textMuted,
-                fontSize: 12,
-                marginTop: 2,
-              }}
-            >
-              Toque para definir quanto pretende gastar
-            </Text>
-          </TouchableOpacity>
-        )}
+      <View style={styles.footer}>
+        <Text style={styles.detail}>{`Gastou ${formatCurrency(spent)} (${percent}%)`}</Text>
+        {pace.kind === "current" ? <Text style={styles.detail}>{`Hoje: ${pace.elapsedPercent}% do mês`}</Text> : null}
       </View>
+      {pace.kind === "current" ? (
+        <Text style={styles.note}>Já conta o que está lançado até o fim do mês.</Text>
+      ) : null}
+      {focusedAccount ? <Text style={styles.note}>{`Soma todas as contas, não só ${focusedAccount}.`}</Text> : null}
     </View>
   );
 }
+
+const useStyles = makeStyles(({ colors }) => ({
+  card: { gap: 6 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
+  label: { color: colors.textSecondary, fontSize: 13, fontWeight: "500" },
+  value: { fontWeight: "800", letterSpacing: -0.5 },
+  perDay: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
+  bar: { justifyContent: "center", height: 18, marginTop: 8 },
+  track: { height: 10, borderRadius: 5, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: 5 },
+  today: { position: "absolute", width: 2, height: 18, marginLeft: -1, borderRadius: 1, backgroundColor: colors.textPrimary },
+  footer: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", columnGap: 12 },
+  detail: { color: colors.textSecondary, fontSize: 12 },
+  note: { color: colors.textMuted, fontSize: 12 },
+  actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
+}));

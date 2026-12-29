@@ -35,6 +35,7 @@ type Props = React.ComponentProps<typeof CategoryBudgetsCard>;
 function mount(items: CategoryBudgetItem[], over: Partial<Props> = {}) {
   const props: Props = {
     items,
+    budget: null,
     isLoading: false,
     onSaveGoal: jest.fn(),
     onRemoveGoal: jest.fn(),
@@ -78,22 +79,23 @@ const edit = (tree: ReactTestRenderer, category: string) => act(() => byLabel(tr
 const type = (tree: ReactTestRenderer, category: string, digits: string) => act(() => input(tree, category).props.onChangeText(digits));
 
 describe("cartão Metas por Categoria: editar", () => {
-  it("cada categoria tem o botão Editar, e a lixeira só nas que existem na tabela", () => {
+  it("toda linha abre o ajuste, e só dá para excluir as categorias que existem na tabela", () => {
     const { tree } = mount([item(), item({ id: 2, category: "Lazer", goal: null }), item({ id: null, category: "Outros", goal: null })]);
 
-    expect(textOf(tree).match(/Editar/g)).toHaveLength(3);
+    act(() => byLabel(tree, "Ver as categorias sem meta")?.props.onPress());
     for (const name of ["Alimentação", "Lazer", "Outros"]) expect(byLabel(tree, `Editar meta de ${name}`)).toBeDefined();
+    edit(tree, "Alimentação");
     expect(byLabel(tree, "Excluir categoria Alimentação")).toBeDefined();
+    edit(tree, "Outros");
     expect(byLabel(tree, "Excluir categoria Outros")).toBeUndefined(); // id nulo: não dá para excluir
   });
 
-  it("Editar abre o campo já preenchido com a meta atual, e o botão vira Fechar", () => {
+  it("Editar abre o campo já preenchido com a meta atual, e a linha passa a fechar", () => {
     const { tree } = mount([item()]);
 
     edit(tree, "Alimentação");
 
     expect(input(tree, "Alimentação").props.value).toBe("500,00");
-    expect(textOf(tree)).toContain("Fechar");
     expect(byLabel(tree, "Fechar a edição da meta de Alimentação")).toBeDefined();
   });
 
@@ -153,10 +155,11 @@ describe("cartão Metas por Categoria: editar", () => {
     expect(textOf(tree)).toContain("Digite o valor da meta.");
   });
 
-  it("o toque na área tracejada (sem meta) também abre o editor", () => {
+  it("a linha sem meta mostra o gasto e convida a definir", () => {
     const { tree } = mount([item({ goal: null, spent: 40 })]);
 
-    act(() => byText(tree, "R$ 40,00 gastos • toque para definir uma meta").props.onPress());
+    expect(textOf(tree)).toContain("R$ 40,00 gastos, sem meta");
+    act(() => byText(tree, "Definir meta").props.onPress());
 
     expect(input(tree, "Alimentação")).toBeDefined();
   });
@@ -254,15 +257,17 @@ describe("cartão Metas por Categoria: o resto continua igual", () => {
     const text = textOf(tree);
 
     expect(text).toContain("R$ 300,00 de R$ 500,00");
-    expect(text).toContain("R$ 200,00 restantes");
+    expect(text).toContain("60%");
+    expect(text).toContain("Resta R$ 200,00");
   });
 
   it("acima da meta mostra quanto passou", () => {
-    expect(textOf(mount([item({ spent: 620, goal: 500 })]).tree)).toContain("R$ 120,00 acima");
+    expect(textOf(mount([item({ spent: 620, goal: 500 })]).tree)).toContain("Passou R$ 120,00");
   });
 
   it("excluir categoria continua pedindo confirmação", () => {
     const { tree, props } = mount([item()]);
+    edit(tree, "Alimentação");
 
     act(() => byLabel(tree, "Excluir categoria Alimentação")?.props.onPress());
     expect(props.onDeleteCategory).not.toHaveBeenCalled();
@@ -273,5 +278,40 @@ describe("cartão Metas por Categoria: o resto continua igual", () => {
 
   it("sem categorias, explica", () => {
     expect(textOf(mount([]).tree)).toContain("Crie categorias de despesa para poder definir metas.");
+  });
+});
+
+describe("cartão Categorias: ordem, sem meta e o que sobra", () => {
+  const names = (tree: ReactTestRenderer) =>
+    tree.root
+      .findAllByType(TouchableOpacity)
+      .map((node) => /^Editar meta de (.+)$/.exec(node.props.accessibilityLabel ?? "")?.[1])
+      .filter(Boolean);
+  const items = [
+    item({ id: 1, category: "Transporte", spent: 320, goal: 500 }),
+    item({ id: 2, category: "Restaurante", spent: 410, goal: 350 }),
+    item({ id: 3, category: "Mercado", spent: 1380, goal: 1500 }),
+    item({ id: 4, category: "Pets", spent: 100, goal: null }),
+    item({ id: 5, category: "Presentes", spent: 200, goal: null }),
+    item({ id: 6, category: "Lazer", spent: 0, goal: null }),
+  ];
+
+  it("a mais perto do limite vem primeiro, e as sem meta ficam atrás do Ver", () => {
+    const { tree } = mount(items);
+
+    expect(names(tree)).toEqual(["Restaurante", "Mercado", "Transporte"]);
+    expect(textOf(tree)).toContain("R$ 300,00 gastos em 2 categorias");
+
+    act(() => byLabel(tree, "Ver as categorias sem meta")?.props.onPress());
+    expect(names(tree)).toEqual(["Restaurante", "Mercado", "Transporte", "Presentes", "Pets", "Lazer"]);
+
+    act(() => byLabel(tree, "Esconder as categorias sem meta")?.props.onPress());
+    expect(names(tree)).toHaveLength(3);
+  });
+
+  it("diz quanto do total ficou fora das metas, e avisa quando elas passam dele", () => {
+    expect(textOf(mount(items, { budget: 3000 }).tree)).toContain("R$ 650,00 livres, fora das metas");
+    expect(textOf(mount(items, { budget: 2000 }).tree)).toContain("As metas passam R$ 350,00 do orçamento total");
+    expect(textOf(mount(items, { budget: null }).tree)).not.toContain("livres");
   });
 });

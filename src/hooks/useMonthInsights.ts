@@ -21,7 +21,7 @@ export interface MonthInsights {
 export function useMonthInsights(): MonthInsights {
   const { selectedMonth, selectedYear } = usePeriod();
   const { transactions, totalIncome, totalExpense } = useTransactionsData();
-  const { budget } = useBudgetData();
+  const { budget, budgetSpent } = useBudgetData();
   const { pendingDebts } = useDebtsContext();
 
   const now = new Date();
@@ -34,6 +34,7 @@ export function useMonthInsights(): MonthInsights {
       income: totalIncome,
       expense: totalExpense,
       budget,
+      budgetSpent,
       pendingDebts,
       includeDebts: isCurrentPeriod,
     }),

@@ -28,6 +28,7 @@ const mockTransactionsHook = {
   transactions: [],
   isLoading: false,
   totalIncome: 0,
+  monthExpenses: [],
   totalExpense: 0,
   saveTransaction: mockSaveTransaction,
   removeTransaction: jest.fn(),
