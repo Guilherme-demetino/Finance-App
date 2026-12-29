@@ -1,5 +1,6 @@
 import { formatCurrency } from "../currency";
 import { parseDateString } from "../dates";
+import { hasTarget } from "./savings";
 
 /**
  * Ritmo e projeção das metas de economia: quando a meta é atingida se você continuar guardando no ritmo de até agora,
@@ -24,6 +25,8 @@ export interface SavingsGoalFacts {
 }
 
 export type SavingsOutlook =
+  /** Caixinha sem meta: não há aonde chegar. */
+  | { kind: "no-target" }
   | { kind: "done" }
   /** A meta é nova demais para calcular um ritmo. */
   | { kind: "too-early"; daysLeft: number }
@@ -57,7 +60,8 @@ function daysBetween(from: Date, to: Date): number {
  * de uma vez.
  */
 export function savingsOutlook(goal: SavingsGoalFacts, today: Date = new Date()): SavingsOutlook {
-  if (goal.target_amount > 0 && goal.saved_amount >= goal.target_amount) return { kind: "done" };
+  if (!hasTarget(goal)) return { kind: "no-target" };
+  if (goal.saved_amount >= goal.target_amount) return { kind: "done" };
 
   const now = startOfDay(today);
   const elapsedDays = Math.max(0, daysBetween(parseDateString(goal.created_date), now));
@@ -86,7 +90,7 @@ export function savingsOutlook(goal: SavingsGoalFacts, today: Date = new Date())
  * null sem prazo, ou quando o prazo não vem depois da criação.
  */
 export function expectedSavingsPercent(goal: SavingsGoalFacts, today: Date = new Date()): number | null {
-  if (!goal.deadline || goal.target_amount <= 0) return null;
+  if (!goal.deadline || !hasTarget(goal)) return null;
   const created = startOfDay(parseDateString(goal.created_date));
   const deadline = startOfDay(parseDateString(goal.deadline));
   const total = daysBetween(created, deadline);
@@ -112,9 +116,10 @@ export interface OutlookText {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** A frase da projeção que aparece na meta; null quando a meta já foi alcançada. */
+/** A frase da projeção que aparece na meta; null quando a meta já foi alcançada ou não existe. */
 export function describeOutlook(outlook: SavingsOutlook): OutlookText | null {
   switch (outlook.kind) {
+    case "no-target":
     case "done":
       return null;
     case "too-early":

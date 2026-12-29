@@ -133,6 +133,7 @@ export interface CardPaymentRow {
 export interface SavingsGoalRow {
   id: number;
   name: string;
+  /** 0 = sem meta: só vai guardando. */
   target_amount: number;
   saved_amount: number;
   deadline: string | null; // DD/MM/AAAA

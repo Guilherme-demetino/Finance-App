@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useTheme } from "../../theme";
 import type { SavingsGoalRow } from "../../types";
 import { formatShortCurrency } from "../../utils/currency";
+import { hasTarget } from "../../utils/savings/savings";
 import { AmountSheet } from "../forms/AmountSheet";
 import { ChoiceTabs } from "../forms/ChoiceTabs";
 
@@ -23,6 +24,7 @@ function DepositSheet({ goal, onClose, onConfirm }: SavingsDepositModalProps & {
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const isWithdrawal = mode === "withdraw";
   const saved = goal.saved_amount;
+  const ofTarget = hasTarget(goal) ? ` de ${formatShortCurrency(goal.target_amount)}` : "";
 
   return (
     <AmountSheet
@@ -42,10 +44,10 @@ function DepositSheet({ goal, onClose, onConfirm }: SavingsDepositModalProps & {
       }
       hint={(value) =>
         value > 0
-          ? `${goal.name}: fica com ${formatShortCurrency(saved + (isWithdrawal ? -value : value))} de ${formatShortCurrency(goal.target_amount)}`
-          : `${goal.name}: ${formatShortCurrency(saved)} de ${formatShortCurrency(goal.target_amount)}`
+          ? `${goal.name}: fica com ${formatShortCurrency(saved + (isWithdrawal ? -value : value))}${ofTarget}`
+          : `${goal.name}: ${formatShortCurrency(saved)}${ofTarget}`
       }
-      problem={(value) => (isWithdrawal && value > saved ? `Você só tem ${formatShortCurrency(saved)} guardado nessa meta.` : null)}
+      problem={(value) => (isWithdrawal && value > saved ? `Você só tem ${formatShortCurrency(saved)} guardado aqui.` : null)}
       action={isWithdrawal ? "Retirar" : "Guardar"}
       actionLabel={isWithdrawal ? "Retirar valor" : "Guardar valor"}
       isWithdrawal={isWithdrawal}

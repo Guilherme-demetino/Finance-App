@@ -145,83 +145,67 @@ describe("botões de editar na tela do Orçamento", () => {
 });
 
 describe("editar meta de economia (tela + banco)", () => {
-  it("abre o formulário preenchido, salva as mudanças no banco e atualiza o cartão", async () => {
+  it("abre preenchido, salva no banco só aquela meta e atualiza o bloco", async () => {
     await press("Editar meta Viagem");
+    expect(has("Valor da meta: R$ 5.000")).toBe(true);
+    expect(has("Valor já guardado: R$ 1.250,50")).toBe(true);
 
-    expect(screenText()).toContain("Editar meta de economia");
-    expect(field("Nome da meta").props.value).toBe("Viagem");
-    expect(field("Valor da meta").props.value).toBe("5.000,00");
-    expect(field("Valor já guardado").props.value).toBe("1.250,50");
-
-    await act(async () => {
-      field("Nome da meta").props.onChangeText("Viagem ao Japão");
-    });
-    await typeInto("Valor da meta", "900000");
-    await typeInto("Valor já guardado", "150000");
+    await press("Nome: Viagem");
+    await typeInto("Nome da meta", "Viagem ao Japão");
+    await press("Pronto");
+    await keys("900000");
+    await press("Valor já guardado: R$ 1.250,50");
+    await keys("150000");
     await press("Salvar alterações");
     await settle(80);
 
     expect(await goalNamed("Viagem ao Japão")).toMatchObject({ target_amount: 9000, saved_amount: 1500, deadline: "31/12/2030" });
-    expect((await getAllSavingsGoals()).map((goal) => goal.name).sort()).toEqual(["Carro", "Viagem ao Japão"]);
-    const text = screenText();
-    expect(text).toContain("Viagem ao Japão");
-    expect(text).toContain("16% de R$ 9.000");
-    expect(seen.alert.toast?.message).toBe("Meta de economia atualizada");
-    // O formulário fecha.
-    expect(has("Salvar alterações")).toBe(false);
-  });
-
-  it("só a meta editada muda; a outra fica igual", async () => {
-    await press("Editar meta Viagem");
-    await typeInto("Valor da meta", "1000000");
-    await press("Salvar alterações");
-    await settle(80);
-
     expect(await goalNamed("Carro")).toMatchObject({ target_amount: 30000, saved_amount: 0 });
+    expect(await getAllSavingsGoals()).toHaveLength(2);
+    expect(screenText()).toContain("16% de R$ 9.000");
+    expect(seen.alert.toast?.message).toBe("Meta de economia atualizada");
+    expect(has("Salvar alterações")).toBe(false);
+
+    // Outra meta depois abre com os dados dela.
+    await press("Editar meta Carro");
+    expect(has("Nome: Carro")).toBe(true);
+    expect(has("Valor da meta: R$ 30.000")).toBe(true);
   });
 
   it("dá para tirar o prazo da meta", async () => {
     await press("Editar meta Viagem");
-
     await press("Remover prazo");
     await press("Salvar alterações");
     await settle(80);
 
     expect((await goalNamed("Viagem")).deadline).toBeNull();
   });
+});
 
-  it("nome apagado: avisa e não altera nada no banco", async () => {
-    await press("Editar meta Viagem");
-    await act(async () => {
-      field("Nome da meta").props.onChangeText("   ");
-    });
+describe("caixinha sem meta (tela + banco)", () => {
+  it("cria só com o nome, guarda e retira", async () => {
+    await press("Nova meta de economia");
+    await press("Sem meta");
+    await press("Casa");
+    await press("Criar caixinha");
+    await settle(80);
+    expect(await goalNamed("Casa")).toMatchObject({ target_amount: 0, saved_amount: 0, deadline: null });
+    expect(seen.alert.toast?.message).toBe("Caixinha criada");
+    expect(screenText()).toContain("Sem meta, só guardando");
 
-    await press("Salvar alterações");
-
-    expect(screenText()).toContain("Preencha o nome da meta e o valor que você quer juntar.");
-    expect(await goalNamed("Viagem")).toMatchObject({ target_amount: 5000 });
+    await press("Guardar ou retirar em Casa");
+    await keys("8000");
+    await press("Guardar valor");
+    await settle(80);
+    expect(await goalNamed("Casa")).toMatchObject({ saved_amount: 80 });
   });
 
-  it("editar não vira criar: sem duplicar a meta", async () => {
-    await press("Editar meta Carro");
-    await typeInto("Valor da meta", "4000000");
-    await press("Salvar alterações");
-    await settle(80);
-
-    expect(await getAllSavingsGoals()).toHaveLength(2);
-    expect(await goalNamed("Carro")).toMatchObject({ target_amount: 40000 });
-  });
-
-  it("editar outra meta depois abre o formulário com os dados dela", async () => {
+  it("uma meta vira caixinha e perde o alvo e o prazo", async () => {
     await press("Editar meta Viagem");
+    await press("Sem meta");
     await press("Salvar alterações");
     await settle(80);
-
-    await press("Editar meta Carro");
-
-    expect(field("Nome da meta").props.value).toBe("Carro");
-    expect(field("Valor da meta").props.value).toBe("30.000,00");
-    expect(field("Valor já guardado").props.value).toBe("");
+    expect(await goalNamed("Viagem")).toMatchObject({ target_amount: 0, saved_amount: 1250.5, deadline: null });
   });
 });
 

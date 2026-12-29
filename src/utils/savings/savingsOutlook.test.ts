@@ -25,6 +25,13 @@ describe("savingsOutlook", () => {
     expect(savingsOutlook(goal({ saved_amount: 6000 }), TODAY)).toEqual({ kind: "done" });
   });
 
+  it("caixinha sem meta não tem projeção, frase nem marca", () => {
+    const free = goal({ target_amount: 0, deadline: "31/12/2026" });
+    expect(savingsOutlook(free, TODAY)).toEqual({ kind: "no-target" });
+    expect(describeOutlook(savingsOutlook(free, TODAY))).toBeNull();
+    expect(expectedSavingsPercent(free, TODAY)).toBeNull();
+  });
+
   it("meta nova demais (menos de 14 dias) ainda não projeta e diz quantos dias faltam", () => {
     const result = savingsOutlook(goal({ created_date: "25/02/2026" }), TODAY); // 4 dias
 

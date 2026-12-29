@@ -97,6 +97,19 @@ describe("cartão Metas de Economia", () => {
     expect(props.onOpenDeposit).toHaveBeenCalledWith(first);
   });
 
+  it("caixinha sem meta: só o guardado, sem barra, porcentagem nem 'alcançada'", () => {
+    const text = textOf(mount([goal({ target_amount: 0, saved_amount: 800 })]).tree);
+    expect(text).toContain("R$ 800");
+    expect(text).toContain("Sem meta, só guardando");
+    expect(text).not.toMatch(/%|alcançada|chega em|por mês/);
+  });
+
+  it("com uma caixinha sem meta no meio, o resumo é o total guardado", () => {
+    const text = textOf(mount([goal(), goal({ id: 2, name: "Casa", target_amount: 0, saved_amount: 800 })]).tree);
+    expect(text).toContain("Guardado no total: R$ 1.800");
+    expect(text).not.toContain("Todas as metas");
+  });
+
   it("com o prazo neste mês diz quanto falta até o dia, e não quanto por mês", () => {
     const late = { saved_amount: 0, target_amount: 100, created_date: "28/12/2026", deadline: "31/12/2026" };
     const text = textOf(mount([goal(late)], { today: new Date(2026, 11, 28) }).tree);

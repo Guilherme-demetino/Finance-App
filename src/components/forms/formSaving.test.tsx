@@ -224,6 +224,17 @@ it("meta de economia: guarda, retira e não deixa retirar mais do que tem", asyn
   expect(onConfirm).toHaveBeenCalledTimes(2);
 });
 
+it("caixinha sem meta: guarda sem falar de alvo", async () => {
+  const onConfirm = jest.fn();
+  const free = { ...GOAL, target_amount: 0, saved_amount: 100 };
+  mount(<SavingsDepositModal goal={free} onClose={jest.fn()} onConfirm={onConfirm} />);
+  for (const key of ["5", "0", "00"]) await press(key);
+  expect(screenText()).toContain("fica com R$ 150");
+  expect(screenText()).not.toContain("de R$ 0");
+  await press("Guardar R$ 50");
+  expect(onConfirm).toHaveBeenCalledWith(free, 50);
+});
+
 it("pré-cadastro, conta fixa: avisa e salva", async () => {
   const onSave = jest.fn();
   mount(<OnboardingRecurringModal visible months={12} onClose={jest.fn()} onSave={onSave} formatCurrency={formatCurrencyInput} />);

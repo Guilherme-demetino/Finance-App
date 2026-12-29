@@ -26,6 +26,7 @@ interface SavingsContextValue {
 /** O que o formulário de meta entrega ao salvar (criar ou editar). */
 export interface SavingsGoalFormData {
   name: string;
+  /** 0 = sem meta. */
   targetAmount: number;
   savedAmount: number;
   deadline: string | null;
@@ -55,7 +56,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
         ...data,
         createdDate: `${currentDay}/${currentMonthNum}/${currentYearStr}`,
       });
-      showToast("Meta de economia criada");
+      showToast(data.targetAmount > 0 ? "Meta de economia criada" : "Caixinha criada");
     } catch (error) {
       logError("Erro ao criar meta de economia:", error);
       showAlert("Erro", "Não foi possível criar a meta.");
@@ -65,7 +66,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
   const handleEditSavingsGoal = async (id: number, data: SavingsGoalFormData) => {
     try {
       await editSavingsGoal(id, data);
-      showToast("Meta de economia atualizada");
+      showToast(data.targetAmount > 0 ? "Meta de economia atualizada" : "Caixinha atualizada");
     } catch (error) {
       logError("Erro ao editar meta de economia:", error);
       showAlert("Erro", "Não foi possível atualizar a meta.");
@@ -84,7 +85,7 @@ export function SavingsProvider({ children }: { children: ReactNode }) {
   const handleDeleteSavingsGoal = async (id: number) => {
     try {
       await removeSavingsGoal(id);
-      showToast("Meta excluída");
+      showToast("Excluída");
     } catch (error) {
       logError("Erro ao excluir meta de economia:", error);
       showAlert("Erro", "Não foi possível excluir a meta.");

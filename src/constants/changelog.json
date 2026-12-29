@@ -965,5 +965,15 @@
       "No Orçamento, nas Dívidas e no Histórico, o + some quando você rola para baixo e volta quando rola para cima.",
       "Meta de economia com prazo neste mês agora diz quanto falta até o dia, em vez de quanto guardar por mês."
     ]
+  },
+  {
+    "id": 102,
+    "date": "28/12/2026",
+    "title": "Caixinha sem meta",
+    "items": [
+      "Nas metas de economia, escolha “Sem meta” para só ir guardando dinheiro para uma viagem, a casa ou o que quiser, sem valor a bater nem prazo.",
+      "O formulário de criar e editar ficou igual ao de lançar transação: valor grande, teclado próprio e nomes prontos para escolher.",
+      "Uma meta que já existe pode virar caixinha sem meta, e o contrário também."
+    ]
   }
 ]

@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 import { useSavingsContext } from "../../context/SavingsContext";
-import { formatCurrencyInput } from "../../utils/currency";
 import type { SavingsGoalRow } from "../../types";
+import { hasTarget } from "../../utils/savings/savings";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { SavingsDepositModal } from "../savings/SavingsDepositModal";
-import { SavingsGoalModal } from "../savings/SavingsGoalModal";
+import { SavingsGoalForm } from "../savings/SavingsGoalForm";
 
 /** Modais de criar/editar meta e de guardar/retirar dinheiro de uma meta. */
 export function SavingsModalsContainer() {
@@ -24,6 +24,8 @@ export function SavingsModalsContainer() {
 
   const [goalToDelete, setGoalToDelete] = useState<SavingsGoalRow | null>(null);
 
+  const deleteNoun = goalToDelete && !hasTarget(goalToDelete) ? "caixinha" : "meta";
+
   const closeGoalForm = () => {
     setIsSavingsModalOpen(false);
     setEditingGoal(null);
@@ -32,24 +34,25 @@ export function SavingsModalsContainer() {
   return (
     <>
       {/* Um formulário só: vazio para criar, preenchido (editingGoal) para editar. */}
-      <SavingsGoalModal
-        visible={isSavingsModalOpen || editingGoal !== null}
-        goal={editingGoal}
-        onClose={closeGoalForm}
-        onDelete={() => setGoalToDelete(editingGoal)}
-        formatCurrency={formatCurrencyInput}
-        onSave={(data) => {
-          closeGoalForm();
-          if (editingGoal) handleEditSavingsGoal(editingGoal.id, data);
-          else handleAddSavingsGoal(data);
-        }}
-      />
+      {isSavingsModalOpen || editingGoal !== null ? (
+        <SavingsGoalForm
+          key={editingGoal?.id ?? "nova"}
+          goal={editingGoal}
+          onClose={closeGoalForm}
+          onDelete={() => setGoalToDelete(editingGoal)}
+          onSave={(data) => {
+            closeGoalForm();
+            if (editingGoal) handleEditSavingsGoal(editingGoal.id, data);
+            else handleAddSavingsGoal(data);
+          }}
+        />
+      ) : null}
 
       <ConfirmModal
         visible={goalToDelete !== null}
-        title="Excluir meta"
+        title={`Excluir ${deleteNoun}`}
         message={
-          goalToDelete ? `Excluir a meta "${goalToDelete.name}"? O valor guardado nela deixa de ser acompanhado pelo app.` : ""
+          goalToDelete ? `Excluir a ${deleteNoun} "${goalToDelete.name}"? O valor guardado nela deixa de ser acompanhado pelo app.` : ""
         }
         confirmLabel="Excluir"
         destructive

@@ -1,5 +1,10 @@
 import { parseDateString } from "../dates";
 
+/** Alvo zero = "sem meta": uma caixinha só para ir guardando, sem valor a bater. */
+export function hasTarget(goal: { target_amount: number }): boolean {
+  return goal.target_amount > 0;
+}
+
 /** Percentual guardado da meta, de 0 a 100 (0 quando a meta é inválida). */
 export function savingsProgress(saved: number, target: number): number {
   if (target <= 0) return 0;
