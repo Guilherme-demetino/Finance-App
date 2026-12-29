@@ -10,12 +10,11 @@ import { BudgetAlertsRunner } from "../../components/dashboard/BudgetAlertsRunne
 import { DashboardHeader } from "../../components/dashboard/DashboardHeader";
 import { DebtModalContainer } from "../../components/dashboard/DebtModalContainer";
 import { DueRemindersRunner } from "../../components/dashboard/DueRemindersRunner";
-import { QuickTransactionContainer } from "../../components/dashboard/QuickTransactionContainer";
 import { NewTransactionFab } from "../../components/dashboard/NewTransactionFab";
 import { ProfileMenuContainer } from "../../components/dashboard/ProfileMenuContainer";
 import { SavingsModalsContainer } from "../../components/dashboard/SavingsModalsContainer";
 import { SnackbarContainer } from "../../components/dashboard/SnackbarContainer";
-import { TransactionModalContainer } from "../../components/dashboard/TransactionModalContainer";
+import { TransactionFormContainer } from "../../components/dashboard/TransactionFormContainer";
 import { WidgetSyncRunner } from "../../components/dashboard/WidgetSyncRunner";
 import { ReleaseNotesModal } from "../../components/common/ReleaseNotesModal";
 
@@ -77,7 +76,7 @@ function DashboardChrome() {
   return (
     <FormSheetHostContext.Provider value={sheetHost}>
     <SafeAreaView style={styles.container}>
-      {/* Caixa dentro das margens do sistema: o lançamento rápido cobre o cabeçalho, mas não a hora nem os botões do Android. */}
+      {/* Caixa dentro das margens do sistema: o formulário de transação cobre o cabeçalho, mas não a hora nem os botões do Android. */}
       <View style={{ flex: 1 }}>
       <DashboardHeader onOpenMenu={() => setIsMenuOpen(true)} />
 
@@ -210,10 +209,9 @@ function DashboardChrome() {
         {isSheetOpen ? null : <NewTransactionFab />}
         <SnackbarContainer />
       </View>
-      <QuickTransactionContainer />
+      <TransactionFormContainer />
       </View>
 
-      <TransactionModalContainer />
       <DebtModalContainer />
       <SavingsModalsContainer />
 

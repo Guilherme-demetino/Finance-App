@@ -16,6 +16,13 @@ export function categoryNames(type: TransactionType, rows: CategoryRow[]): strin
   return [...new Set([...defaults, ...custom])];
 }
 
+/** O registro de uma categoria que a pessoa criou, ou null para as padrão, que não podem ser apagadas. */
+export function customCategory(type: TransactionType, name: string, rows: CategoryRow[]): CategoryRow | null {
+  const defaults = type === "income" ? DEFAULT_INCOME_CATEGORIES : DEFAULT_EXPENSE_CATEGORIES;
+  if (defaults.includes(name)) return null;
+  return rows.find((row) => String(row.name).trim() === name && isIncomeRow(row) === (type === "income")) ?? null;
+}
+
 /**
  * As categorias em destaque no lançamento rápido: as mais usadas do tipo e, enquanto há pouco histórico, as padrão.
  * Uma categoria apagada não volta. A escolhida em "Outras…" entra no lugar da última, para continuar à vista.

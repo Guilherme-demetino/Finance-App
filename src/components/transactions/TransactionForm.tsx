@@ -1,21 +1,27 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
+import { useBudgetActions } from "../../context/BudgetContext";
 import { useToday } from "../../context/PeriodContext";
 import { useTransactionForm } from "../../context/TransactionFormContext";
+import { DEFAULT_ACCOUNT_NAME } from "../../database/accounts";
 import { useAccounts } from "../../hooks/useAccounts";
 import { useBackToClose } from "../../hooks/useBackToClose";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useCategoryUsage } from "../../hooks/useCategoryUsage";
+import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
+import { useReceiptScan } from "../../hooks/useReceiptScan";
+import { useStableCallback } from "../../hooks/useStableCallback";
 import { useTitleSuggestions } from "../../hooks/useTitleSuggestions";
 import { makeStyles, Text, useTheme } from "../../theme";
-import type { TransactionType } from "../../types";
-import { categoryNames, topCategories } from "../../utils/categoryChoices";
+import type { CategoryRow, TransactionType } from "../../types";
+import { categoryNames, customCategory, topCategories } from "../../utils/categoryChoices";
 import { parseCurrencyInput } from "../../utils/currency";
 import { formatDateToString, parseDateString } from "../../utils/dates";
 import { shortDay } from "../../utils/history/historyGroups";
 import { repeatLabel, saveLabel } from "../../utils/repeatLabel";
 import { AppButton } from "../common/AppButton";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { MoneyText } from "../common/MoneyText";
 import { AccountModal } from "../forms/AccountModal";
 import { AmountKeypad } from "../forms/AmountKeypad";
@@ -26,16 +32,17 @@ import { FormField } from "../forms/FormField";
 import { Pill } from "../forms/Pill";
 import { TopFormSheet } from "../forms/TopFormSheet";
 import { RepeatPanel } from "./RepeatPanel";
-import { TitleSuggestions } from "./TransactionFormParts";
+import { ReceiptScanButtons, SeriesScopeField, TitleSuggestions } from "./TransactionFormParts";
 
 /** O que ocupa a parte de baixo: o teclado de valor ou, no lugar dele, a escolha que a pessoa abriu. */
-type Panel = "amount" | "title" | "category" | "account" | "repeat";
+type Panel = "amount" | "title" | "category" | "account" | "repeat" | "scope" | "receipt";
 
 /**
- * Lançamento em três toques: valor, categoria e Salvar. Montado só enquanto está aberto, então sempre começa pelo
- * teclado. Descrição, conta, parcelas e repetição ficam em fichas, e cada escolha ocupa o lugar do teclado.
+ * O formulário de transação: lança em três toques (valor, categoria e Salvar), edita e lê recibo. Montado só enquanto
+ * está aberto, então sempre começa pelo teclado. Descrição, conta, parcelas e repetição ficam em fichas, e cada escolha
+ * ocupa o lugar do teclado.
  */
-export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
+export function TransactionForm({ onClose }: { onClose: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
@@ -50,11 +57,13 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
     transactionPaid: paid,
   } = form;
 
-  const [panel, setPanel] = useState<Panel>("amount");
+  const isEditing = !!form.editingTransactionId;
+  const { handleDeleteCategory } = useBudgetActions();
+  const [panel, setPanel] = useState<Panel>(form.scanOnOpen ? "receipt" : "amount");
+  // Valor que já veio pronto: o primeiro algarismo digitado começa outro.
+  const [isAmountPrefilled, setIsAmountPrefilled] = useState(isEditing);
   const [isDateOpen, setIsDateOpen] = useState(false);
-  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
-  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
-  const { options: accounts, refresh: refreshAccounts } = useAccounts();
+  const { options: accounts, remove: removeAccount, refresh: refreshAccounts } = useAccounts();
   const { categories, isLoading, refresh: refreshCategories } = useCategoryOptions(true);
   const usage = useCategoryUsage();
 
@@ -69,7 +78,7 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
     if (!categoriesOf(next).includes(category)) form.setTransactionCategory("");
   };
   const { suggestions, applySuggestion } = useTitleSuggestions({
-    enabled: true,
+    enabled: !isEditing,
     title,
     type,
     category,
@@ -81,6 +90,45 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
     setCategory: form.setTransactionCategory,
     setAccount: form.setTransactionAccount,
   });
+
+  const categoryManager = useInlineEntityManager<CategoryRow>({
+    selectedValue: category,
+    setSelectedValue: form.setTransactionCategory,
+    fallbackValue: "",
+    valueOf: (row) => String(row.name).trim(),
+    remove: async (row) => {
+      await handleDeleteCategory(row.id);
+      await refreshCategories();
+    },
+  });
+  const accountManager = useInlineEntityManager<{ id: number; name: string }>({
+    selectedValue: account,
+    setSelectedValue: form.setTransactionAccount,
+    fallbackValue: DEFAULT_ACCOUNT_NAME,
+    valueOf: (row) => row.name,
+    remove: (row) => removeAccount(row.id),
+  });
+
+  const receipt = useReceiptScan({
+    setTransactionType: form.setTransactionType,
+    setTransactionTitle: form.setTransactionTitle,
+    setTransactionAmount: form.setTransactionAmount,
+    setTransactionDate: form.setTransactionDate,
+    setTransactionCategory: form.setTransactionCategory,
+    onRead: () => {
+      setIsAmountPrefilled(true);
+      showAmount();
+    },
+  });
+  // Atalho "Recibo" do Início: a câmera abre junto com o formulário (cancelar deixa ele aberto, com a galeria à mão).
+  const startScan = useStableCallback(() => {
+    form.clearScanOnOpen();
+    void receipt.scanFromCamera();
+  });
+  const { scanOnOpen } = form;
+  useEffect(() => {
+    if (scanOnOpen) startScan();
+  }, [scanOnOpen, startScan]);
 
   const pickCategory = (name: string) => {
     form.setTransactionCategory(name);
@@ -101,15 +149,27 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
       ? "Digite o valor"
       : !category
         ? "Escolha a categoria"
-        : `Vai aparecer como “${trimmedTitle || category}”`;
+        : `${isEditing ? "Editando" : "Vai aparecer como"} “${trimmedTitle || category}”`;
+  const savedLabel = !isEditing
+    ? saveLabel(form, value)
+    : form.isEditingSeries && form.applyToFollowing
+      ? "Salvar esta e as próximas"
+      : "Salvar alterações";
   const today = parseDateString(`${currentDay}/${currentMonthNum}/${currentYearStr}`);
 
   const footer =
     panel === "amount" ? (
       <View style={styles.footer}>
-        <AmountKeypad value={amount} onChange={form.setTransactionAmount} />
+        <AmountKeypad
+          value={amount}
+          startsOver={isAmountPrefilled}
+          onChange={(next) => {
+            setIsAmountPrefilled(false);
+            form.setTransactionAmount(next);
+          }}
+        />
         <AppButton
-          label={isReady ? saveLabel(form, value) : "Salvar"}
+          label={isReady ? savedLabel : "Salvar"}
           variant={isReady ? "primary" : "secondary"}
           disabled={!isReady}
           onPress={form.handleSaveTransaction}
@@ -123,7 +183,7 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
       <TopFormSheet
         visible
         onClose={onClose}
-        title={type === "income" ? "Nova receita" : "Nova despesa"}
+        title={isEditing ? "Editar transação" : "Nova transação"}
         header={
           <View style={styles.tabs}>
             <TypeTabs value={type} onSelect={selectType} />
@@ -169,13 +229,24 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
                 accessibilityLabel={`Conta: ${account}`}
                 onPress={() => setPanel("account")}
               />
-              <Pill
-                label={repeat ?? "Repetir"}
-                icon="repeat-outline"
-                highlighted={repeat !== null}
-                accessibilityLabel={repeat ? `Repetição: ${repeat}` : "Parcelar ou repetir"}
-                onPress={() => setPanel("repeat")}
-              />
+              {isEditing ? null : (
+                <Pill
+                  label={repeat ?? "Repetir"}
+                  icon="repeat-outline"
+                  highlighted={repeat !== null}
+                  accessibilityLabel={repeat ? `Repetição: ${repeat}` : "Parcelar ou repetir"}
+                  onPress={() => setPanel("repeat")}
+                />
+              )}
+              {form.isEditingSeries ? (
+                <Pill
+                  label={form.applyToFollowing ? "Esta e as próximas" : "Só esta"}
+                  icon="repeat-outline"
+                  highlighted={form.applyToFollowing}
+                  accessibilityLabel={`Aplicar a mudança em: ${form.applyToFollowing ? "esta e as próximas" : "só esta"}`}
+                  onPress={() => setPanel("scope")}
+                />
+              ) : null}
               <Pill
                 label={type === "income" ? "Já recebi" : "Já paguei"}
                 icon={paid ? "checkmark-circle" : "ellipse-outline"}
@@ -216,28 +287,57 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
 
         {panel === "category" ? (
           <Choices label="Todas as categorias" onBack={showAmount}>
-            {names.map((name) => (
-              <Pill key={name} label={name} selected={name === category} onPress={() => pickCategory(name)} />
-            ))}
-            <Pill label="Nova" icon="add" accessibilityLabel="Nova categoria" onPress={() => setIsCreatingCategory(true)} />
+            {names.map((name) => {
+              const custom = customCategory(type, name, categories);
+              return (
+                <Pill
+                  key={name}
+                  label={name}
+                  selected={name === category}
+                  onPress={() => pickCategory(name)}
+                  onDelete={custom ? () => categoryManager.requestDelete(custom) : undefined}
+                />
+              );
+            })}
+            <Pill label="Nova" icon="add" accessibilityLabel="Nova categoria" onPress={categoryManager.openCreateModal} />
           </Choices>
         ) : null}
 
         {panel === "account" ? (
           <Choices label="Conta" onBack={showAmount}>
-            {accounts.map((option) => (
+            {accounts.map(({ id, name }) => (
               <Pill
-                key={option.name}
-                label={option.name}
-                selected={option.name === account}
-                onPress={() => pickAccount(option.name)}
+                key={name}
+                label={name}
+                selected={name === account}
+                onPress={() => pickAccount(name)}
+                onDelete={id === null ? undefined : () => accountManager.requestDelete({ id, name })}
               />
             ))}
-            <Pill label="Nova" icon="add" accessibilityLabel="Nova conta" onPress={() => setIsCreatingAccount(true)} />
+            <Pill label="Nova" icon="add" accessibilityLabel="Nova conta" onPress={accountManager.openCreateModal} />
           </Choices>
         ) : null}
 
         {panel === "repeat" ? <RepeatPanel onDone={showAmount} /> : null}
+
+        {panel === "scope" ? (
+          <>
+            <SeriesScopeField applyToFollowing={form.applyToFollowing} setApplyToFollowing={form.setApplyToFollowing} />
+            <AppButton label="Pronto" onPress={showAmount} />
+          </>
+        ) : null}
+
+        {panel === "receipt" ? (
+          <>
+            <ReceiptScanButtons
+              isScanning={receipt.isScanning}
+              error={receipt.scanError}
+              onCamera={receipt.scanFromCamera}
+              onLibrary={receipt.scanFromLibrary}
+            />
+            <AppButton label="Preencher sem recibo" variant="ghost" size="sm" onPress={showAmount} />
+          </>
+        ) : null}
       </TopFormSheet>
 
       <CalendarPicker
@@ -251,24 +351,50 @@ export function QuickTransactionForm({ onClose }: { onClose: () => void }) {
         }}
       />
       <CategoryModal
-        visible={isCreatingCategory}
-        onClose={() => setIsCreatingCategory(false)}
+        visible={categoryManager.isCreateModalVisible}
+        onClose={categoryManager.closeCreateModal}
         transactionType={type}
         onSave={(name, createdType) => {
-          setIsCreatingCategory(false);
+          categoryManager.closeCreateModal();
           form.setTransactionType(createdType);
           pickCategory(String(name).trim());
           void refreshCategories();
         }}
       />
       <AccountModal
-        visible={isCreatingAccount}
-        onClose={() => setIsCreatingAccount(false)}
+        visible={accountManager.isCreateModalVisible}
+        onClose={accountManager.closeCreateModal}
         onSave={(name) => {
-          setIsCreatingAccount(false);
+          accountManager.closeCreateModal();
           pickAccount(name);
           void refreshAccounts();
         }}
+      />
+      <ConfirmModal
+        visible={!!categoryManager.itemToDelete}
+        title="Excluir categoria"
+        message={
+          categoryManager.itemToDelete
+            ? `Excluir a categoria "${String(categoryManager.itemToDelete.name).trim()}"? As transações e metas já registradas com ela continuam existindo, só deixam de aparecer atreladas a essa categoria.`
+            : ""
+        }
+        confirmLabel="Excluir"
+        destructive
+        onCancel={categoryManager.cancelDelete}
+        onConfirm={categoryManager.confirmDelete}
+      />
+      <ConfirmModal
+        visible={!!accountManager.itemToDelete}
+        title="Excluir conta"
+        message={
+          accountManager.itemToDelete
+            ? `Excluir a conta "${accountManager.itemToDelete.name}"? As transações já registradas nela continuam existindo, só deixam de aparecer atreladas a essa conta.`
+            : ""
+        }
+        confirmLabel="Excluir"
+        destructive
+        onCancel={accountManager.cancelDelete}
+        onConfirm={accountManager.confirmDelete}
       />
     </>
   );

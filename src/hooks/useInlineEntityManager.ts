@@ -10,7 +10,7 @@ interface UseInlineEntityManagerParams<TDeletable> {
 
 /**
  * Estado comum ao "criar/excluir sem sair do formulário" usado hoje por categoria e por conta dentro de
- * TransactionModal: um modal de criação e uma confirmação de exclusão que, se o item excluído era o
+ * TransactionForm: um modal de criação e uma confirmação de exclusão que, se o item excluído era o
  * selecionado no momento, volta o formulário para um valor padrão.
  */
 export function useInlineEntityManager<TDeletable>({

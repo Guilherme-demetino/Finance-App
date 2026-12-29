@@ -30,8 +30,6 @@ import { logError } from "../utils/logger";
 interface TransactionFormContextValue {
   isTransactionModalOpen: boolean;
   setIsTransactionModalOpen: (value: boolean) => void;
-  /** Lançamento novo no formulário rápido; editar e Recibo usam o completo. */
-  isQuickForm: boolean;
   editingTransactionId: string | null;
   setEditingTransactionId: (value: string | null) => void;
   transactionType: TransactionType;
@@ -91,7 +89,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const isSaving = useRef(false);
 
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
-  const [isQuickForm, setIsQuickForm] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<
     string | null
   >(null);
@@ -117,7 +114,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const [applyToFollowing, setApplyToFollowing] = useState(false);
 
   const handleOpenEditTransaction = useCallback((item: DisplayTransaction) => {
-    setIsQuickForm(false);
+    setScanOnOpen(false);
     setEditingTransactionId(item.id);
     setTransactionType(item.type);
     setTransactionTitle(item.description);
@@ -142,11 +139,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
 
   const handleSaveTransaction = async () => {
     if (isSaving.current) return;
-    // Só o lançamento novo pode ficar sem título: ele aparece com o nome da categoria.
-    if (editingTransactionId && !transactionTitle.trim()) {
-      showAlert("Atenção", "Preencha o título da transação.");
-      return;
-    }
     if (!transactionAmount.trim()) {
       showAlert("Atenção", "Preencha o valor da transação.");
       return;
@@ -170,6 +162,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     const rawCat = String(transactionCategory || "").trim();
     const safeCategory =
       rawCat !== "" ? rawCat : safeType === "income" ? "Salário" : "Outros";
+    // Sem descrição, aparece com o nome da categoria (o formulário avisa antes).
     const safeTitle = transactionTitle.trim() || safeCategory;
 
     const isFollowing = !!editingTransactionId && isEditingSeries && applyToFollowing;
@@ -229,7 +222,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   };
 
   const openNewTransactionModal = useCallback(() => {
-    setIsQuickForm(true);
     setEditingTransactionId(null);
     setScanOnOpen(false);
     // O "+" abre em Receita (escolha do Guilherme), na mesma ordem dos atalhos do Início.
@@ -271,11 +263,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     (shortcut: TransactionType | "receipt") => {
       openNewTransactionModal();
       setTransactionType(shortcut === "income" ? "income" : "expense");
-      if (shortcut === "receipt") {
-        setIsQuickForm(false);
-        setTransactionCategory("Alimentação");
-        setScanOnOpen(true);
-      }
+      setScanOnOpen(shortcut === "receipt");
     },
     [openNewTransactionModal],
   );
@@ -289,7 +277,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const form: TransactionFormContextValue = {
     isTransactionModalOpen,
     setIsTransactionModalOpen,
-    isQuickForm,
     editingTransactionId,
     setEditingTransactionId,
     transactionType,

@@ -2,10 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
 import { Text, useTheme } from "../../theme";
-import { SettingsSwitch } from "../settings/Settings";
-import { DateField } from "../forms/DateField";
 import { ChoiceTabs } from "../forms/ChoiceTabs";
-import { FormField, FormGroup } from "../forms/FormField";
+import { FormGroup } from "../forms/FormField";
 import type { TitleSuggestion } from "../../utils/titleSuggestions";
 
 interface ReceiptScanButtonsProps {
@@ -52,8 +50,7 @@ export function ReceiptScanButtons({ isScanning, error, onCamera, onLibrary }: R
         </TouchableOpacity>
       </View>
       <Text style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>
-        Lê o valor, a data e a loja do recibo e preenche os campos abaixo — sempre dá para conferir e editar antes de
-        salvar.
+        Lê o valor, a data e a loja do recibo. Dá para conferir e mudar tudo antes de salvar.
       </Text>
       {error && <Text style={{ color: colors.expense, fontSize: 12, marginTop: 6 }}>{error}</Text>}
     </View>
@@ -86,34 +83,6 @@ export function SeriesScopeField({ applyToFollowing, setApplyToFollowing }: Seri
         />
       </View>
     </FormGroup>
-  );
-}
-
-interface PaidSwitchProps {
-  type: "income" | "expense";
-  value: boolean;
-  onChange: (value: boolean) => void;
-  /** Recorrente ou parcelada: a chave só fala do primeiro mês. */
-  repeats: boolean;
-}
-
-/** Chave "Já paguei" / "Já recebi": é o que a tela Contas do mês mostra como concluído ou pendente. */
-export function PaidSwitch({ type, value, onChange, repeats }: PaidSwitchProps) {
-  const { colors } = useTheme();
-  const label = type === "income" ? "Já recebi" : "Já paguei";
-  const hint = repeats
-    ? "Vale para o primeiro mês. Os próximos ficam pendentes até você marcar."
-    : value
-      ? null
-      : "Fica pendente em Contas do mês até você marcar.";
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 }}>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.textPrimary, fontSize: 15, fontWeight: "600" }}>{label}</Text>
-        {hint ? <Text style={{ color: colors.textMuted, fontSize: 12, marginTop: 2 }}>{hint}</Text> : null}
-      </View>
-      <SettingsSwitch value={value} onValueChange={onChange} accessibilityLabel={label} />
-    </View>
   );
 }
 
@@ -154,56 +123,5 @@ export function TitleSuggestions({ suggestions, onPick }: TitleSuggestionsProps)
         </TouchableOpacity>
       ))}
     </View>
-  );
-}
-
-interface TransactionMainFieldsProps extends TitleSuggestionsProps {
-  title: string;
-  /** Lançamento novo pode ficar sem título: aparece com o nome da categoria. */
-  optionalTitle: boolean;
-  onChangeTitle: (title: string) => void;
-  amount: string;
-  /** Recebe o texto já formatado como dinheiro. */
-  onChangeAmount: (amount: string) => void;
-  formatCurrency: (value: string) => string;
-  date: string;
-  onChangeDate: (date: string) => void;
-  /** Cor de destaque do calendário (verde em receita, vermelho em despesa). */
-  accentColor: string;
-}
-
-/** Título, valor e data (com o calendário) da transação. */
-export function TransactionMainFields({
-  title,
-  optionalTitle,
-  onChangeTitle,
-  amount,
-  onChangeAmount,
-  formatCurrency,
-  date,
-  onChangeDate,
-  accentColor,
-  suggestions,
-  onPick,
-}: TransactionMainFieldsProps) {
-  return (
-    <>
-      <FormField
-        label="Título"
-        value={title}
-        onChangeText={onChangeTitle}
-        placeholder={optionalTitle ? "Opcional (ex: Supermercado)" : "Ex: Supermercado"}
-      />
-      <TitleSuggestions suggestions={suggestions} onPick={onPick} />
-      <FormField
-        label="Valor (R$)"
-        keyboardType="numeric"
-        value={amount}
-        onChangeText={(text) => onChangeAmount(formatCurrency(text))}
-        placeholder="0,00"
-        inputStyle={{ fontSize: 18 }}
-      />
-      <DateField label="Data" value={date} onChange={onChangeDate} accentColor={accentColor} />
-    </>
   );
 }

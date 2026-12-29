@@ -2,22 +2,26 @@ import React from "react";
 import { BackHandler, Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-import { QuickTransactionContainer } from "../components/dashboard/QuickTransactionContainer";
-import { TransactionModalContainer } from "../components/dashboard/TransactionModalContainer";
+import { TransactionFormContainer } from "../components/dashboard/TransactionFormContainer";
 import { DashboardProviders } from "../context/DashboardProviders";
 import { useTransactionActions, useTransactionForm } from "../context/TransactionFormContext";
 import { createCategory } from "../database/categories";
 import { resetDatabase } from "../database/sqlite";
-import { createTransaction, getAllTransactions } from "../database/transactions";
+import { createRecurringTransactions, createTransaction, getAllTransactions } from "../database/transactions";
 import { createSqlJsDatabase } from "../test/sqliteFake";
+import type { DisplayTransaction } from "../types";
 import { addMonthsToDateString, formatDateToString } from "../utils/dates";
 
-/** Integração do lançamento rápido: do toque no teclado até o banco em memória. */
+/** Integração do formulário de transação (lançar, editar e ler recibo): do toque no teclado até o banco em memória. */
 const mockState: { db: unknown } = { db: null };
 jest.mock("expo-sqlite", () => ({ openDatabaseSync: () => mockState.db }));
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
 jest.mock("expo-image-picker", () => ({}));
-jest.mock("expo-mlkit-ocr", () => ({}));
+const mockScan = { camera: jest.fn(), library: jest.fn() };
+jest.mock("../services/receiptScan", () => ({
+  scanReceiptFromCamera: () => mockScan.camera(),
+  scanReceiptFromLibrary: () => mockScan.library(),
+}));
 jest.mock("react-native-reanimated", () => jest.requireActual("../test/reanimatedMock").createReanimatedMock());
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -59,17 +63,19 @@ async function press(...labels: string[]) {
     });
   }
 }
-async function open(shortcut: "income" | "expense" = "expense") {
+async function mount() {
   await act(async () => {
     tree = create(
       <DashboardProviders>
         <Probe />
-        <QuickTransactionContainer />
-        <TransactionModalContainer />
+        <TransactionFormContainer />
       </DashboardProviders>,
     );
   });
   await settle();
+}
+async function open(shortcut: "income" | "expense" | "receipt" = "expense") {
+  await mount();
   await act(async () => seen.actions.openFromShortcut(shortcut));
   await settle();
 }
@@ -79,7 +85,11 @@ const today = () => formatDateToString(new Date());
 beforeAll(async () => {
   mockState.db = await createSqlJsDatabase();
 });
-beforeEach(() => resetDatabase());
+beforeEach(async () => {
+  await resetDatabase();
+  mockScan.camera.mockReset();
+  mockScan.library.mockReset();
+});
 afterEach(() => act(() => tree.unmount()));
 
 it("valor, categoria e Salvar: grava com o nome da categoria", async () => {
@@ -199,12 +209,105 @@ it("todo mês e parcelar não se misturam, e “Uma vez” desfaz os dois", asyn
   expect(await getAllTransactions()).toHaveLength(6);
 });
 
-it("editar abre direto o formulário completo", async () => {
-  await open();
-  await press("Fechar");
+/** Abre a edição de uma transação do banco, como o Histórico faz. */
+async function edit(description: string) {
+  await mount();
+  const row = (await getAllTransactions()).filter((item) => item.description === description).sort((x, y) => x.id - y.id)[0];
   await act(async () =>
-    seen.actions.handleOpenEditTransaction({ id: "1", description: "Feira", amount: 10, type: "expense", date: today(), category: "Lazer" } as never),
+    seen.actions.handleOpenEditTransaction({
+      id: String(row.id),
+      description: row.description,
+      amount: row.amount,
+      type: row.type,
+      date: row.date,
+      category: row.category_id,
+      account: row.account,
+      paid: row.paid === 1,
+      recurrenceGroupId: row.recurrence_group_id,
+    } as DisplayTransaction),
   );
   await settle();
-  expect(text()).toContain("Editar transação");
+}
+
+describe("editar", () => {
+  it("abre preenchido, sem Repetir; o primeiro algarismo começa um valor novo", async () => {
+    await createTransaction({ description: "Feira", amount: 87.3, type: "expense", date: today(), category: "Lazer" });
+    await edit("Feira");
+    expect(text()).toContain("Editando “Feira”");
+    expect(() => button("Parcelar ou repetir")).toThrow();
+    expect(() => button("Aplicar a mudança em: só esta")).toThrow();
+
+    await press("Apagar");
+    expect(seen.form.transactionAmount).toBe("8,73");
+    await press("5", "Transporte", "Salvar alterações");
+    await settle();
+    expect(await getAllTransactions()).toMatchObject([{ description: "Feira", amount: 87.35, category_id: "Transporte" }]);
+
+    act(() => tree.unmount());
+    await edit("Feira");
+    await press("5", "00");
+    expect(seen.form.transactionAmount).toBe("5,00");
+    await press("Fechar");
+    expect(seen.form.editingTransactionId).toBeNull();
+  });
+
+  it("numa série, escolhe entre só esta e esta e as próximas", async () => {
+    await createRecurringTransactions({ description: "Aluguel", amount: 900, type: "expense", date: today(), category: "Moradia" }, 3);
+    await edit("Aluguel");
+    await press("Aplicar a mudança em: só esta", "Esta e as próximas", "Pronto", "9", "5", "00");
+    await press("Salvar esta e as próximas");
+    await settle();
+    const amounts = (await getAllTransactions()).map((row) => row.amount);
+    expect(new Set(amounts).size).toBe(1);
+    expect(amounts[0]).toBe(95);
+  });
+});
+
+describe("recibo", () => {
+  it("chama a câmera uma vez e, lido, volta ao valor com os campos preenchidos", async () => {
+    mockScan.camera.mockResolvedValue({ status: "ok", text: "SUPERMERCADO BOM PRECO\nTOTAL R$ 38,60\nDATA 15/09/2026" });
+    await open("receipt");
+    expect(mockScan.camera).toHaveBeenCalledTimes(1);
+    expect(seen.form).toMatchObject({
+      transactionType: "expense",
+      transactionTitle: "SUPERMERCADO BOM PRECO",
+      transactionAmount: "38,60",
+      transactionDate: "15/09/2026",
+      transactionCategory: "Alimentação",
+    });
+    expect(button("Salvar R$ 38,60").props.disabled).toBe(false);
+  });
+
+  it("cancelar ou não ler deixa a galeria à mão, e dá para seguir sem recibo", async () => {
+    mockScan.camera.mockResolvedValue({ status: "no-text" });
+    mockScan.library.mockResolvedValue({ status: "cancelled" });
+    await open("receipt");
+    expect(text()).toContain("Não encontrei nenhum texto legível");
+    await press("Escolher foto do recibo na galeria");
+    expect(mockScan.library).toHaveBeenCalledTimes(1);
+    await press("Preencher sem recibo");
+    expect(text()).toContain("Digite o valor");
+  });
+});
+
+it("a lixeira da categoria criada pede confirmação e tira a escolha", async () => {
+  await createCategory("Mercado", "#111111", "expense");
+  await open();
+  await press("Outras categorias");
+  expect(() => button("Excluir Lazer")).toThrow();
+  await press("Mercado", "Outras categorias", "Excluir Mercado", "Excluir");
+  await settle();
+  expect(seen.form.transactionCategory).toBe("");
+  expect(() => button("Mercado")).toThrow();
+});
+
+it("sugestão com conta apagada mantém a conta escolhida e some depois de aplicada", async () => {
+  await createTransaction({ description: "Salário extra", amount: 10, type: "income", date: today(), category: "Pix", account: "Apagada" });
+  await open();
+  await press("Adicionar descrição");
+  await act(async () => tree.root.findByType(TextInput).props.onChangeText("extra"));
+  await press("Usar Salário extra, receita, Pix");
+  expect(seen.form).toMatchObject({ transactionType: "income", transactionCategory: "Pix", transactionAccount: "Conta principal" });
+  await press("Descrição: Salário extra");
+  expect(() => button("Usar Salário extra, receita, Pix")).toThrow();
 });

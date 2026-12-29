@@ -11,6 +11,8 @@ interface UseReceiptScanParams {
   setTransactionAmount: (amount: string) => void;
   setTransactionDate: (date: string) => void;
   setTransactionCategory: (category: string) => void;
+  /** A leitura deu certo e os campos já foram preenchidos. */
+  onRead?: () => void;
 }
 
 /** Fluxo de "fotografar recibo" do formulário de transação: tira/escolhe a foto, lê o texto e preenche os campos. */
@@ -20,6 +22,7 @@ export function useReceiptScan({
   setTransactionAmount,
   setTransactionDate,
   setTransactionCategory,
+  onRead,
 }: UseReceiptScanParams) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -54,6 +57,7 @@ export function useReceiptScan({
     }
     setTransactionDate(parsed.date);
     if (parsed.category) setTransactionCategory(parsed.category);
+    onRead?.();
   };
 
   const scanFromCamera = async () => {

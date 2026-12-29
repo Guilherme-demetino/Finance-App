@@ -15,7 +15,7 @@ type Mode = "once" | "installment" | "recurring";
 
 const MIN_INSTALLMENTS = 2;
 
-/** Uma vez, parcelado ou todo mês, no lugar do teclado do lançamento rápido. */
+/** Uma vez, parcelado ou todo mês, no lugar do teclado do formulário. */
 export function RepeatPanel({ onDone }: { onDone: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();

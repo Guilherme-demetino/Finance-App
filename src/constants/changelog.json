@@ -904,5 +904,16 @@
       "A ficha “Repetir” abre as parcelas e a repetição todo mês ali mesmo, sem passar para o formulário antigo.",
       "Depois de escolher, a ficha e o botão Salvar mostram o resultado, como “3x de R$ 400,00”."
     ]
+  },
+  {
+    "id": 96,
+    "date": "28/12/2026",
+    "title": "Editar e ler recibo no formulário novo",
+    "items": [
+      "Editar um lançamento e o atalho Recibo agora usam o mesmo formulário rápido. O antigo saiu do app.",
+      "Ao editar, o primeiro número digitado começa um valor novo; o botão de apagar corrige o valor que já estava lá.",
+      "Nas parceladas e recorrentes, a ficha “Só esta” permite levar a mudança também para as próximas.",
+      "A lixeira das categorias e contas que você criou fica em “Outras…” e na ficha da conta."
+    ]
   }
 ]

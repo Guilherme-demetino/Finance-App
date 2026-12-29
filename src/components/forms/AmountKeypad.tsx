@@ -15,10 +15,12 @@ interface AmountKeypadProps {
   /** Valor como o app o mostra no campo ("87,30"); vazio = nada digitado. */
   value: string;
   onChange: (value: string) => void;
+  /** O valor já veio pronto (edição, recibo): o primeiro algarismo começa um novo, em vez de emendar nele. */
+  startsOver?: boolean;
 }
 
 /** Teclado de dinheiro: cada tecla entra pelos centavos. Segurar o apagar limpa o valor todo. */
-export function AmountKeypad({ value, onChange }: AmountKeypadProps) {
+export function AmountKeypad({ value, onChange, startsOver = false }: AmountKeypadProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -29,7 +31,7 @@ export function AmountKeypad({ value, onChange }: AmountKeypadProps) {
             <TouchableOpacity
               key={key}
               style={styles.key}
-              onPress={() => onChange(pressAmountKey(value, key))}
+              onPress={() => onChange(pressAmountKey(startsOver && key !== "back" ? "" : value, key))}
               onLongPress={key === "back" ? () => onChange("") : undefined}
               accessibilityRole="button"
               accessibilityLabel={key === "back" ? "Apagar" : key}
