@@ -2,8 +2,10 @@ import { createContext, useMemo, type ReactNode } from "react";
 
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useBudget } from "../hooks/budget/useBudget";
-import { useCategoryBudgets } from "../hooks/budget/useCategoryBudgets";
+import { useCategoryBudgets, type CategoryBudgetItem } from "../hooks/budget/useCategoryBudgets";
 import { useMonthComparison } from "../hooks/useMonthComparison";
+import type { CoverSuggestion } from "../utils/budget/monthBudget";
+import { formatShortCurrency } from "../utils/currency";
 import { logError } from "../utils/logger";
 import { useAccountFilter } from "./AccountFilterContext";
 import { useAlert } from "./AlertContext";
@@ -25,6 +27,8 @@ interface BudgetData {
   isLoadingCategoryBudgets: boolean;
   saveCategoryGoal: CategoryBudgetsHook["saveCategoryGoal"];
   removeCategoryGoal: CategoryBudgetsHook["removeCategoryGoal"];
+  /** Cobre uma categoria que passou com a sobra de outra, só neste mês, e oferece "Desfazer". */
+  handleCoverCategory: (item: CategoryBudgetItem, suggestion: CoverSuggestion) => Promise<void>;
   refreshCategoryBudgets: CategoryBudgetsHook["refreshCategoryBudgets"];
   comparison: ComparisonHook["comparison"];
   isLoadingComparison: boolean;
@@ -42,7 +46,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const { selectedMonth, selectedYear } = usePeriod();
   const { selectedAccount } = useAccountFilter();
   const { transactions, monthExpenses } = useTransactionsData();
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
 
   const { budget, updateBudget } = useBudget(selectedMonth, selectedYear);
 
@@ -51,6 +55,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     isLoadingCategoryBudgets,
     saveCategoryGoal,
     removeCategoryGoal,
+    coverCategory,
     removeCategory,
     refreshCategoryBudgets,
   } = useCategoryBudgets(selectedMonth, selectedYear, monthExpenses);
@@ -61,6 +66,24 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     transactions,
     selectedAccount,
   );
+
+  // O "Desfazer" pode ser tocado depois de trocar de mês: usa sempre a releitura do mês que está na tela.
+  const refreshShown = useStableCallback(refreshCategoryBudgets);
+  const handleCoverCategory = async (item: CategoryBudgetItem, suggestion: CoverSuggestion) => {
+    const failed = (error: unknown) => {
+      logError("Erro ao cobrir a categoria:", error);
+      showAlert("Erro", "Não foi possível mudar as metas.");
+    };
+    try {
+      const undo = await coverCategory(item, suggestion);
+      showToast(
+        `${formatShortCurrency(suggestion.amount)} de ${suggestion.donor.category} foram para ${item.category}`,
+        () => void undo().then(refreshShown).catch(failed),
+      );
+    } catch (error) {
+      failed(error);
+    }
+  };
 
   const handleDeleteCategory = useStableCallback(async (id: number) => {
     try {
@@ -84,6 +107,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     isLoadingCategoryBudgets,
     saveCategoryGoal,
     removeCategoryGoal,
+    handleCoverCategory,
     refreshCategoryBudgets,
     comparison,
     isLoadingComparison,

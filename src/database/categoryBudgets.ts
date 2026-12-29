@@ -91,3 +91,70 @@ export async function removeCategoryBudget(
     );
   });
 }
+
+type Db = Awaited<ReturnType<typeof getDatabase>>;
+
+const sameCategory = "LOWER(TRIM(category)) = ?";
+const keyOf = (category: string) => category.trim().toLowerCase();
+
+function insertRow(db: Db, row: Omit<CategoryBudgetRow, "id">): void {
+  db.runSync(
+    "INSERT INTO category_budgets (category, month, year, amount, repeat_monthly) VALUES (?, ?, ?, ?, ?)",
+    row.category,
+    row.month,
+    row.year,
+    row.amount,
+    row.repeat_monthly,
+  );
+}
+
+/** Troca a meta só neste mês. Se a deste mês era a que repetia, a repetição passa a sair do mês seguinte, com o valor de antes. */
+function setOnlyThisMonth(db: Db, category: string, month: string, year: string, amount: number): void {
+  const rowsOf = (m: string, y: string) =>
+    db.getAllSync<CategoryBudgetRow>(`SELECT * FROM category_budgets WHERE ${sameCategory} AND month = ? AND year = ?`, keyOf(category), m, y);
+  const repeating = rowsOf(month, year).find((row) => row.repeat_monthly === 1);
+
+  if (repeating) {
+    let next = Number(year) * 12 + Number(month); // o mês seguinte, contado do zero
+    for (;;) {
+      const nextMonth = String((next % 12) + 1).padStart(2, "0");
+      const nextYear = String(Math.floor(next / 12));
+      const rows = rowsOf(nextMonth, nextYear);
+      if (rows.length === 0) {
+        insertRow(db, { ...repeating, month: nextMonth, year: nextYear });
+        break;
+      }
+      if (rows.some((row) => row.repeat_monthly === 1)) break; // já tem outra meta que repete dali em diante
+      next++;
+    }
+  }
+
+  db.runSync(`DELETE FROM category_budgets WHERE ${sameCategory} AND month = ? AND year = ?`, keyOf(category), month, year);
+  insertRow(db, { category, month, year, amount, repeat_monthly: 0 });
+}
+
+/**
+ * Muda a meta de várias categorias só no mês dado (os seguintes continuam como estavam), tudo ou nada.
+ * Devolve como desfazer: as metas dessas categorias voltam a ser as de antes.
+ */
+export async function setGoalsForMonthOnly(
+  goals: { category: string; amount: number }[],
+  month: string,
+  year: string,
+): Promise<() => Promise<void>> {
+  const db = await getDatabase();
+  const before = goals.map(({ category }) =>
+    db.getAllSync<CategoryBudgetRow>(`SELECT * FROM category_budgets WHERE ${sameCategory}`, keyOf(category)),
+  );
+  db.withTransactionSync(() => {
+    goals.forEach(({ category, amount }) => setOnlyThisMonth(db, category, month, year, amount));
+  });
+  return async () => {
+    db.withTransactionSync(() => {
+      goals.forEach(({ category }, index) => {
+        db.runSync(`DELETE FROM category_budgets WHERE ${sameCategory}`, keyOf(category));
+        before[index].forEach((row) => insertRow(db, row));
+      });
+    });
+  };
+}

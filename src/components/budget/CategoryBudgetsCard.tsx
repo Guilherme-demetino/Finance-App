@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { View } from "react-native";
+
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
-import { useDashboardStyles } from "../../styles/dashboardStyles";
-import { splitByGoal, unassignedBudget } from "../../utils/budget/monthBudget";
-import { formatCurrency as formatCurrencyDisplay } from "../../utils/currency";
-import { CategoryModal } from "../forms/CategoryModal";
-import { ConfirmModal } from "../common/ConfirmModal";
-import { Text, makeStyles, useTheme } from "../../theme";
-import { CategoryGoalEditor, CategoryGoalRow } from "./CategoryGoalParts";
+import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
+import { Text, makeStyles } from "../../theme";
+import { coverSuggestion, splitByGoal, unassignedBudget, type CoverSuggestion } from "../../utils/budget/monthBudget";
+import { formatShortCurrency } from "../../utils/currency";
 import { AppButton, IconButton } from "../common/AppButton";
+import { ConfirmModal } from "../common/ConfirmModal";
 import { EmptyState } from "../common/EmptyState";
 import { SkeletonRows } from "../common/Skeleton";
-import { useLoadingPlaceholder } from "../../hooks/useLoadingPlaceholder";
+import { CategoryModal } from "../forms/CategoryModal";
+import { BudgetSection } from "./BudgetSection";
+import { CategoryGoalAdjuster, CategoryGoalRow } from "./CategoryGoalParts";
 
 interface CategoryBudgetsCardProps {
   items: CategoryBudgetItem[];
@@ -21,18 +22,32 @@ interface CategoryBudgetsCardProps {
   onSaveGoal: (category: string, amount: number, repeat: boolean) => void;
   /** Tira a meta da categoria no mês mostrado (a categoria e os gastos continuam). */
   onRemoveGoal: (category: string) => void;
+  /** Cobre o que passou com a sobra de outra categoria, só no mês mostrado. */
+  onCover: (item: CategoryBudgetItem, suggestion: CoverSuggestion) => void;
   onCategoryCreated: () => Promise<void> | void;
   onDeleteCategory: (id: number) => void;
-  formatCurrency: (val: string) => string;
 }
 
-/** "R$ 300,00 gastos em 2 categorias" ou, sem gastos, só quantas são. */
+/** "R$ 300 gastos em 2 categorias" ou, sem gastos, só quantas são. */
 function withoutGoalSummary(items: CategoryBudgetItem[]): string {
   const withSpending = items.filter((item) => item.spent > 0);
   const count = (total: number) => `${total} ${total === 1 ? "categoria" : "categorias"}`;
   if (withSpending.length === 0) return `${count(items.length)}, sem gastos no mês`;
   const spent = withSpending.reduce((sum, item) => sum + item.spent, 0);
-  return `${formatCurrencyDisplay(spent)} gastos em ${count(withSpending.length)}`;
+  return `${formatShortCurrency(spent)} em ${count(withSpending.length)}`;
+}
+
+/** Etiqueta do título: o que o orçamento ainda tem fora das metas ou, em vermelho, quanto elas passam dele. */
+function FreeBadge({ free }: { free: number }) {
+  const styles = useStyles();
+  const over = free < 0;
+  return (
+    <View style={[styles.badge, over && styles.badgeOver]}>
+      <Text style={[styles.badgeText, over && styles.badgeTextOver]}>
+        {over ? `Metas passam ${formatShortCurrency(-free)}` : `${formatShortCurrency(free)} livres`}
+      </Text>
+    </View>
+  );
 }
 
 /** As metas por categoria: uma linha por categoria, e o toque nela abre o ajuste ali mesmo. */
@@ -42,89 +57,49 @@ export function CategoryBudgetsCard({
   isLoading,
   onSaveGoal,
   onRemoveGoal,
+  onCover,
   onCategoryCreated,
   onDeleteCategory,
-  formatCurrency,
 }: CategoryBudgetsCardProps) {
-  const { colors } = useTheme();
-  const styles = useDashboardStyles();
-  const rowStyles = useRowStyles();
+  const styles = useStyles();
   const showPlaceholder = useLoadingPlaceholder(isLoading, items.length > 0);
-  const [editingCategory, setEditingCategory] = useState<string | null>(null);
-  const [draftAmount, setDraftAmount] = useState("");
+  // `order`: a ordem de quando o ajuste abriu, para a linha não fugir do dedo enquanto a meta muda.
+  const [editing, setEditing] = useState<{ category: string; order: string[] } | null>(null);
   const [isWithoutGoalOpen, setIsWithoutGoalOpen] = useState(false);
   const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] =
-    useState<CategoryBudgetItem | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<CategoryBudgetItem | null>(null);
   const [goalToRemove, setGoalToRemove] = useState<CategoryBudgetItem | null>(null);
-  const [editError, setEditError] = useState<string | null>(null);
-  // Sem meta ainda, o padrão é repetir: é o jeito mais comum de usar (a maioria dos gastos se repete todo mês).
-  const [draftRepeat, setDraftRepeat] = useState(true);
 
-  const startEditing = (item: CategoryBudgetItem) => {
-    setEditError(null);
-    setEditingCategory(item.category);
-    const cents = item.goal ? Math.round(item.goal * 100).toString() : "";
-    setDraftAmount(cents ? formatCurrency(cents) : "");
-    setDraftRepeat(item.goal !== null ? item.repeatMonthly : true);
+  const sorted = splitByGoal(items);
+  const { withoutGoal } = sorted;
+  const position = (item: CategoryBudgetItem) => {
+    const index = editing?.order.indexOf(item.category) ?? -1;
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
-
-  const handleSave = (item: CategoryBudgetItem) => {
-    const numericValue = Number(
-      draftAmount.replace(/\./g, "").replace(",", "."),
-    );
-    if (isNaN(numericValue) || numericValue <= 0) {
-      // Antes um valor vazio fechava o editor em silêncio, sem salvar nem avisar.
-      setEditError(
-        item.goal !== null && item.goal > 0
-          ? 'Digite um valor maior que zero, ou use "Remover meta".'
-          : "Digite o valor da meta.",
-      );
-      return;
-    }
-    onSaveGoal(item.category, numericValue, draftRepeat);
-    setEditError(null);
-    setEditingCategory(null);
-    setDraftAmount("");
-  };
-
-  const handleCategoryCreated = async (categoryName: string) => {
-    setIsAddCategoryOpen(false);
-    await onCategoryCreated();
-    setEditError(null);
-    setEditingCategory(categoryName);
-    setDraftAmount("");
-    setDraftRepeat(true);
-  };
-
-  const { withGoal, withoutGoal } = splitByGoal(items);
+  const withGoal = editing ? [...sorted.withGoal].sort((a, b) => position(a) - position(b)) : sorted.withGoal;
   const free = unassignedBudget(budget, items);
   // Sem nenhuma meta ainda, ou com uma delas sendo criada, a lista aparece sem precisar do "Ver".
   const showWithoutGoal =
-    isWithoutGoalOpen || withGoal.length === 0 || withoutGoal.some((item) => item.category === editingCategory);
+    isWithoutGoalOpen || withGoal.length === 0 || withoutGoal.some((item) => item.category === editing?.category);
 
-  const renderRow = (item: CategoryBudgetItem) => {
-    const isEditing = editingCategory === item.category;
+  const open = (category: string) => setEditing({ category, order: withGoal.map((item) => item.category) });
+  const close = () => setEditing(null);
+
+  const renderRow = (item: CategoryBudgetItem, index: number) => {
+    const isEditing = editing?.category === item.category;
     return (
-      <View key={item.category} style={rowStyles.row}>
-        <CategoryGoalRow
-          item={item}
-          isOpen={isEditing}
-          onPress={() => (isEditing ? setEditingCategory(null) : startEditing(item))}
-        />
+      <View key={item.category} style={index > 0 && styles.divider}>
+        <CategoryGoalRow item={item} isOpen={isEditing} onPress={() => (isEditing ? close() : open(item.category))} />
         {isEditing ? (
-          <CategoryGoalEditor
-            category={item.category}
-            hasGoal={item.goal !== null && item.goal > 0}
-            draftAmount={draftAmount}
-            onChangeAmount={(text) => {
-              setEditError(null);
-              setDraftAmount(formatCurrency(text));
+          <CategoryGoalAdjuster
+            item={item}
+            cover={coverSuggestion(item, items)}
+            onCover={(suggestion) => {
+              close();
+              onCover(item, suggestion);
             }}
-            onSave={() => handleSave(item)}
-            repeat={draftRepeat}
-            onToggleRepeat={() => setDraftRepeat((current) => !current)}
-            error={editError}
+            onSave={(amount, repeat) => onSaveGoal(item.category, amount, repeat)}
+            onClose={close}
             onRemoveGoal={() => setGoalToRemove(item)}
             onDeleteCategory={item.id !== null ? () => setCategoryToDelete(item) : undefined}
           />
@@ -134,31 +109,21 @@ export function CategoryBudgetsCard({
   };
 
   return (
-    <View style={styles.chartCard}>
-      <View style={styles.chartHeader}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.chartTitle}>Categorias</Text>
-          <Text style={styles.chartSubtitle}>
-            {withGoal.length > 1 ? "Mais perto do limite primeiro · toque para ajustar" : "Toque numa categoria para definir a meta"}
-          </Text>
-        </View>
-
-        <IconButton icon="add" onPress={() => setIsAddCategoryOpen(true)} accessibilityLabel="Nova categoria de despesa" />
-      </View>
-
-      {free !== null ? (
-        <Text style={[rowStyles.free, { color: free < 0 ? colors.expense : colors.accent }]}>
-          {free < 0
-            ? `As metas passam ${formatCurrencyDisplay(-free)} do orçamento total`
-            : free === 0
-              ? "Todo o orçamento está nas metas"
-              : `${formatCurrencyDisplay(free)} livres, fora das metas`}
-        </Text>
-      ) : null}
-
-      <View>
+    <BudgetSection
+      title="Categorias"
+      hint={withGoal.length > 1 ? "Mais perto do limite primeiro · toque para ajustar" : "Toque numa categoria para ajustar a meta"}
+      right={
+        <>
+          {free !== null ? <FreeBadge free={free} /> : null}
+          <IconButton icon="add" onPress={() => setIsAddCategoryOpen(true)} accessibilityLabel="Nova categoria de despesa" />
+        </>
+      }
+    >
+      <View style={styles.card}>
         {showPlaceholder ? (
-          <SkeletonRows count={3} />
+          <View style={styles.placeholder}>
+            <SkeletonRows count={3} />
+          </View>
         ) : items.length === 0 ? (
           <EmptyState
             compact
@@ -172,23 +137,24 @@ export function CategoryBudgetsCard({
           <>
             {withGoal.map(renderRow)}
             {withGoal.length > 0 && withoutGoal.length > 0 ? (
-              <View style={rowStyles.group}>
-                <View style={rowStyles.text}>
-                  <Text style={rowStyles.name}>Sem meta</Text>
-                  <Text style={rowStyles.detail}>{withoutGoalSummary(withoutGoal)}</Text>
+              <View style={[styles.group, styles.divider]}>
+                <View style={styles.emptyDot} />
+                <View style={styles.text}>
+                  <Text style={styles.name}>Sem meta</Text>
+                  <Text style={styles.detail}>{withoutGoalSummary(withoutGoal)}</Text>
                 </View>
                 <AppButton
                   size="sm"
                   label={showWithoutGoal ? "Esconder" : "Ver"}
                   onPress={() => {
-                    setEditingCategory(null);
+                    close();
                     setIsWithoutGoalOpen(!showWithoutGoal);
                   }}
                   accessibilityLabel={showWithoutGoal ? "Esconder as categorias sem meta" : "Ver as categorias sem meta"}
                 />
               </View>
             ) : null}
-            {showWithoutGoal ? withoutGoal.map(renderRow) : null}
+            {showWithoutGoal ? withoutGoal.map((item, index) => renderRow(item, withGoal.length + index)) : null}
           </>
         )}
       </View>
@@ -198,8 +164,10 @@ export function CategoryBudgetsCard({
         onClose={() => setIsAddCategoryOpen(false)}
         transactionType="expense"
         lockType
-        onSave={(categoryName) => {
-          handleCategoryCreated(categoryName);
+        onSave={async (categoryName) => {
+          setIsAddCategoryOpen(false);
+          await onCategoryCreated();
+          open(categoryName);
         }}
       />
 
@@ -216,7 +184,7 @@ export function CategoryBudgetsCard({
         onCancel={() => setGoalToRemove(null)}
         onConfirm={() => {
           if (goalToRemove) onRemoveGoal(goalToRemove.category);
-          setEditingCategory(null);
+          close();
           setGoalToRemove(null);
         }}
       />
@@ -233,28 +201,33 @@ export function CategoryBudgetsCard({
         destructive
         onCancel={() => setCategoryToDelete(null)}
         onConfirm={() => {
-          if (categoryToDelete?.id !== null && categoryToDelete?.id !== undefined) {
-            onDeleteCategory(categoryToDelete.id);
-          }
+          if (categoryToDelete && categoryToDelete.id !== null) onDeleteCategory(categoryToDelete.id);
+          close();
           setCategoryToDelete(null);
         }}
       />
-    </View>
+    </BudgetSection>
   );
 }
 
-const useRowStyles = makeStyles(({ colors }) => ({
-  free: { fontSize: 13, fontWeight: "600", marginBottom: 8 },
-  row: { borderTopWidth: 1, borderTopColor: colors.border },
-  group: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+const useStyles = makeStyles(({ colors }) => ({
+  card: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
   },
+  placeholder: { paddingVertical: 12 },
+  divider: { borderTopWidth: 1, borderTopColor: colors.border },
+  group: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12 },
+  emptyDot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.textMuted },
   text: { flex: 1, minWidth: 0, gap: 2 },
   name: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
-  detail: { color: colors.textMuted, fontSize: 12 },
+  detail: { color: colors.textSecondary, fontSize: 12 },
+  badge: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: `${colors.accent}26` },
+  badgeOver: { backgroundColor: `${colors.expense}26` },
+  badgeText: { color: colors.accent, fontSize: 12, fontWeight: "600" },
+  badgeTextOver: { color: colors.expense },
 }));

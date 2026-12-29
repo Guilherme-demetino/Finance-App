@@ -12,12 +12,13 @@ import { useScrollY } from "../../context/DashboardUiContext";
 import { usePeriod, useToday } from "../../context/PeriodContext";
 import { useSavingsContext } from "../../context/SavingsContext";
 import { useDashboardStyles } from "../../styles/dashboardStyles";
+import { Text, useTheme } from "../../theme";
 import { monthPace } from "../../utils/budget/monthBudget";
-import { formatCurrencyInput } from "../../utils/currency";
 import { getMonthNumber } from "../../utils/dates";
 
 export default function DashboardBudgetScreen() {
   const styles = useDashboardStyles();
+  const { colors } = useTheme();
   const { selectedMonth, selectedYear } = usePeriod();
   const { selectedAccount } = useAccountFilter();
   const { currentDay, currentMonthNum, currentYearStr } = useToday();
@@ -29,6 +30,7 @@ export default function DashboardBudgetScreen() {
     isLoadingCategoryBudgets,
     saveCategoryGoal,
     removeCategoryGoal,
+    handleCoverCategory,
     refreshCategoryBudgets,
   } = useBudgetData();
   const { handleDeleteCategory } = useBudgetActions();
@@ -38,7 +40,6 @@ export default function DashboardBudgetScreen() {
     setIsSavingsModalOpen,
     setDepositGoal,
     setEditingGoal,
-    handleDeleteSavingsGoal,
   } = useSavingsContext();
   const scrollY = useScrollY();
   const pace = monthPace(
@@ -58,6 +59,10 @@ export default function DashboardBudgetScreen() {
       scrollEventThrottle={16}
       contentContainerStyle={[styles.scrollContent, { paddingTop: 10 }]}
     >
+      <Text style={{ color: colors.textPrimary, fontSize: 24, fontWeight: "800", letterSpacing: -0.3, marginBottom: 14 }} accessibilityRole="header">
+        Orçamento
+      </Text>
+
       <MonthlyBudgetCard
         key={`total-${period}`}
         budget={budget}
@@ -74,9 +79,9 @@ export default function DashboardBudgetScreen() {
         isLoading={isLoadingCategoryBudgets}
         onSaveGoal={saveCategoryGoal}
         onRemoveGoal={removeCategoryGoal}
+        onCover={handleCoverCategory}
         onCategoryCreated={refreshCategoryBudgets}
         onDeleteCategory={handleDeleteCategory}
-        formatCurrency={formatCurrencyInput}
       />
 
       <SavingsGoalsCard
@@ -85,7 +90,6 @@ export default function DashboardBudgetScreen() {
         onOpenCreate={() => setIsSavingsModalOpen(true)}
         onOpenDeposit={setDepositGoal}
         onEdit={setEditingGoal}
-        onDelete={handleDeleteSavingsGoal}
       />
     </Animated.ScrollView>
   );

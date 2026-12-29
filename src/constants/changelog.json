@@ -935,5 +935,16 @@
       "O app mostra quanto do orçamento ficou livre, ou avisa se as metas somam mais que o total.",
       "Com uma conta em foco, o orçamento e as metas continuam somando todas as contas."
     ]
+  },
+  {
+    "id": 99,
+    "date": "28/12/2026",
+    "title": "Orçamento com cara nova",
+    "items": [
+      "A tela Orçamento ficou mais limpa: título, etiqueta com o que está livre e valores sem centavos quando são redondos.",
+      "Toque numa categoria para ajustar a meta ali mesmo: − e + de R$ 50, tocar no valor para digitar ou usar a média dos últimos 3 meses.",
+      "Passou da meta? “Cobrir com…” usa a sobra de outra categoria, só neste mês, e dá para desfazer.",
+      "As metas de economia viraram blocos com o botão Guardar. Toque num bloco para editar, ver a previsão completa ou excluir a meta."
+    ]
   }
 ]

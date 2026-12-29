@@ -156,7 +156,7 @@ describe("editar meta de economia (tela + banco)", () => {
     expect((await getAllSavingsGoals()).map((goal) => goal.name).sort()).toEqual(["Carro", "Viagem ao Japão"]);
     const text = screenText();
     expect(text).toContain("Viagem ao Japão");
-    expect(text).toContain("R$ 1.500,00 de R$ 9.000,00");
+    expect(text).toContain("16% de R$ 9.000");
     expect(seen.alert.toast?.message).toBe("Meta de economia atualizada");
     // O formulário fecha.
     expect(has("Salvar alterações")).toBe(false);
@@ -216,9 +216,50 @@ describe("editar meta de economia (tela + banco)", () => {
   });
 });
 
+describe("excluir meta de economia (tela + banco)", () => {
+  it("fica no formulário e pede confirmação", async () => {
+    await press("Editar meta Viagem");
+    await press("Excluir meta");
+    expect(await getAllSavingsGoals()).toHaveLength(2);
+    expect(screenText()).toContain('Excluir a meta "Viagem"?');
+
+    await press("Excluir");
+    await settle(80);
+
+    expect((await getAllSavingsGoals()).map((goal) => goal.name)).toEqual(["Carro"]);
+    expect(has("Salvar alterações")).toBe(false);
+  });
+});
+
+describe("cobrir com a sobra de outra categoria (tela + banco)", () => {
+  it("move só neste mês, avisa e desfaz", async () => {
+    await createTransaction({ description: "Feira", amount: 260, type: "expense", category: "Alimentação", date: firstOfMonth });
+    await setCategoryBudget("Alimentação", MONTH, YEAR, 500, true);
+    await press("Ver as categorias sem meta");
+    await press("Editar meta de Lazer");
+    await typeInto("Valor da meta de Lazer", "20000");
+    await press("Salvar meta de Lazer"); // relê as metas, mas não as transações
+    await act(async () => seen.accounts.setSelectedAccount("Nubank")); // trocar de conta relê as transações
+    await settle(80);
+
+    await press("Editar meta de Alimentação");
+    await press("Cobrir R$ 60 de Alimentação com Lazer, só este mês");
+    await settle(80);
+
+    expect([(await categoryGoal("Alimentação"))?.amount, (await categoryGoal("Lazer"))?.amount]).toEqual([560, 140]);
+    expect(seen.alert.toast?.message).toBe("R$ 60 de Lazer foram para Alimentação");
+
+    await act(async () => seen.alert.toast?.onUndo?.());
+    await settle(80);
+    expect([(await categoryGoal("Alimentação"))?.amount, (await categoryGoal("Lazer"))?.amount]).toEqual([500, 200]);
+    expect(screenText()).toContain("R$ 560 de R$ 500");
+  });
+});
+
 describe("editar metas por categoria (tela + banco)", () => {
   it("abre com a meta atual, salva o novo valor no banco e atualiza o cartão", async () => {
     await press("Editar meta de Alimentação");
+    await press("Digitar a meta de Alimentação, R$ 500");
     expect(field("Valor da meta de Alimentação").props.value).toBe("500,00");
 
     await typeInto("Valor da meta de Alimentação", "75000");
@@ -226,8 +267,8 @@ describe("editar metas por categoria (tela + banco)", () => {
     await settle(80);
 
     expect(await categoryGoal("Alimentação")).toMatchObject({ amount: 750 });
-    expect(screenText()).toContain("R$ 300,00 de R$ 750,00");
-    expect(screenText()).toContain("Resta R$ 450,00");
+    expect(screenText()).toContain("R$ 300 de R$ 750");
+    expect(screenText()).toContain("Resta R$ 450");
   });
 
   it("define a meta de uma categoria que ainda não tinha", async () => {
@@ -241,7 +282,7 @@ describe("editar metas por categoria (tela + banco)", () => {
     await settle(80);
 
     expect(await categoryGoal("Lazer")).toMatchObject({ amount: 200 });
-    expect(screenText()).toContain("R$ 50,00 de R$ 200,00");
+    expect(screenText()).toContain("R$ 50 de R$ 200");
   });
 
   it("remover meta: pede confirmação, apaga do banco e o cartão volta a convidar para definir", async () => {
@@ -253,7 +294,7 @@ describe("editar metas por categoria (tela + banco)", () => {
     await settle(80);
 
     expect(await categoryGoal("Alimentação")).toBeUndefined();
-    expect(screenText()).toContain("R$ 300,00 gastos, sem meta");
+    expect(screenText()).toContain("R$ 300 gastos, sem meta");
     // A categoria e os gastos continuam.
     expect(has("Editar meta de Alimentação")).toBe(true);
   });
@@ -269,6 +310,7 @@ describe("editar metas por categoria (tela + banco)", () => {
 
   it("salvar vazio avisa e não mexe na meta que existe", async () => {
     await press("Editar meta de Alimentação");
+    await press("Digitar a meta de Alimentação, R$ 500");
     await typeInto("Valor da meta de Alimentação", "");
 
     await press("Salvar meta de Alimentação");
@@ -311,8 +353,8 @@ describe("orçamento total (tela + banco)", () => {
 
     expect(await getBudget(MONTH, YEAR)).toBe(1000);
     expect(screenText()).toContain("Ainda pode gastar");
-    expect(screenText()).toContain("Gastou R$ 350,00 (35%)");
-    expect(screenText()).toContain("R$ 500,00 livres, fora das metas");
+    expect(screenText()).toContain("Gastou R$ 350 (35%)");
+    expect(screenText()).toContain("R$ 500 livres");
   });
 
   it("zero não é salvo, e cancelar não muda nada", async () => {
@@ -332,8 +374,8 @@ describe("orçamento total (tela + banco)", () => {
     await act(async () => seen.accounts.setSelectedAccount("Nubank"));
     await settle(80);
 
-    expect(screenText()).toContain("Gastou R$ 500,00 (50%)");
+    expect(screenText()).toContain("Gastou R$ 500 (50%)");
     expect(screenText()).toContain("Soma todas as contas, não só Nubank.");
-    expect(screenText()).toContain("R$ 450,00 de R$ 500,00");
+    expect(screenText()).toContain("R$ 450 de R$ 500");
   });
 });

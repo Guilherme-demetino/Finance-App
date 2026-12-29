@@ -5,9 +5,12 @@ import {
   getCategoryBudgets,
   removeCategoryBudget,
   setCategoryBudget,
+  setGoalsForMonthOnly,
 } from "../../database/categoryBudgets";
 import type { EnrichedTransaction } from "../../types";
-import { getMonthNumber } from "../../utils/dates";
+import { getTransactionsByMonth } from "../../database/transactions";
+import { monthlyAverages, type CoverSuggestion } from "../../utils/budget/monthBudget";
+import { getMonthNumber, getPreviousMonth } from "../../utils/dates";
 import { DEFAULT_CATEGORY_COLORS } from "../useTransactions";
 import { logError } from "../../utils/logger";
 
@@ -20,6 +23,22 @@ export interface CategoryBudgetItem {
   goal: number | null;
   /** A meta atual repete nos meses seguintes (foi definida assim, ou é herdada de um mês anterior)? Sem meta, false. */
   repeatMonthly: boolean;
+  /** Gasto médio por mês nos 3 meses anteriores, em reais inteiros; ausente quando não houve. */
+  average?: number;
+}
+
+const AVERAGE_MONTHS = 3;
+
+/** Gasto médio por categoria nos meses anteriores ao mostrado, em todas as contas. */
+async function loadAverages(selectedMonth: string, selectedYear: string): Promise<Record<string, number>> {
+  const periods: { month: string; year: string }[] = [];
+  let period = { month: selectedMonth, year: selectedYear };
+  for (let i = 0; i < AVERAGE_MONTHS; i++) {
+    period = getPreviousMonth(period.month, period.year);
+    periods.push(period);
+  }
+  const months = await Promise.all(periods.map(({ month, year }) => getTransactionsByMonth(getMonthNumber(month), year)));
+  return monthlyAverages(months.map((rows) => rows.filter((row) => row.type === "expense" && !row.transfer_group_id)));
 }
 
 async function buildCategoryBudgets(
@@ -27,9 +46,10 @@ async function buildCategoryBudgets(
   selectedYear: string,
   transactions: EnrichedTransaction[],
 ): Promise<CategoryBudgetItem[]> {
-  const [categories, budgetRows] = await Promise.all([
+  const [categories, budgetRows, averages] = await Promise.all([
     getAllCategories(),
     getCategoryBudgets(getMonthNumber(selectedMonth), selectedYear),
+    loadAverages(selectedMonth, selectedYear),
   ]);
 
   const goalsByCategory: Record<string, number> = {};
@@ -64,6 +84,7 @@ async function buildCategoryBudgets(
       spent: spentByCategory[key] || 0,
       goal: goalsByCategory[key] ?? null,
       repeatMonthly: repeatByCategory[key] ?? false,
+      average: averages[key] || undefined,
     };
   });
 
@@ -81,6 +102,7 @@ async function buildCategoryBudgets(
         spent: spentByCategory[key],
         goal: goalsByCategory[key] ?? null,
         repeatMonthly: repeatByCategory[key] ?? false,
+        average: averages[key] || undefined,
       });
     }
   });
@@ -176,6 +198,20 @@ export function useCategoryBudgets(
     await refresh();
   };
 
+  /** Cobre o que passou numa categoria com a sobra de outra, só neste mês. Devolve como desfazer (quem desfaz relê). */
+  const coverCategory = async (item: CategoryBudgetItem, { donor, amount }: CoverSuggestion) => {
+    const undo = await setGoalsForMonthOnly(
+      [
+        { category: item.category, amount: Math.round(((item.goal ?? 0) + amount) * 100) / 100 },
+        { category: donor.category, amount: Math.round(((donor.goal ?? 0) - amount) * 100) / 100 },
+      ],
+      getMonthNumber(selectedMonth),
+      selectedYear,
+    );
+    await refresh();
+    return undo;
+  };
+
   const removeCategory = async (id: number) => {
     await deleteCategory(id);
     await refresh();
@@ -186,6 +222,7 @@ export function useCategoryBudgets(
     isLoadingCategoryBudgets,
     saveCategoryGoal,
     removeCategoryGoal,
+    coverCategory,
     removeCategory,
     refreshCategoryBudgets: refresh,
   };

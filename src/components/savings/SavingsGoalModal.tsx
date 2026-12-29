@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Text, useTheme } from "../../theme";
 import type { SavingsGoalRow } from "../../types";
 import { AppButton } from "../common/AppButton";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { describeOutlook, expectedSavingsPercent, savingsOutlook } from "../../utils/savings/savingsOutlook";
 import { DateField } from "../forms/DateField";
 import { FormError, FormField } from "../forms/FormField";
 
@@ -16,6 +18,8 @@ interface SavingsGoalModalProps {
     savedAmount: number;
     deadline: string | null;
   }) => void;
+  /** Só ao editar: pede para excluir a meta (quem confirma é quem abriu o formulário). */
+  onDelete?: () => void;
   formatCurrency: (val: string) => string;
 }
 
@@ -27,6 +31,7 @@ export function SavingsGoalModal({
   goal = null,
   onClose,
   onSave,
+  onDelete,
   formatCurrency,
 }: SavingsGoalModalProps) {
   const [name, setName] = useState("");
@@ -35,7 +40,10 @@ export function SavingsGoalModal({
   const [deadline, setDeadline] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const { colors } = useTheme();
   const isEditing = goal !== null;
+  const outlook = goal ? describeOutlook(savingsOutlook(goal)) : null;
+  const expected = goal && goal.saved_amount < goal.target_amount ? expectedSavingsPercent(goal) : null;
   const toField = (amount: number) => formatCurrency(String(Math.round(amount * 100)));
 
   // Prepara o formulário quando o modal abre (durante a renderização, sem setState no effect):
@@ -79,6 +87,24 @@ export function SavingsGoalModal({
       onClose={onClose}
       title={isEditing ? "Editar meta de economia" : "Nova meta de economia"}
     >
+      {outlook ? (
+        <Text
+          style={{
+            color: outlook.tone === "good" ? colors.income : outlook.tone === "bad" ? colors.expense : colors.textSecondary,
+            fontSize: 13,
+            lineHeight: 18,
+            marginBottom: 12,
+          }}
+        >
+          {outlook.text}
+        </Text>
+      ) : null}
+      {expected !== null ? (
+        <Text style={{ color: colors.textMuted, fontSize: 12, lineHeight: 17, marginBottom: 16 }}>
+          A marca na barra é onde você deveria estar hoje para chegar no prazo ({Math.round(expected)}%).
+        </Text>
+      ) : null}
+
       <FormField
         label="Nome da meta"
         value={name}
@@ -116,6 +142,9 @@ export function SavingsGoalModal({
       <FormError message={error} />
 
       <AppButton label={isEditing ? "Salvar alterações" : "Criar meta"} onPress={handleSave} />
+      {isEditing && onDelete ? (
+        <AppButton label="Excluir meta" variant="ghost" color={colors.expense} onPress={onDelete} style={{ marginTop: 8 }} />
+      ) : null}
     </TopFormSheet>
   );
 }

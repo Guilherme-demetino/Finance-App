@@ -1,5 +1,5 @@
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
-import { monthPace, splitByGoal, unassignedBudget, usageLevel, usagePercent } from "./monthBudget";
+import { coverSuggestion, monthlyAverages, monthPace, splitByGoal, unassignedBudget, usageLevel, usagePercent } from "./monthBudget";
 
 const item = (category: string, spent: number, goal: number | null): CategoryBudgetItem => ({
   id: 1,
@@ -55,5 +55,31 @@ describe("metas", () => {
     expect(unassignedBudget(50, [item("A", 0, 60)])).toBe(-10);
     expect(unassignedBudget(null, [item("A", 0, 60)])).toBeNull();
     expect(unassignedBudget(100, [item("A", 0, null)])).toBeNull();
+  });
+});
+
+describe("cobrir com a sobra de outra", () => {
+  const over = item("Restaurante", 410.1, 350);
+
+  it("escolhe a que mais sobra, entre as que cobrem tudo", () => {
+    const lazer = item("Lazer", 190, 500);
+    expect(coverSuggestion(over, [over, item("Mercado", 1380, 1500), lazer])).toEqual({ donor: lazer, amount: 60.1 });
+  });
+
+  it("não sugere sem ter passado, sem sobra suficiente ou se a outra ficaria sem meta", () => {
+    expect(coverSuggestion(item("A", 100, 100), [item("B", 0, 500)])).toBeNull();
+    expect(coverSuggestion(over, [over, item("B", 450, 500), item("C", 0, null)])).toBeNull();
+    expect(coverSuggestion(over, [over, item("B", 0, 60.1)])).toBeNull();
+  });
+});
+
+describe("média dos meses anteriores", () => {
+  it("soma por categoria e divide só pelos meses com gasto", () => {
+    const row = (category_id: string, amount: number) => ({ category_id, amount });
+    expect(monthlyAverages([[row("Mercado", 100), row("mercado ", 50)], [row("Mercado", 151), row("Lazer", 30)], []])).toEqual({
+      mercado: 151,
+      lazer: 15,
+    });
+    expect(monthlyAverages([[], [], []])).toEqual({});
   });
 });

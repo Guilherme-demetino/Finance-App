@@ -4,11 +4,11 @@ import { View } from "react-native";
 import { AppButton } from "../common/AppButton";
 import { EmptyState } from "../common/EmptyState";
 import { MoneyText } from "../common/MoneyText";
+import { ScalePressable } from "../common/ScalePressable";
 import { FormError, FormField } from "../forms/FormField";
-import { useDashboardStyles } from "../../styles/dashboardStyles";
 import { Text, makeStyles, useTheme } from "../../theme";
 import { usageLevel, usagePercent, type MonthPace } from "../../utils/budget/monthBudget";
-import { formatCurrency, formatCurrencyInput, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
+import { formatCurrencyInput, formatShortCurrency, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
 import { usageColor } from "./usageColor";
 
 interface MonthlyBudgetCardProps {
@@ -29,7 +29,6 @@ function headline(remaining: number, pace: MonthPace): string {
 /** O cartão principal do Orçamento: quanto ainda dá para gastar no mês, quanto isso dá por dia e a barra do gasto. */
 export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveBudget }: MonthlyBudgetCardProps) {
   const { colors } = useTheme();
-  const cardStyles = useDashboardStyles();
   const styles = useStyles();
   /** Texto do campo enquanto edita; null = fechado. */
   const [draft, setDraft] = useState<string | null>(null);
@@ -51,7 +50,7 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
 
   if (draft !== null) {
     return (
-      <View style={[cardStyles.chartCard, styles.card]}>
+      <View style={styles.card}>
         <FormField
           label="Orçamento total do mês"
           value={draft}
@@ -74,14 +73,14 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
 
   if (budget === null || budget <= 0) {
     return (
-      <View style={cardStyles.chartCard}>
+      <View style={styles.card}>
         <EmptyState
           compact
           icon="wallet-outline"
           title="Quanto você quer gastar neste mês?"
           message={
             spent > 0
-              ? `Você já gastou ${formatCurrency(spent)}. Com um total, o app mostra quanto ainda dá para gastar por dia.`
+              ? `Você já gastou ${formatShortCurrency(spent)}. Com um total, o app mostra quanto ainda dá para gastar por dia.`
               : "Com um total, o app mostra quanto ainda dá para gastar por dia."
           }
           actionLabel="Definir orçamento"
@@ -96,15 +95,18 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
   const level = usageLevel(spent, budget);
 
   return (
-    <View style={[cardStyles.chartCard, styles.card]}>
+    <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.label}>{headline(remaining, pace)}</Text>
-        <AppButton
-          size="sm"
-          label={`Total ${formatCurrency(budget)}`}
+        <ScalePressable
+          style={styles.total}
           onPress={startEditing}
-          accessibilityLabel={`Editar orçamento total, ${formatCurrency(budget)}`}
-        />
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={`Editar orçamento total, ${formatShortCurrency(budget)}`}
+        >
+          <Text style={styles.totalText}>{`Total ${formatShortCurrency(budget)}`}</Text>
+        </ScalePressable>
       </View>
 
       <MoneyText
@@ -116,7 +118,7 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
         <Text style={styles.perDay}>
           {pace.daysLeft === 1
             ? "Hoje é o último dia do mês"
-            : `≈ ${formatCurrency(remaining / pace.daysLeft)} por dia até ${pace.lastDay}`}
+            : `≈ ${formatShortCurrency(remaining / pace.daysLeft)} por dia até ${pace.lastDay}`}
         </Text>
       ) : null}
 
@@ -127,7 +129,7 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
         {pace.kind === "current" ? <View style={[styles.today, { left: `${pace.elapsedPercent}%` }]} /> : null}
       </View>
       <View style={styles.footer}>
-        <Text style={styles.detail}>{`Gastou ${formatCurrency(spent)} (${percent}%)`}</Text>
+        <Text style={styles.detail}>{`Gastou ${formatShortCurrency(spent)} (${percent}%)`}</Text>
         {pace.kind === "current" ? <Text style={styles.detail}>{`Hoje: ${pace.elapsedPercent}% do mês`}</Text> : null}
       </View>
       {pace.kind === "current" ? (
@@ -139,13 +141,30 @@ export function MonthlyBudgetCard({ budget, spent, pace, focusedAccount, onSaveB
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  card: { gap: 6 },
+  card: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 6,
+    gap: 4,
+  },
+  total: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  totalText: { color: colors.textPrimary, fontSize: 12, fontWeight: "600" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
   label: { color: colors.textSecondary, fontSize: 13, fontWeight: "500" },
   value: { fontWeight: "800", letterSpacing: -0.5 },
   perDay: { color: colors.textPrimary, fontSize: 14, fontWeight: "600" },
   bar: { justifyContent: "center", height: 18, marginTop: 8 },
-  track: { height: 10, borderRadius: 5, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+  track: { height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 5 },
   today: { position: "absolute", width: 2, height: 18, marginLeft: -1, borderRadius: 1, backgroundColor: colors.textPrimary },
   footer: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", columnGap: 12 },

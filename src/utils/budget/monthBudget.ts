@@ -58,3 +58,34 @@ export function unassignedBudget(budget: number | null, items: CategoryBudgetIte
   if (budget === null || budget <= 0 || goals === 0) return null;
   return Math.round((budget - goals) * 100) / 100;
 }
+
+export interface CoverSuggestion {
+  donor: CategoryBudgetItem;
+  /** Quanto a categoria passou da meta: o que sai de uma e entra na outra. */
+  amount: number;
+}
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+
+/** Quem pode cobrir uma categoria que passou da meta: a que mais sobra, se ela cobrir tudo. */
+export function coverSuggestion(item: CategoryBudgetItem, items: CategoryBudgetItem[]): CoverSuggestion | null {
+  const amount = cents(item.spent - (item.goal ?? 0));
+  if (item.goal === null || item.goal <= 0 || amount <= 0) return null;
+  const left = (other: CategoryBudgetItem) => cents((other.goal ?? 0) - other.spent);
+  const donors = items.filter(
+    (other) => other.category !== item.category && other.goal !== null && other.goal > amount && left(other) >= amount,
+  );
+  if (donors.length === 0) return null;
+  return { donor: donors.reduce((best, other) => (left(other) > left(best) ? other : best)), amount };
+}
+
+/** Média por mês, em reais inteiros. Conta só os meses com algum gasto: quem começou agora não tem a média puxada para baixo. */
+export function monthlyAverages(months: { category_id: string; amount: number }[][]): Record<string, number> {
+  const used = months.filter((rows) => rows.length > 0);
+  const totals: Record<string, number> = {};
+  used.flat().forEach((row) => {
+    const key = (row.category_id || "").trim().toLowerCase();
+    if (key) totals[key] = (totals[key] ?? 0) + row.amount;
+  });
+  return Object.fromEntries(Object.entries(totals).map(([key, total]) => [key, Math.round(total / used.length)]));
+}

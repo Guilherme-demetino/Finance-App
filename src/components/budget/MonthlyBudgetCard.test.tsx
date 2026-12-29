@@ -26,7 +26,7 @@ function textFor(over: Partial<React.ComponentProps<typeof MonthlyBudgetCard>> =
 describe("cartão do orçamento do mês", () => {
   it("mostra quanto resta, quanto dá por dia e o ponto do mês", () => {
     const text = textFor();
-    for (const part of ["Ainda pode gastar", "R$ 1.040,00", "≈ R$ 260,00 por dia até 31/12", "Gastou R$ 3.960,00 (79%)", "Hoje: 90% do mês"])
+    for (const part of ["Ainda pode gastar", "R$ 1.040,00", "≈ R$ 260 por dia até 31/12", "Gastou R$ 3.960 (79%)", "Hoje: 90% do mês"])
       expect(text).toContain(part);
     expect(text).not.toContain("Soma todas as contas");
   });
@@ -50,6 +50,6 @@ describe("cartão do orçamento do mês", () => {
   });
 
   it("sem orçamento convida a definir e conta o que já foi gasto", () => {
-    expect(textFor({ budget: null })).toContain("Você já gastou R$ 3.960,00.");
+    expect(textFor({ budget: null })).toContain("Você já gastou R$ 3.960.");
   });
 });

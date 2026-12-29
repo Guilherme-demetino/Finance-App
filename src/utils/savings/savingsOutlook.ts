@@ -136,3 +136,13 @@ export function describeOutlook(outlook: SavingsOutlook): OutlookText | null {
     }
   }
 }
+
+/** A projeção em poucas palavras, para o bloco da meta; a frase inteira (`describeOutlook`) fica no formulário. */
+export function shortOutlook(outlook: SavingsOutlook): OutlookText | null {
+  if (outlook.kind === "too-slow") return { text: "Ritmo muito baixo", tone: "bad" };
+  if (outlook.kind !== "projected") return null;
+  const when = formatMonthYear(outlook.projectedDate);
+  if (outlook.deadlineStatus === "on-track") return { text: `No ritmo: chega em ${when}`, tone: "good" };
+  if (outlook.deadlineStatus === "behind") return { text: `Atrasada: chega em ${when}`, tone: "bad" };
+  return { text: `Chega em ${when}`, tone: "muted" };
+}

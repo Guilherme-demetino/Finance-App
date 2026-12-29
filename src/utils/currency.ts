@@ -28,6 +28,11 @@ export function formatCurrency(
   return `${signPrefix}R$ ${magnitude}`;
 }
 
+/** Sem os centavos quando são zero ("R$ 1.500", "R$ 12,04"), para textos curtos. */
+export function formatShortCurrency(value: number): string {
+  return formatCurrency(value).replace(/,00$/, "");
+}
+
 /**
  * Valor em reais dividido em partes, para desenhar "R$" e os centavos menores que o valor
  * nos saldos grandes: `prefix` traz o sinal e o "R$ ", `whole` os reais com separador de

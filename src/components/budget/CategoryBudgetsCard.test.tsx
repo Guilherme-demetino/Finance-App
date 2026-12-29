@@ -3,7 +3,6 @@ import { Text as RNText, TextInput, TouchableOpacity } from "react-native";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
 import type { CategoryBudgetItem } from "../../hooks/budget/useCategoryBudgets";
-import { formatCurrencyInput } from "../../utils/currency";
 import { CategoryBudgetsCard } from "./CategoryBudgetsCard";
 
 jest.mock("@expo/vector-icons", () => ({ Ionicons: () => null }));
@@ -39,9 +38,9 @@ function mount(items: CategoryBudgetItem[], over: Partial<Props> = {}) {
     isLoading: false,
     onSaveGoal: jest.fn(),
     onRemoveGoal: jest.fn(),
+    onCover: jest.fn(),
     onCategoryCreated: jest.fn(),
     onDeleteCategory: jest.fn(),
-    formatCurrency: formatCurrencyInput,
     ...over,
   };
   let tree!: ReactTestRenderer;
@@ -75,7 +74,13 @@ const input = (tree: ReactTestRenderer, category: string) => {
   return found;
 };
 
-const edit = (tree: ReactTestRenderer, category: string) => act(() => byLabel(tree, `Editar meta de ${category}`)?.props.onPress());
+const openRow = (tree: ReactTestRenderer, category: string) => act(() => byLabel(tree, `Editar meta de ${category}`)?.props.onPress());
+/** Abre a linha e, se a categoria já tem meta, toca no valor para digitar. */
+const edit = (tree: ReactTestRenderer, category: string) => {
+  openRow(tree, category);
+  const amount = tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel?.startsWith(`Digitar a meta de ${category}`));
+  if (amount) act(() => amount.props.onPress());
+};
 const type = (tree: ReactTestRenderer, category: string, digits: string) => act(() => input(tree, category).props.onChangeText(digits));
 
 describe("cartão Metas por Categoria: editar", () => {
@@ -158,7 +163,7 @@ describe("cartão Metas por Categoria: editar", () => {
   it("a linha sem meta mostra o gasto e convida a definir", () => {
     const { tree } = mount([item({ goal: null, spent: 40 })]);
 
-    expect(textOf(tree)).toContain("R$ 40,00 gastos, sem meta");
+    expect(textOf(tree)).toContain("R$ 40 gastos, sem meta");
     act(() => byText(tree, "Definir meta").props.onPress());
 
     expect(input(tree, "Alimentação")).toBeDefined();
@@ -213,13 +218,13 @@ describe("cartão Metas por Categoria: repetir todo mês", () => {
     expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 500, true);
   });
 
-  it("mostra 'Repete todo mês' só quando a meta repete", () => {
-    const { tree } = mount([
-      item({ category: "Alimentação", goal: 500, repeatMonthly: true }),
-      item({ id: 2, category: "Lazer", goal: 200, repeatMonthly: false }),
-    ]);
+  it("sem digitar, a chave salva na hora", () => {
+    const { tree, props } = mount([item({ goal: 500, repeatMonthly: true })]);
+    openRow(tree, "Alimentação");
 
-    expect(textOf(tree).match(/Repete todo mês/g)).toHaveLength(1);
+    act(() => checkbox(tree, "Alimentação")?.props.onPress());
+
+    expect(props.onSaveGoal).toHaveBeenCalledWith("Alimentação", 500, false);
   });
 });
 
@@ -256,13 +261,13 @@ describe("cartão Metas por Categoria: o resto continua igual", () => {
     const { tree } = mount([item({ spent: 300, goal: 500 })]);
     const text = textOf(tree);
 
-    expect(text).toContain("R$ 300,00 de R$ 500,00");
+    expect(text).toContain("R$ 300 de R$ 500");
     expect(text).toContain("60%");
-    expect(text).toContain("Resta R$ 200,00");
+    expect(text).toContain("Resta R$ 200");
   });
 
   it("acima da meta mostra quanto passou", () => {
-    expect(textOf(mount([item({ spent: 620, goal: 500 })]).tree)).toContain("Passou R$ 120,00");
+    expect(textOf(mount([item({ spent: 620, goal: 500 })]).tree)).toContain("Passou R$ 120");
   });
 
   it("excluir categoria continua pedindo confirmação", () => {
@@ -300,7 +305,7 @@ describe("cartão Categorias: ordem, sem meta e o que sobra", () => {
     const { tree } = mount(items);
 
     expect(names(tree)).toEqual(["Restaurante", "Mercado", "Transporte"]);
-    expect(textOf(tree)).toContain("R$ 300,00 gastos em 2 categorias");
+    expect(textOf(tree)).toContain("R$ 300 em 2 categorias");
 
     act(() => byLabel(tree, "Ver as categorias sem meta")?.props.onPress());
     expect(names(tree)).toEqual(["Restaurante", "Mercado", "Transporte", "Presentes", "Pets", "Lazer"]);
@@ -310,8 +315,75 @@ describe("cartão Categorias: ordem, sem meta e o que sobra", () => {
   });
 
   it("diz quanto do total ficou fora das metas, e avisa quando elas passam dele", () => {
-    expect(textOf(mount(items, { budget: 3000 }).tree)).toContain("R$ 650,00 livres, fora das metas");
-    expect(textOf(mount(items, { budget: 2000 }).tree)).toContain("As metas passam R$ 350,00 do orçamento total");
+    expect(textOf(mount(items, { budget: 3000 }).tree)).toContain("R$ 650 livres");
+    expect(textOf(mount(items, { budget: 2000 }).tree)).toContain("Metas passam R$ 350");
     expect(textOf(mount(items, { budget: null }).tree)).not.toContain("livres");
+  });
+});
+
+describe("ajuste na própria linha", () => {
+  const items = [
+    item({ id: 1, category: "Restaurante", spent: 410, goal: 350, average: 380, repeatMonthly: true }),
+    item({ id: 2, category: "Mercado", spent: 1380, goal: 1500 }),
+    item({ id: 3, category: "Lazer", spent: 190, goal: 500 }),
+  ];
+  const tap = (tree: ReactTestRenderer, label: string) => {
+    const button = byLabel(tree, label);
+    if (!button) throw new Error(`botão "${label}" não encontrado`);
+    act(() => button.props.onPress());
+  };
+
+  it("− e + mudam de R$ 50 em R$ 50, somando toques seguidos, e guardam a repetição", () => {
+    const { tree, props } = mount(items);
+    openRow(tree, "Restaurante");
+
+    tap(tree, "Aumentar a meta de Restaurante em R$ 50");
+    tap(tree, "Aumentar a meta de Restaurante em R$ 50");
+    tap(tree, "Diminuir a meta de Restaurante em R$ 50");
+
+    expect((props.onSaveGoal as jest.Mock).mock.calls).toEqual([
+      ["Restaurante", 400, true],
+      ["Restaurante", 450, true],
+      ["Restaurante", 400, true],
+    ]);
+  });
+
+  it("a meta não desce a zero", () => {
+    const { tree, props } = mount([item({ goal: 50 })]);
+    openRow(tree, "Alimentação");
+    tap(tree, "Diminuir a meta de Alimentação em R$ 50");
+    expect(props.onSaveGoal).not.toHaveBeenCalled();
+  });
+
+  it("usa a média dos 3 meses, e sem média não oferece", () => {
+    const { tree, props } = mount(items);
+    openRow(tree, "Restaurante");
+    tap(tree, "Usar a média dos últimos 3 meses em Restaurante, R$ 380");
+    expect(props.onSaveGoal).toHaveBeenCalledWith("Restaurante", 380, true);
+
+    openRow(tree, "Mercado");
+    expect(textOf(tree)).not.toContain("Média");
+  });
+
+  it("a linha não muda de lugar enquanto o ajuste está aberto", () => {
+    const { tree, props } = mount(items);
+    openRow(tree, "Restaurante");
+    const changed = items.map((row) => (row.category === "Restaurante" ? { ...row, goal: 5000 } : row));
+    act(() => tree.update(<CategoryBudgetsCard {...props} items={changed} />));
+
+    const order = () => textOf(tree).match(/Restaurante|Mercado|Lazer/g);
+    expect(order()?.[0]).toBe("Restaurante");
+    tap(tree, "Fechar a edição da meta de Restaurante");
+    expect(order()).toEqual(["Mercado", "Lazer", "Restaurante"]);
+  });
+
+  it("quem passou oferece cobrir com quem mais sobra; quem não passou, não", () => {
+    const { tree, props } = mount(items);
+    openRow(tree, "Mercado");
+    expect(textOf(tree)).not.toContain("Cobrir com");
+
+    openRow(tree, "Restaurante");
+    tap(tree, "Cobrir R$ 60 de Restaurante com Lazer, só este mês");
+    expect(props.onCover).toHaveBeenCalledWith(items[0], { donor: items[2], amount: 60 });
   });
 });

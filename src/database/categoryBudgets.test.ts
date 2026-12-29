@@ -148,3 +148,50 @@ describe("zerar os dados do app", () => {
     expect(await budgets.getCategoryBudgets("10", "2026")).toEqual([]);
   });
 });
+
+describe("mudar a meta só num mês (cobrir com a sobra de outra)", () => {
+  const amount = async (budgets: Awaited<ReturnType<typeof load>>["budgets"], month: string, year = "2026") =>
+    amounts(await budgets.getCategoryBudgets(month, year));
+
+  it("a meta que repete neste mês continua repetindo depois, e desfazer volta tudo", async () => {
+    const { budgets } = await load();
+    await budgets.setCategoryBudget("Alimentação", "12", "2026", 500, true);
+
+    const undo = await budgets.setGoalsForMonthOnly([{ category: "Alimentação", amount: 560 }], "12", "2026");
+    expect(await amount(budgets, "12")).toEqual([560]);
+    expect(await amount(budgets, "01", "2027")).toEqual([500]);
+    expect(await amount(budgets, "05", "2027")).toEqual([500]);
+
+    await undo();
+    expect(await amount(budgets, "12")).toEqual([500]);
+    expect(await amount(budgets, "01", "2027")).toEqual([500]);
+    // Voltou a ser uma meta só: mudar dezembro vale para janeiro.
+    await budgets.setCategoryBudget("Alimentação", "12", "2026", 600, true);
+    expect(await amount(budgets, "01", "2027")).toEqual([600]);
+  });
+
+  it("pula o mês seguinte que já tem um valor próprio", async () => {
+    const { budgets } = await load();
+    await budgets.setCategoryBudget("Alimentação", "09", "2026", 500, true);
+    await budgets.setCategoryBudget("Alimentação", "10", "2026", 900, false);
+
+    await budgets.setGoalsForMonthOnly([{ category: "Alimentação", amount: 560 }], "09", "2026");
+
+    expect([await amount(budgets, "09"), await amount(budgets, "10"), await amount(budgets, "11")]).toEqual([[560], [900], [500]]);
+  });
+
+  it("não mexe em outra meta que passa a repetir depois, nem na herdada de antes", async () => {
+    const { budgets } = await load();
+    await budgets.setCategoryBudget("Alimentação", "08", "2026", 400, true);
+    await budgets.setCategoryBudget("Alimentação", "11", "2026", 700, true);
+
+    await budgets.setGoalsForMonthOnly([{ category: "alimentação ", amount: 560 }], "09", "2026");
+
+    expect([await amount(budgets, "08"), await amount(budgets, "09"), await amount(budgets, "10"), await amount(budgets, "11")]).toEqual([
+      [400],
+      [560],
+      [400],
+      [700],
+    ]);
+  });
+});
