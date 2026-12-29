@@ -13,9 +13,9 @@ import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { useInlineEntityManager } from "../../hooks/useInlineEntityManager";
 import { useReceiptScan } from "../../hooks/useReceiptScan";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { useTitleHistory } from "../../hooks/useTitleHistory";
+import { useTitleSuggestions } from "../../hooks/useTitleSuggestions";
 import type { CategoryRow } from "../../types";
-import { suggestTitles, type TitleSuggestion } from "../../utils/titleSuggestions";
+import { categoryNames } from "../../utils/categoryChoices";
 import { AccountModal } from "../forms/AccountModal";
 import { CategoryModal } from "../forms/CategoryModal";
 import { AppButton } from "../common/AppButton";
@@ -106,20 +106,7 @@ export function TransactionModal({
       setTransactionCategory,
     });
 
-  const customIncomeCategories = dbCategories
-    .filter((c) => String(c.type).trim().toLowerCase() === "income")
-    .map((c) => String(c.name).trim());
-
-  const customExpenseCategories = dbCategories
-    .filter((c) => String(c.type).trim().toLowerCase() !== "income")
-    .map((c) => String(c.name).trim());
-
-  let displayCategories =
-    transactionType === "income"
-      ? [...DEFAULT_INCOME_CATEGORIES, ...customIncomeCategories]
-      : [...DEFAULT_EXPENSE_CATEGORIES, ...customExpenseCategories];
-
-  displayCategories = Array.from(new Set(displayCategories));
+  const categoriesOf = (type: "income" | "expense") => categoryNames(type, dbCategories);
 
   const defaultCategories =
     transactionType === "income"
@@ -160,7 +147,26 @@ export function TransactionModal({
     },
   });
 
-  const titleHistory = useTitleHistory(visible && !isEditing);
+  // Trocar Receita/Despesa: se a categoria atual não é do novo tipo, cai numa padrão dele.
+  const selectType = (type: "income" | "expense") => {
+    setTransactionType(type);
+    if (!categoriesOf(type).includes(transactionCategory)) {
+      setTransactionCategory(type === "income" ? "Salário" : "Alimentação");
+    }
+  };
+  const { suggestions, applySuggestion } = useTitleSuggestions({
+    enabled: visible && !isEditing,
+    title: transactionTitle,
+    type: transactionType,
+    category: transactionCategory,
+    account: transactionAccount,
+    categoriesOf,
+    accountNames: accountOptions.map((option) => option.name),
+    selectType,
+    setTitle: setTransactionTitle,
+    setCategory: setTransactionCategory,
+    setAccount: setTransactionAccount,
+  });
 
   // Atalho "Recibo" do Início: a câmera abre junto com o formulário (cancelar deixa ele aberto, com a galeria à mão).
   const startScan = useStableCallback(() => {
@@ -174,43 +180,6 @@ export function TransactionModal({
   useBackToClose(visible, onClose);
 
   if (!visible) return null;
-
-  // Trocar Receita/Despesa: se a categoria atual não é do novo tipo, cai numa padrão dele.
-  const selectType = (type: "income" | "expense") => {
-    setTransactionType(type);
-    if (type === "income") {
-      if (![...DEFAULT_INCOME_CATEGORIES, ...customIncomeCategories].includes(transactionCategory)) {
-        setTransactionCategory("Salário");
-      }
-    } else if (
-      !DEFAULT_EXPENSE_CATEGORIES.includes(transactionCategory) &&
-      !customExpenseCategories.includes(transactionCategory)
-    ) {
-      setTransactionCategory("Alimentação");
-    }
-  };
-
-  // Categoria ou conta apagada desde então não volta: fica a que já estava escolhida (ou a padrão do tipo).
-  const suggestedCategory = ({ type, category }: TitleSuggestion) => {
-    const known = type === "income" ? [...DEFAULT_INCOME_CATEGORIES, ...customIncomeCategories] : [...DEFAULT_EXPENSE_CATEGORIES, ...customExpenseCategories];
-    return known.includes(category) ? category : null;
-  };
-  const suggestedAccount = ({ account }: TitleSuggestion) => accountOptions.find((option) => option.name === account)?.name ?? null;
-  const applySuggestion = (item: TitleSuggestion) => {
-    selectType(item.type);
-    setTransactionTitle(item.title);
-    const category = suggestedCategory(item);
-    if (category) setTransactionCategory(category);
-    const account = suggestedAccount(item);
-    if (account) setTransactionAccount(account);
-  };
-  // A que já está toda preenchida no formulário não precisa continuar aparecendo.
-  const isApplied = (item: TitleSuggestion) =>
-    item.title === transactionTitle.trim() &&
-    item.type === transactionType &&
-    (suggestedCategory(item) ?? transactionCategory) === transactionCategory &&
-    (suggestedAccount(item) ?? transactionAccount) === transactionAccount;
-  const suggestions = isEditing ? [] : suggestTitles(titleHistory, transactionTitle).filter((item) => !isApplied(item));
 
   const numericAmount = Number(
     String(transactionAmount).replace(/\./g, "").replace(",", "."),
@@ -280,6 +249,7 @@ export function TransactionModal({
 
             <TransactionMainFields
               title={transactionTitle}
+              optionalTitle={!isEditing}
               onChangeTitle={setTransactionTitle}
               amount={transactionAmount}
               onChangeAmount={setTransactionAmount}
@@ -295,7 +265,7 @@ export function TransactionModal({
               label="Categoria"
               onCreate={categoryManager.openCreateModal}
               loading={isLoadingCategories}
-              options={displayCategories.map((catName) => {
+              options={categoriesOf(transactionType).map((catName) => {
                 const deletable = findDeletableCategory(catName);
                 return {
                   key: catName,

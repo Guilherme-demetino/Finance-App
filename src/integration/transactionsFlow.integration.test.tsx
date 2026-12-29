@@ -184,11 +184,11 @@ describe("fluxo de transações (interface + dados + banco)", () => {
     expect(seen.transactions.totalBalance).toBe(1649.5);
   });
 
-  it("sem título ou sem valor não grava nada", async () => {
+  it("sem valor não grava nada", async () => {
     await mountApp();
 
-    await fillAndSave({ title: "", amount: "10,00" });
-    expect(seen.alert.alertMessage).toBe("Preencha o título e o valor da transação.");
+    await fillAndSave({ title: "Algo", amount: "" });
+    expect(seen.alert.alertMessage).toBe("Preencha o valor da transação.");
     await fillAndSave({ title: "Algo", amount: "0,00" });
     expect(seen.alert.alertMessage).toBe("Insira um valor válido.");
 

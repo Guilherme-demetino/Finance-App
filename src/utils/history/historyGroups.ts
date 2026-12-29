@@ -46,3 +46,10 @@ export function groupByDay(items: DisplayTransaction[], today: Date): DayGroup[]
   for (const group of groups) group.total = Math.round(group.total * 100) / 100;
   return groups;
 }
+
+/** Para pouco espaço: "Hoje", "Ontem", "15/12" ou, em outro ano, "15/12/2025". */
+export function shortDay(date: string, today: Date): string {
+  const label = dayLabel(date, today);
+  if (label === "Hoje" || label === "Ontem") return label;
+  return date.endsWith(`/${today.getFullYear()}`) ? date.slice(0, 5) : date;
+}

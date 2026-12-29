@@ -30,6 +30,10 @@ import { logError } from "../utils/logger";
 interface TransactionFormContextValue {
   isTransactionModalOpen: boolean;
   setIsTransactionModalOpen: (value: boolean) => void;
+  /** Lançamento novo no formulário rápido; editar, Recibo e "Mais opções" usam o completo. */
+  isQuickForm: boolean;
+  /** "Mais opções": troca para o completo com tudo o que já foi digitado. */
+  openFullForm: () => void;
   editingTransactionId: string | null;
   setEditingTransactionId: (value: string | null) => void;
   transactionType: TransactionType;
@@ -85,8 +89,11 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const { selectedAccount } = useAccountFilter();
   // Última conta usada num lançamento novo; o banco confere, ao abrir, se ela ainda existe.
   const lastAccount = useRef(DEFAULT_ACCOUNT_NAME);
+  // Dois toques seguidos em Salvar não podem lançar duas vezes.
+  const isSaving = useRef(false);
 
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
+  const [isQuickForm, setIsQuickForm] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<
     string | null
   >(null);
@@ -112,6 +119,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const [applyToFollowing, setApplyToFollowing] = useState(false);
 
   const handleOpenEditTransaction = useCallback((item: DisplayTransaction) => {
+    setIsQuickForm(false);
     setEditingTransactionId(item.id);
     setTransactionType(item.type);
     setTransactionTitle(item.description);
@@ -135,13 +143,14 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleSaveTransaction = async () => {
-    if (
-      !transactionTitle ||
-      !String(transactionTitle).trim() ||
-      !transactionAmount ||
-      !String(transactionAmount).trim()
-    ) {
-      showAlert("Atenção", "Preencha o título e o valor da transação.");
+    if (isSaving.current) return;
+    // Só o lançamento novo pode ficar sem título: ele aparece com o nome da categoria.
+    if (editingTransactionId && !transactionTitle.trim()) {
+      showAlert("Atenção", "Preencha o título da transação.");
+      return;
+    }
+    if (!transactionAmount.trim()) {
+      showAlert("Atenção", "Preencha o valor da transação.");
       return;
     }
 
@@ -154,7 +163,6 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const safeTitle = String(transactionTitle).trim();
     const safeDate =
       String(transactionDate).trim() ||
       `${currentDay}/${currentMonthNum}/${currentYearStr}`;
@@ -164,6 +172,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
     const rawCat = String(transactionCategory || "").trim();
     const safeCategory =
       rawCat !== "" ? rawCat : safeType === "income" ? "Salário" : "Outros";
+    const safeTitle = transactionTitle.trim() || safeCategory;
 
     const isFollowing = !!editingTransactionId && isEditingSeries && applyToFollowing;
     const repeatMode: TransactionRepeatMode = isFollowing
@@ -174,6 +183,7 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
         ? { kind: "installment", count: installmentCount }
         : { kind: "single" };
 
+    isSaving.current = true;
     try {
       await saveTransaction(
         editingTransactionId ? Number(editingTransactionId) : null,
@@ -217,16 +227,19 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
       logError("Erro ao salvar transação:", error);
       showAlert("Erro", "Não foi possível salvar a transação.");
     }
+    isSaving.current = false;
   };
 
   const openNewTransactionModal = useCallback(() => {
+    setIsQuickForm(true);
     setEditingTransactionId(null);
     setScanOnOpen(false);
     // Quase todo lançamento é uma despesa.
     setTransactionType("expense");
     setTransactionTitle("");
     setTransactionAmount("");
-    setTransactionCategory("Alimentação");
+    // Sem categoria de propósito: escolher é um dos três toques, e uma já marcada seria salva sem querer.
+    setTransactionCategory("");
     const startAccount = selectedAccount ?? lastAccount.current;
     setTransactionAccount(startAccount);
     void resolveFormAccount(selectedAccount).then((account) => {
@@ -259,15 +272,20 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const openFromShortcut = useCallback(
     (shortcut: TransactionType | "receipt") => {
       openNewTransactionModal();
-      if (shortcut === "income") {
-        setTransactionType("income");
-        setTransactionCategory("Salário");
+      if (shortcut === "income") setTransactionType("income");
+      if (shortcut === "receipt") {
+        setIsQuickForm(false);
+        setTransactionCategory("Alimentação");
+        setScanOnOpen(true);
       }
-      setScanOnOpen(shortcut === "receipt");
     },
     [openNewTransactionModal],
   );
   const clearScanOnOpen = useCallback(() => setScanOnOpen(false), []);
+  const openFullForm = () => {
+    if (!transactionCategory) setTransactionCategory(transactionType === "income" ? "Salário" : "Alimentação");
+    setIsQuickForm(false);
+  };
 
   const actions = useMemo(
     () => ({ handleOpenEditTransaction, openNewTransactionModal, openFromShortcut }),
@@ -277,6 +295,8 @@ export function TransactionFormProvider({ children }: { children: ReactNode }) {
   const form: TransactionFormContextValue = {
     isTransactionModalOpen,
     setIsTransactionModalOpen,
+    isQuickForm,
+    openFullForm,
     editingTransactionId,
     setEditingTransactionId,
     transactionType,

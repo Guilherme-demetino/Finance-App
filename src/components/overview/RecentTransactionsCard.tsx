@@ -7,19 +7,11 @@ import { useTransactionActions } from "../../context/TransactionFormContext";
 import { useTransactionsData } from "../../context/TransactionsContext";
 import { makeStyles, Text, useTheme } from "../../theme";
 import { formatCurrency } from "../../utils/currency";
-import { formatDateToString } from "../../utils/dates";
-import { dayLabel } from "../../utils/history/historyGroups";
+import { shortDay } from "../../utils/history/historyGroups";
 import { latestTransactions } from "../../utils/recentTransactions";
 
 // Fora do componente: o lint do React Compiler não aceita `new Date()` direto na renderização.
 const now = () => new Date();
-
-/** "Hoje", "Ontem" ou "15/12". */
-function shortDay(date: string, today: Date): string {
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  const isRecent = date === formatDateToString(today) || date === formatDateToString(yesterday);
-  return isRecent ? dayLabel(date, today) : date.slice(0, 5);
-}
 
 /** Os três últimos lançamentos do mês mostrado; tocar edita, e "Histórico" abre a lista inteira. */
 export function RecentTransactionsCard() {

@@ -116,6 +116,19 @@ export function formatCurrencyInput(value: string): string {
   return parts.join(",");
 }
 
+export type AmountKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "00" | "back";
+
+/** Até R$ 999.999.999,99: mais que isso é tecla presa. */
+const MAX_AMOUNT_DIGITS = 11;
+
+/** Uma tecla do teclado de dinheiro: "0,87" + "3" → "8,73". Só zeros continua vazio. */
+export function pressAmountKey(value: string, key: AmountKey): string {
+  const digits = value.replace(/\D/g, "").replace(/^0+/, "");
+  const next = key === "back" ? digits.slice(0, -1) : digits + key;
+  if (next.length > MAX_AMOUNT_DIGITS) return value;
+  return Number(next) === 0 ? "" : formatCurrencyInput(next);
+}
+
 /**
  * O número de um campo de valor como o app o mostra ("1.250,50" → 1250.5). Vazio ou ilegível
  * devolve null (campo sem valor), nunca 0: 0 seria um limite de verdade.

@@ -210,7 +210,7 @@ describe("TransactionFormProvider", () => {
     expect(seen.form!.transactionPaid).toBe(false);
   });
 
-  it("não salva sem título ou valor", async () => {
+  it("não salva sem valor", async () => {
     const { seen } = setup();
     await act(async () => {
       await seen.form!.handleSaveTransaction();
@@ -218,7 +218,7 @@ describe("TransactionFormProvider", () => {
     expect(mockSaveTransaction).not.toHaveBeenCalled();
     expect(mockShowAlert).toHaveBeenCalledWith(
       "Atenção",
-      "Preencha o título e o valor da transação.",
+      "Preencha o valor da transação.",
     );
   });
 });

@@ -876,5 +876,16 @@
     "items": [
       "Nos atalhos do Início, Receita agora é o primeiro botão, antes de Despesa."
     ]
+  },
+  {
+    "id": 93,
+    "date": "28/12/2026",
+    "title": "Lançar em 3 toques",
+    "items": [
+      "Receita, Despesa e o “+” abrem um formulário novo e mais rápido: digite o valor, toque na categoria e salve.",
+      "As categorias que você mais usa aparecem primeiro. As outras, e o botão de criar uma nova, ficam em “Outras…”.",
+      "A descrição agora é opcional: sem ela, o lançamento aparece com o nome da categoria.",
+      "Para parcelar, repetir todo mês ou ler um recibo, toque em “Mais opções”: o formulário completo abre com o que você já digitou."
+    ]
   }
 ]

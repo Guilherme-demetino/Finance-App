@@ -143,15 +143,17 @@ describe("Início", () => {
     await press(tree, "Nova receita");
     expect(seen.form.isTransactionModalOpen).toBe(true);
     expect(seen.form.transactionType).toBe("income");
-    expect(seen.form.transactionCategory).toBe("Salário");
+    expect(seen.form.isQuickForm).toBe(true);
+    expect(seen.form.transactionCategory).toBe("");
     expect(seen.form.scanOnOpen).toBe(false);
 
     await press(tree, "Nova despesa");
     expect(seen.form.transactionType).toBe("expense");
-    expect(seen.form.transactionCategory).toBe("Alimentação");
 
     await press(tree, "Fotografar recibo");
     expect(seen.form.scanOnOpen).toBe(true);
+    expect(seen.form.isQuickForm).toBe(false);
+    expect(seen.form.transactionCategory).toBe("Alimentação");
   });
 
   it("tocar no aviso de uma dívida que vence hoje abre a aba Dívidas", async () => {

@@ -6,6 +6,7 @@ import {
   splitCurrency,
   formatCurrencyInput,
   parseCurrencyInput,
+  pressAmountKey,
   splitAmountIntoInstallments,
 } from "./currency";
 
@@ -152,5 +153,21 @@ describe("formatChange", () => {
     expect(formatChange(12.53)).toBe("+12,5%");
     expect(formatChange(-8)).toBe("-8,0%");
     expect(formatChange(0)).toBe("+0,0%");
+  });
+});
+
+describe("pressAmountKey", () => {
+  const type = (...keys: Parameters<typeof pressAmountKey>[1][]) => keys.reduce(pressAmountKey, "");
+
+  it("entra pelos centavos, com o 00 e o apagar", () => {
+    expect(type("8", "7", "3", "0")).toBe("87,30");
+    expect(type("1", "5", "00", "00")).toBe("1.500,00");
+    expect(type("8", "7", "back")).toBe("0,08");
+    expect(type("8", "back", "back")).toBe("");
+  });
+
+  it("só zeros continua vazio, e tecla presa não passa do limite", () => {
+    expect(type("0", "00")).toBe("");
+    expect(pressAmountKey("999.999.999,99", "1")).toBe("999.999.999,99");
   });
 });

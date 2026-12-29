@@ -7,6 +7,7 @@ import { planSeriesEdit } from "../utils/seriesEdit";
 import { planRemainingInstallments } from "../utils/installments";
 import { isDateInRange, yearsInRange, type DateRange } from "../utils/history/historyFilters";
 import type { TitleHistoryRow } from "../utils/titleSuggestions";
+import type { CategoryUsageRow } from "../utils/categoryChoices";
 import { TRASH_RETENTION_DAYS } from "../utils/trash";
 
 /** Quando quem chama não escolhe uma conta (dívidas, importação, onboarding), tudo entra na conta padrão. */
@@ -70,6 +71,23 @@ export async function getTitleHistory(): Promise<TitleHistoryRow[]> {
      WHERE deleted_at IS NULL AND transfer_group_id IS NULL
        AND id NOT IN (SELECT transaction_id FROM card_purchases WHERE transaction_id IS NOT NULL)
      GROUP BY description, type ORDER BY last_id DESC`,
+  );
+}
+
+/**
+ * As categorias mais usadas nos últimos lançamentos, da mais para a menos usada (no empate, a mais recente).
+ * Uma série conta uma vez só; transferências e compras no cartão ficam de fora, como em getTitleHistory.
+ */
+export async function getCategoryUsage(): Promise<CategoryUsageRow[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<CategoryUsageRow>(
+    `SELECT type, category_id FROM (
+       SELECT type, category_id, MAX(id) AS last_id FROM transactions
+       WHERE deleted_at IS NULL AND transfer_group_id IS NULL AND category_id IS NOT NULL
+         AND id NOT IN (SELECT transaction_id FROM card_purchases WHERE transaction_id IS NOT NULL)
+       GROUP BY COALESCE(recurrence_group_id, 'avulsa-' || id), type, category_id
+       ORDER BY last_id DESC LIMIT 200
+     ) GROUP BY type, category_id ORDER BY COUNT(*) DESC, MAX(last_id) DESC`,
   );
 }
 

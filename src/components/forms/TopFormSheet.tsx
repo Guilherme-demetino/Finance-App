@@ -10,6 +10,10 @@ interface TopFormSheetProps {
   visible: boolean;
   onClose: () => void;
   title: string;
+  /** Entra no lugar do título, ao lado do X. */
+  header?: ReactNode;
+  /** Parte de baixo, sempre à vista: só o miolo rola. */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -24,6 +28,8 @@ export function TopFormSheet({
   visible,
   onClose,
   title,
+  header,
+  footer,
   children,
 }: TopFormSheetProps) {
   const theme = useTheme();
@@ -80,12 +86,14 @@ export function TopFormSheet({
               paddingBottom: 16,
             }}
           >
-            <Text
-              style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold", flex: 1, marginRight: 12 }}
-              accessibilityRole="header"
-            >
-              {title}
-            </Text>
+            {header ?? (
+              <Text
+                style={{ color: colors.textPrimary, fontSize: 20, fontWeight: "bold", flex: 1, marginRight: 12 }}
+                accessibilityRole="header"
+              >
+                {title}
+              </Text>
+            )}
             <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={8}>
               <Ionicons name="close" size={24} color={colors.textMuted} />
             </TouchableOpacity>
@@ -95,10 +103,11 @@ export function TopFormSheet({
             style={{ flexGrow: 0, flexShrink: 1 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator
-            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 24 }}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: footer ? 14 : 24 }}
           >
             {children}
           </ScrollView>
+          {footer ? <View style={{ paddingHorizontal: 24, paddingBottom: 12 }}>{footer}</View> : null}
         </Animated.View>
       </KeyboardAvoidingView>
     </Animated.View>

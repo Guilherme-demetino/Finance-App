@@ -3,10 +3,11 @@ import { useTransactionForm } from "../../context/TransactionFormContext";
 import { formatCurrencyInput } from "../../utils/currency";
 import { TransactionModal } from "../transactions/TransactionModal";
 
-/** Modal de nova/edição de transação, ligado ao contexto do formulário. */
+/** Formulário completo (editar, recibo e "Mais opções"), ligado ao contexto do formulário. */
 export function TransactionModalContainer() {
   const {
     isTransactionModalOpen,
+    isQuickForm,
     setIsTransactionModalOpen,
     setEditingTransactionId,
     transactionType,
@@ -39,9 +40,12 @@ export function TransactionModalContainer() {
   } = useTransactionForm();
   const { handleDeleteCategory } = useBudgetActions();
 
+  // Montado só enquanto está aberto: assim relê as contas, que podem ter sido criadas no lançamento rápido.
+  if (!isTransactionModalOpen || isQuickForm) return null;
+
   return (
     <TransactionModal
-      visible={isTransactionModalOpen}
+      visible
       onClose={() => {
         setEditingTransactionId(null);
         setIsTransactionModalOpen(false);

@@ -123,7 +123,7 @@ interface TitleSuggestionsProps {
 }
 
 /** Fichas com lançamentos parecidos, logo abaixo do título: tocar preenche título, tipo, categoria e conta. */
-function TitleSuggestions({ suggestions, onPick }: TitleSuggestionsProps) {
+export function TitleSuggestions({ suggestions, onPick }: TitleSuggestionsProps) {
   const { colors } = useTheme();
   if (suggestions.length === 0) return null;
   return (
@@ -159,6 +159,8 @@ function TitleSuggestions({ suggestions, onPick }: TitleSuggestionsProps) {
 
 interface TransactionMainFieldsProps extends TitleSuggestionsProps {
   title: string;
+  /** Lançamento novo pode ficar sem título: aparece com o nome da categoria. */
+  optionalTitle: boolean;
   onChangeTitle: (title: string) => void;
   amount: string;
   /** Recebe o texto já formatado como dinheiro. */
@@ -173,6 +175,7 @@ interface TransactionMainFieldsProps extends TitleSuggestionsProps {
 /** Título, valor e data (com o calendário) da transação. */
 export function TransactionMainFields({
   title,
+  optionalTitle,
   onChangeTitle,
   amount,
   onChangeAmount,
@@ -185,7 +188,12 @@ export function TransactionMainFields({
 }: TransactionMainFieldsProps) {
   return (
     <>
-      <FormField label="Título" value={title} onChangeText={onChangeTitle} placeholder="Ex: Supermercado" />
+      <FormField
+        label="Título"
+        value={title}
+        onChangeText={onChangeTitle}
+        placeholder={optionalTitle ? "Opcional (ex: Supermercado)" : "Ex: Supermercado"}
+      />
       <TitleSuggestions suggestions={suggestions} onPick={onPick} />
       <FormField
         label="Valor (R$)"
