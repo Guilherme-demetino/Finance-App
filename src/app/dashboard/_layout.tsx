@@ -11,6 +11,7 @@ import { DashboardHeader } from "../../components/dashboard/DashboardHeader";
 import { BudgetAmountContainer } from "../../components/dashboard/BudgetAmountContainer";
 import { DebtModalContainer } from "../../components/dashboard/DebtModalContainer";
 import { DueRemindersRunner } from "../../components/dashboard/DueRemindersRunner";
+import { MonthPlanSheetContainer } from "../../components/dashboard/MonthPlanContainer";
 import { NewTransactionFab } from "../../components/dashboard/NewTransactionFab";
 import { ProfileMenuContainer } from "../../components/dashboard/ProfileMenuContainer";
 import { SavingsModalsContainer } from "../../components/dashboard/SavingsModalsContainer";
@@ -212,6 +213,7 @@ function DashboardChrome() {
       </View>
       <TransactionFormContainer />
       <BudgetAmountContainer />
+      <MonthPlanSheetContainer />
       <DebtModalContainer />
       <SavingsModalsContainer />
       </View>

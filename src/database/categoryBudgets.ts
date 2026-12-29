@@ -1,5 +1,5 @@
 import { getDatabase } from "./sqlite";
-import type { CategoryBudgetRow } from "../types";
+import type { BudgetRow, CategoryBudgetRow } from "../types";
 
 /**
  * Metas por categoria de um mês/ano: as definidas nesse mês, mais as que repetem de meses anteriores.
@@ -135,19 +135,24 @@ function setOnlyThisMonth(db: Db, category: string, month: string, year: string,
 
 /**
  * Muda a meta de várias categorias só no mês dado (os seguintes continuam como estavam), tudo ou nada.
- * Devolve como desfazer: as metas dessas categorias voltam a ser as de antes.
+ * Com `total`, define também o orçamento do mês, junto. Devolve como desfazer: volta tudo ao que era antes.
  */
 export async function setGoalsForMonthOnly(
   goals: { category: string; amount: number }[],
   month: string,
   year: string,
+  total?: number,
 ): Promise<() => Promise<void>> {
   const db = await getDatabase();
+  const setTotal = (amount: number) =>
+    db.runSync("INSERT OR REPLACE INTO budgets (month, year, amount) VALUES (?, ?, ?)", month, year, amount);
+  const totalBefore = db.getAllSync<BudgetRow>("SELECT * FROM budgets WHERE month = ? AND year = ?", month, year)[0];
   const before = goals.map(({ category }) =>
     db.getAllSync<CategoryBudgetRow>(`SELECT * FROM category_budgets WHERE ${sameCategory}`, keyOf(category)),
   );
   db.withTransactionSync(() => {
     goals.forEach(({ category, amount }) => setOnlyThisMonth(db, category, month, year, amount));
+    if (total !== undefined) setTotal(total);
   });
   return async () => {
     db.withTransactionSync(() => {
@@ -155,6 +160,9 @@ export async function setGoalsForMonthOnly(
         db.runSync(`DELETE FROM category_budgets WHERE ${sameCategory}`, keyOf(category));
         before[index].forEach((row) => insertRow(db, row));
       });
+      if (total === undefined) return;
+      if (totalBefore) setTotal(totalBefore.amount);
+      else db.runSync("DELETE FROM budgets WHERE month = ? AND year = ?", month, year);
     });
   };
 }

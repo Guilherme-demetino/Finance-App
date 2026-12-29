@@ -3,8 +3,11 @@ import { createContext, useMemo, useState, type ReactNode } from "react";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { useBudget } from "../hooks/budget/useBudget";
 import { useCategoryBudgets, type CategoryBudgetItem } from "../hooks/budget/useCategoryBudgets";
+import { dismissMonthPlan } from "../hooks/budget/useMonthPlan";
 import { useMonthComparison } from "../hooks/useMonthComparison";
+import { setGoalsForMonthOnly } from "../database/categoryBudgets";
 import type { CoverSuggestion } from "../utils/budget/monthBudget";
+import type { MonthPlan, MonthPlanResult, PlanMonth } from "../utils/budget/monthPlan";
 import { formatShortCurrency } from "../utils/currency";
 import { logError } from "../utils/logger";
 import { useAccountFilter } from "./AccountFilterContext";
@@ -36,6 +39,14 @@ interface BudgetData {
   /** Cobre uma categoria que passou com a sobra de outra, só neste mês, e oferece "Desfazer". */
   handleCoverCategory: (item: CategoryBudgetItem, suggestion: CoverSuggestion) => Promise<void>;
   refreshCategoryBudgets: CategoryBudgetsHook["refreshCategoryBudgets"];
+  /** Tela de montar o mês aberta (desenhada pela moldura); null = fechada. */
+  monthPlan: MonthPlan | null;
+  setMonthPlan: (plan: MonthPlan | null) => void;
+  /** Muda quando um mês é montado, desfeito ou dispensado: o convite confere de novo se ainda faz sentido. */
+  monthPlanRevision: number;
+  /** Grava o total e as metas só naquele mês, com "Desfazer". */
+  handleUseMonthPlan: (target: PlanMonth, result: MonthPlanResult) => Promise<void>;
+  handleDismissMonthPlan: (target: PlanMonth) => Promise<void>;
   comparison: ComparisonHook["comparison"];
   isLoadingComparison: boolean;
 }
@@ -55,7 +66,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const { showAlert, showToast } = useAlert();
 
   const [amountEditor, setAmountEditor] = useState<AmountEditor | null>(null);
-  const { budget, updateBudget } = useBudget(selectedMonth, selectedYear);
+  const [monthPlan, setMonthPlan] = useState<MonthPlan | null>(null);
+  const [monthPlanRevision, setMonthPlanRevision] = useState(0);
+  const { budget, updateBudget, refreshBudget } = useBudget(selectedMonth, selectedYear);
 
   const {
     categoryBudgets,
@@ -92,6 +105,32 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshPlanned = useStableCallback(async () => {
+    setMonthPlanRevision((current) => current + 1);
+    await Promise.all([refreshBudget(), refreshCategoryBudgets()]);
+  });
+  const handleUseMonthPlan = async (target: PlanMonth, { total, goals }: MonthPlanResult) => {
+    const failed = (error: unknown) => {
+      logError("Erro ao montar o orçamento do mês:", error);
+      showAlert("Erro", "Não foi possível salvar o orçamento.");
+    };
+    try {
+      const undo = await setGoalsForMonthOnly(goals, target.month, target.year, total);
+      await refreshPlanned();
+      showToast(`Orçamento de ${target.name.toLowerCase()} pronto`, () => void undo().then(refreshPlanned).catch(failed));
+    } catch (error) {
+      failed(error);
+    }
+  };
+  const handleDismissMonthPlan = async (target: PlanMonth) => {
+    try {
+      await dismissMonthPlan(target);
+      setMonthPlanRevision((current) => current + 1);
+    } catch (error) {
+      logError("Erro ao dispensar o convite do mês:", error);
+    }
+  };
+
   const handleDeleteCategory = useStableCallback(async (id: number) => {
     try {
       await removeCategory(id);
@@ -118,6 +157,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     removeCategoryGoal,
     handleCoverCategory,
     refreshCategoryBudgets,
+    monthPlan,
+    setMonthPlan,
+    monthPlanRevision,
+    handleUseMonthPlan,
+    handleDismissMonthPlan,
     comparison,
     isLoadingComparison,
   };

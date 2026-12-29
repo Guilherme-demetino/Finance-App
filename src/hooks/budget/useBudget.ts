@@ -40,5 +40,10 @@ export function useBudget(selectedMonth: string, selectedYear: string) {
     setBudgetState(amount);
   };
 
-  return { budget, isLoading, updateBudget };
+  /** Lê de novo, quando o orçamento foi gravado por outro caminho (montar o mês). */
+  const refreshBudget = async () => {
+    setBudgetState(await getBudget(getMonthNumber(selectedMonth), selectedYear));
+  };
+
+  return { budget, isLoading, updateBudget, refreshBudget };
 }

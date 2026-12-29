@@ -3,6 +3,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { CategoryBudgetsCard } from "../../components/budget/CategoryBudgetsCard";
+import { MonthPlanNoticeContainer } from "../../components/dashboard/MonthPlanContainer";
 import { MonthlyBudgetCard } from "../../components/budget/MonthlyBudgetCard";
 import { SavingsGoalsCard } from "../../components/savings/SavingsGoalsCard";
 
@@ -62,6 +63,8 @@ export default function DashboardBudgetScreen() {
       <Text style={{ color: colors.textPrimary, fontSize: 24, fontWeight: "800", letterSpacing: -0.3, marginBottom: 14 }} accessibilityRole="header">
         Orçamento
       </Text>
+
+      <MonthPlanNoticeContainer />
 
       <MonthlyBudgetCard
         budget={budget}

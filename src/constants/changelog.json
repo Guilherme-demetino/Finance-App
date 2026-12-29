@@ -975,5 +975,15 @@
       "O formulário de criar e editar ficou igual ao de lançar transação: valor grande, teclado próprio e nomes prontos para escolher.",
       "Uma meta que já existe pode virar caixinha sem meta, e o contrário também."
     ]
+  },
+  {
+    "id": 103,
+    "date": "28/12/2026",
+    "title": "Monte o orçamento do próximo mês",
+    "items": [
+      "Nos últimos 5 dias do mês, o Orçamento convida você a deixar o mês seguinte pronto. O convite também aparece quando o mês atual ainda não tem orçamento.",
+      "Comece pela média dos últimos 3 meses ou repita o mês anterior, ajuste os valores e veja quanto sobra da sua renda.",
+      "Só o mês escolhido muda, e dá para desfazer."
+    ]
   }
 ]
