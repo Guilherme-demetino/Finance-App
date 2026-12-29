@@ -997,5 +997,15 @@
       "Em Dívidas, o botão + cria uma dívida. Editar e excluir ficam nos três pontinhos.",
       "Pagar uma dívida não conta mais como gasto no Orçamento."
     ]
+  },
+  {
+    "id": 105,
+    "date": "29/12/2026",
+    "title": "Formulário de dívidas novo",
+    "items": [
+      "Anotar o que você tem a receber ou a pagar agora é como lançar uma transação: valor grande, teclado próprio e o botão Salvar sempre à vista.",
+      "As pessoas que já apareceram nas suas dívidas ficam a um toque. Data e observação são opcionais.",
+      "Editar uma dívida usa o mesmo formulário."
+    ]
   }
 ]

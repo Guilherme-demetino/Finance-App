@@ -6,7 +6,7 @@ import type { CreditCardRow, DebtRow, SavingsGoalRow } from "../../types";
 import { formatCurrencyInput } from "../../utils/currency";
 import { CardFormModal } from "../creditCards/CardFormModal";
 import { PurchaseFormModal } from "../creditCards/PurchaseFormModal";
-import { DebtModal } from "../debts/DebtModal";
+import { DebtForm } from "../debts/DebtForm";
 import { SettleDebtSheet } from "../debts/SettleDebtSheet";
 import { OnboardingInstallmentModal } from "../onboarding/OnboardingInstallmentModal";
 import { OnboardingRecurringModal } from "../onboarding/OnboardingRecurringModal";
@@ -63,34 +63,74 @@ const CARD = { id: 1, name: "Nubank", closing_day: 28, due_day: 5, credit_limit:
 const DEBT = { id: 3, person: "João", amount: 150, type: "lent" } as DebtRow;
 const GOAL = { id: 7, name: "Viagem", target_amount: 5000, saved_amount: 100 } as SavingsGoalRow;
 
-it("dívida: só salva com pessoa e valor", async () => {
-  const onSave = jest.fn();
-  mount(<DebtModal visible onClose={jest.fn()} onSave={onSave} formatCurrency={formatCurrencyInput} />);
-  await press("Salvar");
-  expect(onSave).not.toHaveBeenCalled();
+const pressLabel = (label: string) =>
+  act(() => tree.root.findAllByType(TouchableOpacity).find((node) => node.props.accessibilityLabel === label)!.props.onPress());
+const keys = async (...list: string[]) => {
+  for (const key of list) await press(key);
+};
+const isDisabled = (label: string) =>
+  tree.root
+    .findAllByType(TouchableOpacity)
+    .find((node) => node.findAllByType(RNText).some((text) => flat(text.props.children) === label))!.props.disabled;
 
-  type("Ex: João", " Ana ");
-  type("R$ 0,00", "15000");
-  await press("Salvar");
-  expect(onSave).toHaveBeenCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null, paidAmount: 0 });
-});
+describe("formulário de dívida", () => {
+  it("nova: só salva com valor e pessoa, escrita ou escolhida", async () => {
+    const onSave = jest.fn();
+    mount(<DebtForm people={["Mãe"]} onClose={jest.fn()} onSave={onSave} />);
+    expect(isDisabled("Salvar")).toBe(true);
+    await keys("1", "5", "0", "00");
+    expect(isDisabled("Salvar")).toBe(true);
+    expect(screenText()).toContain("Escolha quem te deve");
 
-it("editar dívida: abre preenchida; o total não pode ficar abaixo do que já foi recebido", async () => {
-  const onSave = jest.fn();
-  const debt = { ...DEBT, description: "Almoço", due_date: "30/12/2026", paid_amount: 50 };
-  mount(<DebtModal visible debt={debt} onClose={jest.fn()} onSave={onSave} formatCurrency={formatCurrencyInput} />);
-  expect(screenText()).toContain("Editar dívida");
-  expect(screenText()).not.toContain("Peguei emprestado");
+    await press("Outra pessoa…");
+    type("Ex: João", " Ana ");
+    await press("Pronto");
+    await press("Salvar R$ 150");
+    expect(onSave).toHaveBeenLastCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null, paidAmount: 0 });
 
-  type("R$ 0,00", "5000");
-  await press("Salvar alterações");
-  expect(onSave).not.toHaveBeenCalled();
-  expect(screenText()).toContain("maior que o que já foi recebido");
+    await press("A pagar");
+    await press("Mãe");
+    pressLabel("Adicionar observação");
+    type("Ex: Almoço de sexta", "Conserto");
+    await press("Pronto");
+    expect(screenText()).toContain("Você deve a Mãe");
+    await press("Salvar R$ 150");
+    expect(onSave).toHaveBeenLastCalledWith({ person: "Mãe", amount: 150, type: "borrowed", description: "Conserto", dueDate: null, paidAmount: 0 });
+  });
 
-  type("R$ 0,00", "20000");
-  await press("Salvar alterações");
-  expect(onSave).toHaveBeenCalledWith({
-    person: "João", amount: 200, type: "lent", description: "Almoço", dueDate: "30/12/2026", paidAmount: 50,
+  it("sem ninguém nas dívidas, oferece escrever o nome", () => {
+    mount(<DebtForm onClose={jest.fn()} onSave={jest.fn()} />);
+    expect(screenText()).toContain("Escrever o nome");
+  });
+
+  it("editar: abre preenchida, tira a data e não deixa o total abaixo do já recebido", async () => {
+    const onSave = jest.fn();
+    const debt = { ...DEBT, description: "Almoço", due_date: "30/12/2026", paid_amount: 50 };
+    mount(<DebtForm debt={debt} onClose={jest.fn()} onSave={onSave} />);
+    expect(screenText()).toContain("Editar dívida");
+    expect(screenText()).not.toContain("A pagar");
+
+    // O primeiro algarismo começa um valor novo.
+    await keys("5", "0", "00");
+    expect(screenText()).toContain("O total precisa ser maior que o já recebido");
+    expect(isDisabled("Salvar alterações")).toBe(true);
+
+    await press("Já recebido R$ 50");
+    await keys("2", "0", "00");
+    await press("Tirar data");
+    await press("Salvar alterações");
+    expect(onSave).toHaveBeenCalledWith({ person: "João", amount: 50, type: "lent", description: "Almoço", dueDate: null, paidAmount: 20 });
+  });
+
+  it("editar sem pagamentos: dá para trocar o sentido e o nome", async () => {
+    const onSave = jest.fn();
+    mount(<DebtForm debt={{ ...DEBT, due_date: "30/12/2026" }} onClose={jest.fn()} onSave={onSave} />);
+    await press("A pagar");
+    pressLabel("Pessoa: João");
+    type("Ex: João", "Léo");
+    await press("Pronto");
+    await press("Salvar alterações");
+    expect(onSave).toHaveBeenCalledWith({ person: "Léo", amount: 150, type: "borrowed", description: null, dueDate: "30/12/2026", paidAmount: 0 });
   });
 });
 

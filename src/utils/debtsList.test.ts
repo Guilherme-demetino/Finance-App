@@ -1,5 +1,5 @@
 import type { DebtRow } from "../types";
-import { debtReminder, debtStatus, isDebtTransaction, personInitials, sortDebts, summarizeSide } from "./debts";
+import { debtReminder, debtStatus, isDebtTransaction, personInitials, recentPeople, sortDebts, summarizeSide } from "./debts";
 
 const TODAY = new Date(2026, 11, 28, 15);
 const debt = (over: Partial<DebtRow> = {}): DebtRow => ({
@@ -46,6 +46,12 @@ describe("lista de dívidas", () => {
     expect(debtReminder(debt(), TODAY)).toBe("Oi, João! Passando pra lembrar: R$ 150. Valeu!");
     expect(debtReminder(debt({ due_date: "28/12/2026" }), TODAY)).toContain("que vence hoje");
     expect(debtReminder(debt({ due_date: "10/01/2027" }), TODAY)).toContain("que vence dia 10/01");
+  });
+
+  it("pessoas recentes: sem repetir, da mais nova para a mais antiga", () => {
+    const debts = [debt({ id: 1, person: "Mãe" }), debt({ id: 3, person: "ana" }), debt({ id: 2, person: "Ana " }), debt({ id: 4, person: "Léo" })];
+    expect(recentPeople(debts)).toEqual(["Léo", "ana", "Mãe"]);
+    expect(recentPeople(debts, 2)).toEqual(["Léo", "ana"]);
   });
 
   it("reconhece o lançamento de dívida pela categoria", () => {

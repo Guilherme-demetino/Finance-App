@@ -5,7 +5,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { BackHandler, ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CustomAlert } from "../components/common/CustomAlert";
-import { DebtModal } from "../components/debts/DebtModal";
+import { DebtForm } from "../components/debts/DebtForm";
 import { OnboardingEntryStep } from "../components/onboarding/OnboardingEntryStep";
 import { OnboardingPhotoStep } from "../components/onboarding/OnboardingPhotoStep";
 import { OnboardingStepVisual } from "../components/onboarding/OnboardingStepVisual";
@@ -404,15 +404,15 @@ export default function OnboardingScreen() {
         }}
       />
 
-      <DebtModal
-        visible={isModalOpen && stepKey === "debts"}
-        onClose={() => setIsModalOpen(false)}
-        formatCurrency={formatCurrencyInput}
-        onSave={(data) => {
-          setDebts((prev) => [...prev, { id: newId(), person: data.person, amount: data.amount, type: data.type, description: data.description, dueDate: data.dueDate }]);
-          setIsModalOpen(false);
-        }}
-      />
+      {isModalOpen && stepKey === "debts" ? (
+        <DebtForm
+          onClose={() => setIsModalOpen(false)}
+          onSave={(data) => {
+            setDebts((prev) => [...prev, { id: newId(), person: data.person, amount: data.amount, type: data.type, description: data.description, dueDate: data.dueDate }]);
+            setIsModalOpen(false);
+          }}
+        />
+      ) : null}
 
       <CustomAlert
         visible={alertState !== null}

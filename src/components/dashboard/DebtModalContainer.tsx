@@ -1,11 +1,13 @@
 import { useDebtsContext } from "../../context/DebtsContext";
 import { useToday } from "../../context/PeriodContext";
-import { formatCurrencyInput } from "../../utils/currency";
-import { DebtModal } from "../debts/DebtModal";
+import { recentPeople } from "../../utils/debts";
+import { DebtForm } from "../debts/DebtForm";
 import { SettleDebtSheet } from "../debts/SettleDebtSheet";
 
 export function DebtModalContainer() {
   const {
+    pendingDebts,
+    settledDebts,
     isDebtModalOpen,
     setIsDebtModalOpen,
     handleAddDebt,
@@ -25,23 +27,24 @@ export function DebtModalContainer() {
 
   return (
     <>
-      <DebtModal
-        visible={isDebtModalOpen || editingDebt !== null}
-        debt={editingDebt}
-        onClose={close}
-        formatCurrency={formatCurrencyInput}
-        onSave={({ paidAmount, ...data }) => {
-          close();
-          if (editingDebt) {
-            handleEditDebt(editingDebt.id, { ...data, paidAmount });
-            return;
-          }
-          handleAddDebt({
-            ...data,
-            date: `${currentDay}/${currentMonthNum}/${currentYearStr}`,
-          });
-        }}
-      />
+      {isDebtModalOpen || editingDebt ? (
+        <DebtForm
+          debt={editingDebt}
+          people={recentPeople([...pendingDebts, ...settledDebts])}
+          onClose={close}
+          onSave={({ paidAmount, ...data }) => {
+            close();
+            if (editingDebt) {
+              handleEditDebt(editingDebt.id, { ...data, paidAmount });
+              return;
+            }
+            handleAddDebt({
+              ...data,
+              date: `${currentDay}/${currentMonthNum}/${currentYearStr}`,
+            });
+          }}
+        />
+      ) : null}
 
       {pendingSettleDebt ? (
         <SettleDebtSheet

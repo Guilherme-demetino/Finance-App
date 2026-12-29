@@ -76,3 +76,13 @@ export function debtReminder(debt: DebtRow, today: Date): string {
         : `, que ${days < 0 ? "venceu" : "vence"} dia ${debt.due_date.slice(0, 5)}`;
   return `Oi, ${debt.person}! Passando pra lembrar: ${what}${value}${when}. Valeu!`;
 }
+
+/** Quem já apareceu nas dívidas, sem repetir e das mais novas para as antigas, para escolher com um toque. */
+export function recentPeople(debts: Pick<DebtRow, "id" | "person">[], limit = 4): string[] {
+  const people = new Map<string, string>();
+  for (const { person } of [...debts].sort((a, b) => b.id - a.id)) {
+    const name = person.trim();
+    if (name && !people.has(name.toLowerCase())) people.set(name.toLowerCase(), name);
+  }
+  return [...people.values()].slice(0, limit);
+}
