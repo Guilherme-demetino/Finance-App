@@ -75,7 +75,7 @@ describe("buildDebtEntries", () => {
   it("'lent' (te devem): cor de receita e texto 'Te deve'", () => {
     const onRemove = jest.fn();
     const [entry] = buildDebtEntries(
-      [{ id: "1", person: "Ana", amount: 200, type: "lent", description: null, dueDate: "20/10/2026" }],
+      [{ id: "1", person: "Ana", amount: 200, type: "lent", description: null, dueDate: "20/10/2026" , installments: null}],
       colors,
       onRemove,
     );
@@ -91,7 +91,7 @@ describe("buildDebtEntries", () => {
 
   it("'borrowed' (você deve): cor de despesa, sem data marcada se não houver", () => {
     const [entry] = buildDebtEntries(
-      [{ id: "1", person: "Banco", amount: 500, type: "borrowed", description: null, dueDate: null }],
+      [{ id: "1", person: "Banco", amount: 500, type: "borrowed", description: null, dueDate: null , installments: null}],
       colors,
       jest.fn(),
     );

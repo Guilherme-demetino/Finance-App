@@ -82,9 +82,11 @@ export interface DebtRow {
   date: string; // DD/MM/AAAA — data do empréstimo
   status: DebtStatus;
   settled_date: string | null; // DD/MM/AAAA — data em que foi quitada
-  due_date: string | null; // DD/MM/AAAA — dia combinado pra receber/pagar
+  due_date: string | null; // DD/MM/AAAA — dia combinado pra receber/pagar (parcelada: o da 1ª parcela)
   /** Quanto já foi recebido/pago em partes; `amount` continua sendo o total (ver utils/debts). */
   paid_amount?: number;
+  /** Em quantas parcelas mensais, a partir de `due_date`; nula = de uma vez. O prazo atual vem de `debtDue` (utils/debts). */
+  installments?: number | null;
 }
 
 /** Linha crua da tabela `credit_cards`: um cartão, com os dias em que a fatura fecha e vence. */
@@ -202,6 +204,7 @@ export interface DebtDraft {
   type: DebtType;
   description: string | null;
   dueDate: string | null;
+  installments: number | null;
 }
 
 /** Transação já enriquecida com a cor da categoria, usada na tela do dashboard. */

@@ -235,6 +235,7 @@ function readData(raw: unknown): BackupData {
     if (!isNullableDate(r.due_date)) return "vencimento";
     // Backups antigos não têm pagamento em partes.
     if (r.paid_amount != null && (!isNumber(r.paid_amount) || r.paid_amount < 0)) return "valor já pago";
+    if (r.installments != null && (!isInteger(r.installments) || r.installments < 1 || r.installments > 99)) return "parcelas";
     return null;
   });
 

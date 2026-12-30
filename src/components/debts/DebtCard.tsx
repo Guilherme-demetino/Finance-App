@@ -7,7 +7,7 @@ import { useAccounts } from "../../hooks/useAccounts";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { DebtRow } from "../../types";
 import { formatShortCurrency } from "../../utils/currency";
-import { debtRemaining, debtStatus, personInitials } from "../../utils/debts";
+import { debtDue, debtInstallments, debtRemaining, debtStatus, personInitials } from "../../utils/debts";
 import { AppButton, IconButton } from "../common/AppButton";
 import { AccountPicker } from "../forms/AccountPicker";
 import { Pill } from "../forms/Pill";
@@ -42,6 +42,8 @@ export function DebtCard({ debt, today, panel, onOpenPanel, onDelete, onRemind, 
   const color = isLent ? colors.income : colors.expense;
   const status = debtStatus(debt, today);
   const paid = debt.paid_amount ?? 0;
+  const installments = debtInstallments(debt);
+  const paidInstallments = installments.filter(({ left }) => left === 0).length;
 
   return (
     <View style={[styles.card, status.isLate && { borderColor: colors.expense }]}>
@@ -67,6 +69,7 @@ export function DebtCard({ debt, today, panel, onOpenPanel, onDelete, onRemind, 
           </View>
           <Text style={styles.detail}>
             {`${formatShortCurrency(paid)} de ${formatShortCurrency(amount)} ${isLent ? "recebidos" : "pagos"}`}
+            {installments.length > 0 ? ` · ${paidInstallments} de ${installments.length} parcelas` : ""}
           </Text>
         </View>
       ) : null}
@@ -127,7 +130,11 @@ function PayPanel({ debt, resolveAccount, onPay, onTypeAmount, onClose }: PayPan
   const account = picked ?? suggested;
   const isLent = debt.type === "lent";
   const all = debtRemaining(debt);
-  const half = Math.round((all / 2) * 100) / 100;
+  const due = debtDue(debt);
+  // Em parcelas, o comum é acertar a da vez; na última ela já é o "Tudo".
+  const hasInstallment = due.label !== null && due.amount < all;
+  const part = hasInstallment ? due.amount : Math.round((all / 2) * 100) / 100;
+  const main = isLent ? "received" : "paid";
 
   useEffect(() => {
     let cancelled = false;
@@ -155,8 +162,13 @@ function PayPanel({ debt, resolveAccount, onPay, onTypeAmount, onClose }: PayPan
         </TouchableOpacity>
       </View>
       <View style={styles.choices}>
-        <Choice label="Tudo" value={formatShortCurrency(all)} isMain={isLent ? "received" : "paid"} onPress={() => pay(all)} />
-        <Choice label="Metade" value={formatShortCurrency(half)} onPress={() => pay(half)} />
+        <Choice label="Tudo" value={formatShortCurrency(all)} isMain={hasInstallment ? undefined : main} onPress={() => pay(all)} />
+        <Choice
+          label={hasInstallment ? "Parcela" : "Metade"}
+          value={formatShortCurrency(part)}
+          isMain={hasInstallment ? main : undefined}
+          onPress={() => pay(part)}
+        />
         <Choice
           label="Outro"
           value="valor"

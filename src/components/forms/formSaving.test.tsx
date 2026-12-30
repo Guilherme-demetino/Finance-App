@@ -86,7 +86,7 @@ describe("formulário de dívida", () => {
     type("Ex: João", " Ana ");
     await press("Pronto");
     await press("Salvar R$ 150");
-    expect(onSave).toHaveBeenLastCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null, paidAmount: 0 });
+    expect(onSave).toHaveBeenLastCalledWith({ person: "Ana", amount: 150, type: "lent", description: null, dueDate: null, installments: null, paidAmount: 0 });
 
     await press("A pagar");
     await press("Mãe");
@@ -95,7 +95,32 @@ describe("formulário de dívida", () => {
     await press("Pronto");
     expect(screenText()).toContain("Você deve a Mãe");
     await press("Salvar R$ 150");
-    expect(onSave).toHaveBeenLastCalledWith({ person: "Mãe", amount: 150, type: "borrowed", description: "Conserto", dueDate: null, paidAmount: 0 });
+    expect(onSave).toHaveBeenLastCalledWith({ person: "Mãe", amount: 150, type: "borrowed", description: "Conserto", dueDate: null, installments: null, paidAmount: 0 });
+  });
+
+  it("parcelar: escolhe quantas vezes, já com um dia, e dá para voltar atrás", async () => {
+    const onSave = jest.fn();
+    mount(<DebtForm people={["Mãe"]} debt={null} onClose={jest.fn()} onSave={onSave} />);
+    await keys("6", "00", "00");
+    await press("Mãe");
+    await press("Parcelar");
+    await press("Em parcelas");
+    await press("3x");
+    expect(screenText()).toContain("3x de R$ 200");
+    await press("Pronto");
+    // Parcela sem data não existe.
+    expect(screenText()).not.toContain("Tirar data");
+    await press("Salvar 3x de R$ 200");
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: 600, installments: 3, dueDate: expect.stringMatching(/^\d{2}\/\d{2}\/\d{4}$/) }),
+    );
+
+    pressLabel("Parcelas: 3x de R$ 200");
+    await press("De uma vez");
+    await press("Pronto");
+    await press("Tirar data");
+    await press("Salvar R$ 600");
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ installments: null, dueDate: null }));
   });
 
   it("sem ninguém nas dívidas, oferece escrever o nome", () => {
@@ -119,7 +144,7 @@ describe("formulário de dívida", () => {
     await keys("2", "0", "00");
     await press("Tirar data");
     await press("Salvar alterações");
-    expect(onSave).toHaveBeenCalledWith({ person: "João", amount: 50, type: "lent", description: "Almoço", dueDate: null, paidAmount: 20 });
+    expect(onSave).toHaveBeenCalledWith({ person: "João", amount: 50, type: "lent", description: "Almoço", dueDate: null, installments: null, paidAmount: 20 });
   });
 
   it("editar sem pagamentos: dá para trocar o sentido e o nome", async () => {
@@ -130,7 +155,7 @@ describe("formulário de dívida", () => {
     type("Ex: João", "Léo");
     await press("Pronto");
     await press("Salvar alterações");
-    expect(onSave).toHaveBeenCalledWith({ person: "Léo", amount: 150, type: "borrowed", description: null, dueDate: "30/12/2026", paidAmount: 0 });
+    expect(onSave).toHaveBeenCalledWith({ person: "Léo", amount: 150, type: "borrowed", description: null, dueDate: "30/12/2026", installments: null, paidAmount: 0 });
   });
 });
 

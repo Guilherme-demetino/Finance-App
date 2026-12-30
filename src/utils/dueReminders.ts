@@ -1,5 +1,5 @@
 import type { DebtRow, TransactionRow } from "../types";
-import { debtRemaining } from "./debts";
+import { debtInstallments, debtRemaining } from "./debts";
 import { formatCurrency } from "./currency";
 // Só o tipo: creditCards.ts importa parseDueDate daqui, um import de valor faria um ciclo.
 import type { InvoiceDue } from "./creditCards/creditCards";
@@ -130,16 +130,26 @@ export function collectDueItems(params: {
 
   for (const debt of params.debts) {
     if (debt.status !== "pending") continue;
-    const due = parseDueDate(debt.due_date);
-    if (!due || due < today) continue;
     const isLent = debt.type === "lent";
-    items.push({
-      id: `debt-${debt.id}`,
-      label: `${isLent ? "Cobrar" : "Pagar"} ${debt.person}`,
-      amount: debtRemaining(debt),
-      due,
-      kind: isLent ? "receive" : "pay",
-    });
+    const label = `${isLent ? "Cobrar" : "Pagar"} ${debt.person}`;
+    const kind = isLent ? "receive" : "pay";
+    const installments = debtInstallments(debt);
+    // De uma vez: um item só. Em parcelas: um por parcela ainda em aberto.
+    const dues =
+      installments.length === 0
+        ? [{ id: `debt-${debt.id}`, label, amount: debtRemaining(debt), date: debt.due_date }]
+        : installments
+            .filter(({ left }) => left > 0)
+            .map(({ number, date, left }) => ({
+              id: `debt-${debt.id}-${number}`,
+              label: `${label} (parcela ${number}/${installments.length})`,
+              amount: left,
+              date,
+            }));
+    for (const { date, ...item } of dues) {
+      const due = parseDueDate(date);
+      if (due && due >= today) items.push({ ...item, due, kind });
+    }
   }
 
   for (const row of params.transactions) {

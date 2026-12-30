@@ -78,6 +78,15 @@ describe("buildAlerts - dívidas", () => {
     expect(alerts[1].title).toBe("Pagar Ana");
   });
 
+  it("parcelada: avisa a parcela da vez, com o valor dela", () => {
+    const trip = makeDebt({ id: 1, amount: 300, due_date: "20/08/2026", installments: 3 });
+    const [late] = buildAlerts({ ...base, pendingDebts: [trip] });
+    expect(late).toMatchObject({ level: "danger" });
+    expect(late.detail).toMatch(/Venceu em 20\/08\/2026 · .*100,00 · parcela 1 de 3/);
+    const [soon] = buildAlerts({ ...base, pendingDebts: [{ ...trip, paid_amount: 100 }] });
+    expect(soon.detail).toMatch(/Vence em 2 dias · .*100,00 · parcela 2 de 3/);
+  });
+
   it("avisa hoje e nos próximos 3 dias, mas não além", () => {
     const alerts = buildAlerts({
       ...base,

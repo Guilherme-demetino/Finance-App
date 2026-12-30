@@ -69,7 +69,7 @@ export function buildDebtEntries(
     icon: (item.type === "lent" ? "arrow-down-outline" : "arrow-up-outline") as IconName,
     color: item.type === "lent" ? colors.income : colors.expense,
     title: item.person,
-    subtitle: `${item.type === "lent" ? "Te deve" : "Você deve"}${item.dueDate ? ` • até ${item.dueDate}` : ""}`,
+    subtitle: `${item.type === "lent" ? "Te deve" : "Você deve"}${item.installments ? ` • em ${item.installments}x` : item.dueDate ? ` • até ${item.dueDate}` : ""}`,
     amountText: formatCurrency(item.amount),
     onRemove: () => onRemove(item.id),
   }));

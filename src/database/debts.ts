@@ -13,13 +13,15 @@ export interface DebtInput {
   description: string | null;
   date: string;
   dueDate: string | null;
+  /** Parcelas mensais a partir de `dueDate`; sem isso, de uma vez. */
+  installments?: number | null;
 }
 
 export async function createDebt(data: DebtInput): Promise<void> {
   const db = await getDatabase();
   await db.runAsync(
-    "INSERT INTO debts (person, amount, type, description, date, status, due_date) VALUES (?, ?, ?, ?, ?, 'pending', ?)",
-    [data.person, data.amount, data.type, data.description, data.date, data.dueDate],
+    "INSERT INTO debts (person, amount, type, description, date, status, due_date, installments) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)",
+    [data.person, data.amount, data.type, data.description, data.date, data.dueDate, data.installments ?? null],
   );
 }
 
@@ -32,8 +34,8 @@ export interface DebtUpdate extends Omit<DebtInput, "date"> {
 export async function updateDebt(id: number, data: DebtUpdate): Promise<void> {
   const db = await getDatabase();
   await db.runAsync(
-    "UPDATE debts SET person = ?, amount = ?, type = ?, description = ?, due_date = ?, paid_amount = ? WHERE id = ? AND status = 'pending'",
-    [data.person, data.amount, data.type, data.description, data.dueDate, data.paidAmount, id],
+    "UPDATE debts SET person = ?, amount = ?, type = ?, description = ?, due_date = ?, installments = ?, paid_amount = ? WHERE id = ? AND status = 'pending'",
+    [data.person, data.amount, data.type, data.description, data.dueDate, data.installments ?? null, data.paidAmount, id],
   );
 }
 

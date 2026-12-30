@@ -94,7 +94,8 @@ function createTables(db: SQLite.SQLiteDatabase) {
         status TEXT NOT NULL DEFAULT 'pending',
         settled_date TEXT,
         due_date TEXT,
-        paid_amount REAL NOT NULL DEFAULT 0
+        paid_amount REAL NOT NULL DEFAULT 0,
+        installments INTEGER
       );
     `);
 
@@ -232,6 +233,8 @@ function createTables(db: SQLite.SQLiteDatabase) {
     { table: "transactions", column: "paid INTEGER" },
     // Dívida paga em partes: quanto já foi acertado do total.
     { table: "debts", column: "paid_amount REAL NOT NULL DEFAULT 0" },
+    // Dívida em parcelas mensais a partir de due_date. Nula = de uma vez, como todas as que já existiam.
+    { table: "debts", column: "installments INTEGER" },
   ];
   for (const { table, column } of columnsToMigrate) {
     try {

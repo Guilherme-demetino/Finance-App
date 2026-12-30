@@ -1,5 +1,5 @@
 import type { DebtRow } from "../types";
-import { sumRemaining } from "./debts";
+import { debtDue, sumRemaining } from "./debts";
 import { formatCurrency } from "./currency";
 import { parseDueDate } from "./dueReminders";
 
@@ -127,7 +127,7 @@ function debtsPillar(borrowed: DebtRow[], income: number, today: Date): HealthPi
 
   const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const overdue = borrowed.filter((debt) => {
-    const due = parseDueDate(debt.due_date);
+    const due = parseDueDate(debtDue(debt).date);
     return due !== null && due < todayStart;
   }).length;
 
@@ -190,7 +190,7 @@ export function computeFinancialHealth(input: HealthInput): FinancialHealth {
 
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const lateToReceive = pendingDebts.filter((debt) => {
-      const due = parseDueDate(debt.due_date);
+      const due = parseDueDate(debtDue(debt).date);
       return debt.type === "lent" && due !== null && due < todayStart;
     }).length;
     if (lateToReceive > 0) {

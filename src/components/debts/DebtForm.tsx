@@ -5,7 +5,8 @@ import { useBackToClose } from "../../hooks/useBackToClose";
 import { makeStyles, Text, useTheme } from "../../theme";
 import type { DebtRow, DebtType } from "../../types";
 import { formatShortCurrency, parseCurrencyInput, toCurrencyInput } from "../../utils/currency";
-import { formatDateToString, parseDateString } from "../../utils/dates";
+import { addMonthsToDateString, formatDateToString, parseDateString } from "../../utils/dates";
+import { installmentsLabel } from "../../utils/debts";
 import { AppButton } from "../common/AppButton";
 import { MoneyText } from "../common/MoneyText";
 import { AmountKeypad } from "../forms/AmountKeypad";
@@ -14,6 +15,7 @@ import { ChoiceTabs } from "../forms/ChoiceTabs";
 import { FormField } from "../forms/FormField";
 import { Pill } from "../forms/Pill";
 import { TopFormSheet } from "../forms/TopFormSheet";
+import { InstallmentsPanel } from "./InstallmentsPanel";
 
 export interface DebtFormData {
   person: string;
@@ -21,6 +23,8 @@ export interface DebtFormData {
   type: DebtType;
   description: string | null;
   dueDate: string | null;
+  /** Parcelas mensais a partir de `dueDate`; null = de uma vez. */
+  installments: number | null;
   /** Já recebido/pago em partes (0 numa dívida nova). */
   paidAmount: number;
 }
@@ -35,7 +39,8 @@ interface DebtFormProps {
 }
 
 type Amount = "total" | "paid";
-type Writing = "person" | "description";
+/** O que está aberto no lugar do teclado. */
+type Panel = "person" | "description" | "installments";
 
 /**
  * Criar ou corrigir uma dívida, no formato do lançamento: valor grande, fichas e teclado próprio. Montado só enquanto
@@ -58,12 +63,13 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
   const [editing, setEditing] = useState<Amount>("total");
   // Valor que já veio pronto: o primeiro algarismo digitado começa outro.
   const [startsOver, setStartsOver] = useState(true);
-  const [writing, setWriting] = useState<Writing | null>(null);
+  const [installments, setInstallments] = useState<number | null>(debt?.installments ?? null);
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [isDateOpen, setIsDateOpen] = useState(false);
 
-  const stopWriting = () => setWriting(null);
-  // Registrado depois do voltar do cartão, então vem antes: escrevendo, o voltar só volta ao valor.
-  useBackToClose(writing !== null, stopWriting);
+  const closePanel = () => setPanel(null);
+  // Registrado depois do voltar do cartão, então vem antes: com um painel aberto, o voltar só volta ao valor.
+  useBackToClose(panel !== null, closePanel);
 
   const isLent = type === "lent";
   const total = parseCurrencyInput(texts.total) ?? 0;
@@ -92,6 +98,11 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
     setEditing(next);
     setStartsOver(true);
   };
+  const pickInstallments = (count: number | null) => {
+    setInstallments(count);
+    // Parcela precisa de um dia: sem um escolhido, a primeira cai daqui a um mês.
+    if (count && !dueDate) setDueDate(addMonthsToDateString(formatDateToString(new Date()), 1));
+  };
   const names = name && !people.includes(name) ? [name, ...people] : people;
 
   return (
@@ -116,7 +127,7 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
           )
         }
         footer={
-          writing ? null : (
+          panel ? null : (
             <View style={styles.footer}>
               <AmountKeypad
                 value={texts[editing]}
@@ -127,11 +138,19 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
                 }}
               />
               <AppButton
-                label={isEditing ? "Salvar alterações" : isReady ? `Salvar ${formatShortCurrency(total)}` : "Salvar"}
+                label={isEditing ? "Salvar alterações" : isReady ? `Salvar ${installments ? installmentsLabel(total, installments) : formatShortCurrency(total)}` : "Salvar"}
                 variant={isReady ? "primary" : "secondary"}
                 disabled={!isReady}
                 onPress={() =>
-                  onSave({ person: name, amount: total, type, description: note || null, dueDate: dueDate || null, paidAmount: paid })
+                  onSave({
+                    person: name,
+                    amount: total,
+                    type,
+                    description: note || null,
+                    dueDate: dueDate || null,
+                    installments,
+                    paidAmount: paid,
+                  })
                 }
                 style={isReady ? styles.save : undefined}
               />
@@ -144,7 +163,7 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
           <Text style={[styles.hint, isPaidTooHigh && { color: colors.expense }]}>{hint}</Text>
         </View>
 
-        {writing === "person" ? (
+        {panel === "person" ? (
           <>
             <FormField
               label={isLent ? "Quem te deve?" : "A quem você deve?"}
@@ -153,13 +172,13 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
               placeholder="Ex: João"
               autoFocus
               returnKeyType="done"
-              onSubmitEditing={stopWriting}
+              onSubmitEditing={closePanel}
             />
-            <AppButton label="Pronto" onPress={stopWriting} />
+            <AppButton label="Pronto" onPress={closePanel} />
           </>
         ) : null}
 
-        {writing === "description" ? (
+        {panel === "description" ? (
           <>
             <FormField
               label="Do que é? (opcional)"
@@ -168,13 +187,24 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
               placeholder="Ex: Almoço de sexta"
               autoFocus
               returnKeyType="done"
-              onSubmitEditing={stopWriting}
+              onSubmitEditing={closePanel}
             />
-            <AppButton label="Pronto" onPress={stopWriting} />
+            <AppButton label="Pronto" onPress={closePanel} />
           </>
         ) : null}
 
-        {writing ? null : (
+        {panel === "installments" ? (
+          <InstallmentsPanel
+            total={total}
+            count={installments}
+            firstDate={dueDate}
+            onChange={pickInstallments}
+            onPickDate={() => setIsDateOpen(true)}
+            onDone={closePanel}
+          />
+        ) : null}
+
+        {panel ? null : (
           <>
             {hasPayments ? (
               <View style={[styles.wrap, styles.amounts]}>
@@ -198,7 +228,7 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
                     icon={names.length > 0 ? undefined : "person-add-outline"}
                     onPress={() => {
                       if (people.includes(name)) setPerson("");
-                      setWriting("person");
+                      setPanel("person");
                     }}
                   />
                 </View>
@@ -211,20 +241,27 @@ export function DebtForm({ debt = null, people = [], onClose, onSave }: DebtForm
                   label={name || "+ nome"}
                   icon="person-outline"
                   accessibilityLabel={name ? `Pessoa: ${name}` : "Escrever o nome"}
-                  onPress={() => setWriting("person")}
+                  onPress={() => setPanel("person")}
                 />
               ) : null}
               <Pill
-                label={dueDate ? `Até ${dueDate}` : "Sem data"}
+                label={dueDate ? `${installments ? "1ª em" : "Até"} ${dueDate}` : "Sem data"}
                 icon="calendar-outline"
                 accessibilityLabel={dueDate ? `Vencimento: ${dueDate}` : "Escolher vencimento"}
                 onPress={() => setIsDateOpen(true)}
               />
-              {dueDate ? <Pill label="Tirar data" icon="close" onPress={() => setDueDate("")} /> : null}
+              {dueDate && !installments ? <Pill label="Tirar data" icon="close" onPress={() => setDueDate("")} /> : null}
+              <Pill
+                label={installments ? installmentsLabel(total, installments) : "Parcelar"}
+                icon="repeat-outline"
+                highlighted={installments !== null}
+                accessibilityLabel={installments ? `Parcelas: ${installmentsLabel(total, installments)}` : "Parcelar"}
+                onPress={() => setPanel("installments")}
+              />
               <Pill
                 label={note || "+ observação"}
                 accessibilityLabel={note ? `Observação: ${note}` : "Adicionar observação"}
-                onPress={() => setWriting("description")}
+                onPress={() => setPanel("description")}
               />
             </View>
           </>

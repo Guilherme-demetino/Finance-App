@@ -72,6 +72,7 @@ const SAMPLE: BackupData = {
       settled_date: null,
       due_date: "30/09/2026",
       paid_amount: 12.5,
+      installments: 3,
     },
   ],
   savingsGoals: [

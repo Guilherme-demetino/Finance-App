@@ -1007,5 +1007,15 @@
       "As pessoas que já apareceram nas suas dívidas ficam a um toque. Data e observação são opcionais.",
       "Editar uma dívida usa o mesmo formulário."
     ]
+  },
+  {
+    "id": 106,
+    "date": "29/12/2026",
+    "title": "Dívidas em parcelas",
+    "items": [
+      "Ao anotar ou editar uma dívida, toque em “Parcelar” e escolha de 2 a 12 vezes e o dia da primeira parcela.",
+      "A lista mostra qual parcela é a da vez e quando ela vence, e o cartão oferece receber ou pagar só essa parcela.",
+      "Os avisos do Início e os lembretes seguem cada parcela, com o valor dela. As dívidas que você já tinha continuam iguais."
+    ]
   }
 ]

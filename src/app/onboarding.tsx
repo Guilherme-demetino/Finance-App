@@ -197,6 +197,7 @@ export default function OnboardingScreen() {
           description: item.description,
           date: today,
           dueDate: item.dueDate,
+          installments: item.installments,
         });
       }
 
@@ -408,7 +409,7 @@ export default function OnboardingScreen() {
         <DebtForm
           onClose={() => setIsModalOpen(false)}
           onSave={(data) => {
-            setDebts((prev) => [...prev, { id: newId(), person: data.person, amount: data.amount, type: data.type, description: data.description, dueDate: data.dueDate }]);
+            setDebts((prev) => [...prev, { id: newId(), person: data.person, amount: data.amount, type: data.type, description: data.description, dueDate: data.dueDate, installments: data.installments }]);
             setIsModalOpen(false);
           }}
         />

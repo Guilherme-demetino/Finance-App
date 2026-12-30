@@ -1,5 +1,5 @@
 import type { DebtRow } from "../types";
-import { debtReminder, debtStatus, isDebtTransaction, personInitials, recentPeople, sortDebts, summarizeSide } from "./debts";
+import { debtDue, debtInstallments, debtReminder, debtStatus, isDebtTransaction, personInitials, recentPeople, sortDebts, summarizeSide } from "./debts";
 
 const TODAY = new Date(2026, 11, 28, 15);
 const debt = (over: Partial<DebtRow> = {}): DebtRow => ({
@@ -33,6 +33,30 @@ describe("lista de dívidas", () => {
     expect(summarizeSide(debts, "borrowed", TODAY)).toEqual({ text: "Próxima: Mãe, 15/01", isLate: false });
     expect(summarizeSide([debt()], "lent", TODAY).text).toBe("Sem data marcada");
     expect(summarizeSide([], "lent", TODAY).text).toBe("Nada pendente");
+  });
+
+  it("parcelas: uma por mês, a diferença na última, e o pago cobre da primeira em diante", () => {
+    const trip = debt({ amount: 100, due_date: "31/12/2026", installments: 3 });
+    expect(debtInstallments({ ...trip, paid_amount: 40 })).toEqual([
+      { number: 1, date: "31/12/2026", amount: 33.33, left: 0 },
+      { number: 2, date: "31/01/2027", amount: 33.33, left: 26.66 },
+      { number: 3, date: "28/02/2027", amount: 33.34, left: 33.34 },
+    ]);
+    expect(debtDue({ ...trip, paid_amount: 40 })).toEqual({ date: "31/01/2027", amount: 26.66, label: "Parcela 2 de 3" });
+    // Sem data ou com uma vez só, não é parcelada.
+    expect(debtInstallments({ ...trip, due_date: null })).toEqual([]);
+    expect(debtInstallments({ ...trip, installments: 1 })).toEqual([]);
+  });
+
+  it("parcelada: prazo, ordem e lembrete seguem a parcela da vez", () => {
+    const trip = debt({ id: 9, amount: 600, due_date: "20/12/2026", installments: 3, description: "Passagem" });
+    expect(debtStatus(trip, TODAY)).toEqual({ text: "Parcela 1 de 3 · Era dia 20/12 · atrasada há 8 dias", isLate: true });
+    const upToDate = { ...trip, paid_amount: 200 };
+    expect(debtStatus(upToDate, TODAY).isLate).toBe(false);
+    expect(sortDebts([upToDate, debt({ id: 2, due_date: "10/01/2027" })], TODAY).map(({ id }) => id)).toEqual([2, 9]);
+    expect(debtReminder(upToDate, TODAY)).toBe(
+      "Oi, João! Passando pra lembrar: parcela 2 de 3, Passagem, R$ 200, que vence dia 20/01. Valeu!",
+    );
   });
 
   it("iniciais", () => {

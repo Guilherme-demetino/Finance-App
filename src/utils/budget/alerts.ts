@@ -1,5 +1,5 @@
 import type { DebtRow } from "../../types";
-import { debtRemaining } from "../debts";
+import { debtDue } from "../debts";
 import { formatCurrency } from "../currency";
 import type { InvoiceDue } from "../creditCards/creditCards";
 import { parseDateString } from "../dates";
@@ -115,17 +115,18 @@ export function buildAlerts(params: {
   }
 
   pendingDebts.forEach((debt) => {
-    if (!debt.due_date) return;
-    const days = daysUntil(debt.due_date, today);
+    const due = debtDue(debt);
+    if (!due.date) return;
+    const days = daysUntil(due.date, today);
     const action = debt.type === "lent" ? "Cobrar" : "Pagar";
-    const value = formatCurrency(debtRemaining(debt));
+    const value = formatCurrency(due.amount) + (due.label ? ` · ${due.label.toLowerCase()}` : "");
 
     if (days < 0) {
       alerts.push({
         id: `debt-${debt.id}`,
         level: "danger",
         title: `${action} ${debt.person}`,
-        detail: `Venceu em ${debt.due_date} · ${value}`,
+        detail: `Venceu em ${due.date} · ${value}`,
         screen: "debts",
       });
     } else if (days <= DEBT_DUE_SOON_DAYS) {

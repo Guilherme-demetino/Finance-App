@@ -119,6 +119,15 @@ describe("collectDueItems", () => {
     expect(items.map((i) => i.id)).toEqual(["debt-5"]);
   });
 
+  it("dívida parcelada: um lembrete por parcela em aberto", () => {
+    const items = collect([debt({ amount: 300, due_date: "21/08/2026", installments: 4, paid_amount: 100 })]);
+    expect(items.map((i) => [i.id, i.label, i.amount])).toEqual([
+      ["debt-1-2", "Pagar Maria (parcela 2/4)", 50],
+      ["debt-1-3", "Pagar Maria (parcela 3/4)", 75],
+      ["debt-1-4", "Pagar Maria (parcela 4/4)", 75],
+    ]);
+  });
+
   it("conta já marcada como paga antes do dia não gera lembrete", () => {
     const items = collect([], [expense({ id: 1, paid: 1 }), expense({ id: 2, paid: 0 }), expense({ id: 3, paid: null })]);
 

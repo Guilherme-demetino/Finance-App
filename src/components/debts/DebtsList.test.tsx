@@ -86,6 +86,21 @@ it("Recebi abre no cartão: tudo e metade registram na conta sugerida, e fecham 
   expect(onPay).toHaveBeenLastCalledWith(debt(), "Poupança", 100);
 });
 
+it("parcelada: oferece a parcela da vez no lugar da metade; na última volta a metade", async () => {
+  const trip = debt({ amount: 300, due_date: "10/12/2026", installments: 3, paid_amount: 100 });
+  const { onPay } = mount({ pendingDebts: [trip] });
+  expect(texts()).toEqual(expect.arrayContaining(["Parcela 2 de 3 · Até 10/01/2027", "R$ 100 de R$ 300 recebidos · 1 de 3 parcelas"]));
+  await press("Recebi de Bia");
+  expect(find("Metade R$ 100")).toHaveLength(0);
+  await press("Parcela R$ 100");
+  expect(onPay).toHaveBeenLastCalledWith(trip, "Conta principal", 100);
+
+  act(() => tree.unmount());
+  mount({ pendingDebts: [{ ...trip, paid_amount: 200 }] });
+  await press("Recebi de Bia");
+  expect(find("Metade R$ 50")).not.toHaveLength(0);
+});
+
 it("dá para trocar a conta, também para outro valor; fechar não registra", async () => {
   const { onPay, onTypeAmount } = mount();
   await press("Recebi de Bia");
